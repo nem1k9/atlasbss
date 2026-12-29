@@ -217,13 +217,25 @@ end
 --- Collects flowers around the shoots that aren't grown yet
 const function bamboo_work(folder: Instance, current: Instance?): (Work?, Instance?)
 	const pos = State.Root.Position
+	const hazards = {}
 	local best: Instance?
 	local best_pos: Vector3?
+	local best_radius = WORK_RADIUS
 	local best_score = -math.huge
 
 	for _, shoot in folder:GetChildren() do
 		const platform = shoot_platform(shoot)
-		if not platform or shoot:GetAttribute("Locked") == true then
+		if not platform then
+			continue
+		end
+
+		--not dangerous, but nobody can walk through one
+		const body = platform.Size.Y / 2
+		if shoot:GetAttribute("Solid") == true then
+			table.insert(hazards, { X = platform.Position.X, Z = platform.Position.Z, Radius = body })
+		end
+
+		if shoot:GetAttribute("Locked") == true then
 			continue
 		end
 
@@ -236,15 +248,16 @@ const function bamboo_work(folder: Instance, current: Instance?): (Work?, Instan
 
 		if score > best_score then
 			best, best_pos, best_score = shoot, platform.Position, score
+			best_radius = math.max(WORK_RADIUS, body + 7)
 		end
 	end
 
 	if best and best_pos then
-		return { Center = best_pos, Radius = WORK_RADIUS, Hazards = {} }, best
+		return { Center = best_pos, Radius = best_radius, Hazards = hazards }, best
 	end
 
 	const center = State.FieldPosition
-	return if center then { Center = center, Radius = 25, Hazards = {} } else nil, nil
+	return if center then { Center = center, Radius = 25, Hazards = hazards } else nil, nil
 end
 
 --- Jumps on a low shoot, which throws the player up, and then flies to the token at the top
@@ -556,7 +569,8 @@ const function press(rune: Types.Rune, field: string, change: boolean?): boolean
 end
 
 Manager.Add("runes", function()
-	if os.clock() < next_check then
+	--runes can't be used during a Robo Bear Challenge
+	if os.clock() < next_check or Manager.EnabledTasks.rbc then
 		return true
 	end
 	next_check = os.clock() + CHECK_SECONDS

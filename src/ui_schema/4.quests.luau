@@ -91,7 +91,7 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			}),
 
 			UI.Switch("Prioritise Bears", "quest_bear_priority", false),
-			UI.Button("Configure Bear Priority", "quest_bear_priority_open"),
+			UI.Dropdown("Bears To Prioritise", "quest_bear_priority_list", QuestNpcs.Names, nil, { Multiple = true }),
 		}, { Right = true, Enabled_D = true }),
 
 		UI.Folder("Main Quest Toggles", {

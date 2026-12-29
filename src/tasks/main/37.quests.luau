@@ -219,6 +219,8 @@ const settings = {
 	"quest_goo_method",
 	"quest_xmas",
 	"quest_xmas_prio",
+	"quest_bear_priority",
+	"quest_bear_priority_list",
 	"quest_pollen",
 	"quest_goo",
 	"quest_petals",

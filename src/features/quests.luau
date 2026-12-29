@@ -169,6 +169,13 @@ const function get_score(quest: QuestData): number
 		score -= 20
 	end
 
+	if StateConfig.quest_bear_priority then
+		const npc = QuestNpcs.Find(quest.NPC or "")
+		if npc and StateConfig.quest_bear_priority_list[npc.Name] then
+			score += 40
+		end
+	end
+
 	if StateConfig.quest_xmas_prio and quest.Theme == "Xmas" then
 		score += 10
 	end
@@ -183,7 +190,6 @@ const function compare(a: QuestData, b: QuestData): boolean
 		return current_a
 	end
 
-	--todo quest_bear_priority
 	const score_a, score_b = get_score(a), get_score(b)
 	if score_a ~= score_b then
 		return score_a > score_b

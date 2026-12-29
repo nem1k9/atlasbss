@@ -1,3 +1,5 @@
+const State = require("@s/state")
+const QuestNote = require("@s/features/quest_note")
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 const Field = require("@s/movement/field")
@@ -70,8 +72,12 @@ end
 const function Harvest(quests: { Types.QuestData }): boolean
 	for _, quest in quests do
 		for _, planter in GetPlanters() do
-			if can_harvest(planter) and is_wanted(planter, quest) and Harvesting.Harvest(planter) then
-				return true
+			if can_harvest(planter) and is_wanted(planter, quest) then
+				QuestNote.Set({ quest })
+				if Harvesting.Harvest(planter) then
+					return true
+				end
+				State.QuestNote = nil
 			end
 		end
 	end
@@ -181,12 +187,14 @@ const function Plant(quests: { Types.QuestData }): boolean
 				break
 			end
 
-			if not Planting.Plant(best_type, best_field, `{quest.Title}: {target}`) then
+			QuestNote.Set({ quest })
+			if not Planting.Plant(best_type, best_field, target) then
 				return false
 			end
 
 			QuestFields[best_type] = best_field
 			Planters.SaveState()
+			State.QuestNote = nil
 		end
 	end
 

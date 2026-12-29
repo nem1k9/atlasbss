@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const StateConfig = require("@s/core/config").State
 
 const State = require("@s/state")
@@ -120,6 +121,7 @@ const function fight()
 
 			if target.Field ~= field then
 				field = target.Field
+				QuestNote.Find({ "Stick Bug" })
 				console.Status(nil, "Fighting Stick Bug in", target.Field)
 				Field.Set(target.Field)
 			end
@@ -181,6 +183,7 @@ Manager.Add("stickbug", function(context)
 
 	next_start = now + START_RETRY
 	const console = assert(State.Console)
+	QuestNote.Find({ "Stick Bug" })
 	console.Status(nil, "Starting the Stick Bug challenge (free entry)")
 
 	--paying with tickets is another option

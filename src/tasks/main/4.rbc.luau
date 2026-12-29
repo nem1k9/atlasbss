@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 
 const Config = require("@s/core/config")
 const StateConfig = Config.State
@@ -76,6 +77,7 @@ const function notify(message: string)
 end
 
 const function status(message: string)
+	QuestNote.Find({ "RBC" })
 	const console = assert(State.Console)
 	console.Status(true, message)
 end

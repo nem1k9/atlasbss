@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 
 const Config = require("@s/core/config")
 const StateConfig = Config.State
@@ -56,6 +57,7 @@ const function farm_puffshroom(instance: Instance, data: Types.Puffshroom): bool
 	Field.Set(field, true)
 
 	const console = assert(State.Console)
+	QuestNote.Set(Puffs.GetWanting(data))
 	console.Status(true, `Farming Lvl {data.Level} {data.RarityName} Puffshroom in {field}`)
 
 	const start = os.clock()

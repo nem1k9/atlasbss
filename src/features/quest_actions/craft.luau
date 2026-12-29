@@ -97,7 +97,7 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 		return "failed"
 	end
 
-	console.Log(`Auto Quest: Crafting {count} {recipe}`)
+	console.Log(`Auto Quest: Crafting {count} {recipe}`, State.QuestNote or "")
 	const order = Game.Event.BlenderCommand("PlaceOrder", { Recipe = recipe, Count = count })
 	if type(order) ~= "table" then
 		return "failed"

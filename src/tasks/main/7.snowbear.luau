@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 const State = require("@s/state")
@@ -71,6 +72,7 @@ Manager.Add("snowbear", function()
 
 	const console = assert(State.Console)
 	const before = kills()
+	QuestNote.Find({ "Snowbear" })
 	console.Status(nil, "Summoning a Snowbear")
 
 	if not ToyButton.Use(TOY) then

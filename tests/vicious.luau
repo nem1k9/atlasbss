@@ -71,6 +71,7 @@ local modules = {
 		} } },
 	},
 	["@s/types"] = {},
+	["@s/features/quest_note"] = { Find = function() end },
 	["@s/features/quest_mobs"] = {
 		Wanted = function(name)
 			return wanted == name

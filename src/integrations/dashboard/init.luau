@@ -28,6 +28,7 @@ local socket: typeof(WebSocket.connect(nil :: any))?
 local current_key = ""
 local started = false
 local told_problem = false
+local last_error: string?
 
 const function send(message: { [string]: unknown })
 	const ok, err = pcall(function()
@@ -119,7 +120,12 @@ const function connect(): boolean
 	if not ok then
 		-- The error can have the url in it
 		const err = string.gsub(tostring(result), "api_key=[^%s&]+", "api_key=?")
-		console.Error("Failed to connect to dashboard:", err)
+
+		-- It keeps trying, the same error again would only hide the other messages
+		if err ~= last_error then
+			last_error = err
+			console.Error("Failed to connect to dashboard, still trying:", err)
+		end
 		return false
 	end
 
@@ -132,6 +138,7 @@ const function connect(): boolean
 		end
 	end)
 
+	last_error = nil
 	console.Log("Connected to dashboard")
 	told_problem = false
 	return true

@@ -54,7 +54,7 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 	end
 
 	const before = donated(item)
-	console.Log(`Auto Quest: Donating {amount} {name} to the Wind Shrine`)
+	console.Log(`Auto Quest: Donating {amount} {name} to the Wind Shrine`, State.QuestNote or "")
 	Game.Event.WindShrineDonation(item, amount)
 	--the game sends this when the dialog closes
 	Game.Event.WindShrineTrigger()

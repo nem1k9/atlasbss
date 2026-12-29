@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
@@ -52,7 +53,7 @@ const function failed(key: string, reason: string?)
 	retry_at[key] = os.clock() + seconds
 
 	const console = assert(State.Console)
-	console.Warn(`Auto Quest: {key} failed, trying again in {seconds}s{if reason then `: {reason}` else ""}`)
+	console.Warn(`Auto Quest: {key} failed, trying again in {seconds}s{if reason then `: {reason}` else ""}`, State.QuestNote or "")
 end
 
 --- An error would stop every task after this one, so it only counts as a failure
@@ -99,12 +100,14 @@ Manager.Add("quest_actions", function()
 				continue
 			end
 
+			QuestNote.Set({ quest })
 			const result = try(key, entry.Run, quest)
 			if result == "ok" then
 				failures[key] = nil
 			elseif result == "failed" or result == "cancelled" and State.Humanoid.Health <= 0 then
 				failed(key)
 			end
+			State.QuestNote = nil
 
 			if not entry.Moves then
 				return true

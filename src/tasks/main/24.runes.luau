@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
@@ -580,6 +581,7 @@ Manager.Add("runes", function()
 		const data = if Happenings.IsWanted(kind) then Happenings.Anomaly(kind) else nil
 		if data then
 			next_check = 0
+			QuestNote.Find({ "Runes" }, { kind })
 			if fight(data) and not data.Folder.Parent then
 				const console = assert(State.Console)
 				console.Log("Finished", level_name(data))
@@ -593,6 +595,7 @@ Manager.Add("runes", function()
 		if Happenings.IsWanted(kind) then
 			const rune, change = Happenings.FindRune(kind)
 			if rune then
+				QuestNote.Find({ "Runes" }, { kind })
 				press(rune, Happenings.Fields[kind], change)
 				next_check = 0
 				return false

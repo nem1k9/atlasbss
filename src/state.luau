@@ -104,6 +104,8 @@ export type State = {
 	Task1: Types.Task?,
 	Task2: Types.Task?,
 	Status: string?,
+	--- Which quest the current task is for
+	QuestNote: string?,
 
 	Field: BasePart?,
 	FieldPosition: Vector3?,

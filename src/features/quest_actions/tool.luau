@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const State = require("@s/state")
+const QuestNote = require("@s/features/quest_note")
 const StateConfig = require("@s/core/config").State
 const Remotes = require("@s/remotes")
 const Quests = require("@s/features/quests")
@@ -153,6 +154,7 @@ const function Run(): boolean | string
 	Quests.State.Current = nil
 
 	const console = assert(State.Console)
+	QuestNote.Set({ quest })
 	console.Status(true, `Auto Quest: Collecting pollen with {tool} in {field}`)
 	return "farm"
 end

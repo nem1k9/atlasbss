@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 const State = require("@s/state")
@@ -165,6 +166,8 @@ Manager.Add("ant", function()
 	if not StateConfig.ant and not QuestMobs.Find(nil, "Ant") or State.Bees < MIN_BEES or Remotes.IsRbcRound() then
 		return true
 	end
+
+	QuestNote.Find({ "Ant" })
 
 	if eggs("AntPass") < 1 then
 		if not can_buy() then

@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
@@ -74,6 +75,7 @@ Manager.Add("mobs", function(context)
 
 	const console = assert(State.Console)
 	const field = target.Field
+	QuestNote.Find({ "Mob" }, Core.MobNames(target.Spawners))
 	console.Status(nil, "Killing mobs in", field)
 	Field.Set(field)
 

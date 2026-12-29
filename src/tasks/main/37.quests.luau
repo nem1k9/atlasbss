@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const State = require("@s/state")
 
 const Config = require("@s/core/config")
@@ -189,7 +190,8 @@ Manager.Add("quests", function(context)
 
 		StateQuests.Current = quest
 		const console = assert(State.Console)
-		console.Status(true, `Auto Quest: Collecting {get_target(quest)} in {field} ({quest.Title})`)
+		QuestNote.Set({ quest })
+		console.Status(true, `Auto Quest: Collecting {get_target(quest)} in {field}`)
 		return "farm"
 	end
 

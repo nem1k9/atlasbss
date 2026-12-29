@@ -117,6 +117,18 @@ const function can_reach(instance: Instance, data: Types.Puffshroom): boolean
 	return instance.Parent ~= nil and not ignored[instance] and FieldAvailable(data.Field)
 end
 
+--- The quests that count this puffshroom
+const function GetWanting(data: Types.Puffshroom): { any }
+	const puff = get_puff(data)
+	const wanting = {}
+	for _, quest in get_quests() do
+		if Core.IsWanted(puff, { quest }) then
+			table.insert(wanting, quest)
+		end
+	end
+	return wanting
+end
+
 --- Whether the settings or a quest allow it
 const function IsAllowed(instance: Instance, data: Types.Puffshroom): boolean
 	const puff = get_puff(data)
@@ -149,6 +161,7 @@ end
 
 return {
 	Enabled = Enabled,
+	GetWanting = GetWanting,
 	IsAllowed = IsAllowed,
 	Pick = Pick,
 	Ignore = Ignore,

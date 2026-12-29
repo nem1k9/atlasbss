@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
@@ -136,6 +137,7 @@ const function fight(bee: Instance, target: Target)
 	const name = if target.Level then `Windy Bee (Lvl {target.Level})` else "Windy Bee"
 
 	const console = assert(State.Console)
+	QuestNote.Find({ "Mob" }, { "Windy Bee" })
 	console.Status(nil, if asleep then "Going to" else "Killing", name, "in", field)
 	Field.Set(field)
 

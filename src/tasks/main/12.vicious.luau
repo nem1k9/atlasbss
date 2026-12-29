@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const Settings = Config.State
 const State = require("@s/state")
@@ -135,6 +136,7 @@ Manager.Add("huntvicious", function(context)
 	end
 	Field.Set(bee.field)
 	const console = assert(State.Console)
+	QuestNote.Find({ "Mob" }, { "Vicious Bee", "Gifted Vicious Bee" })
 	console.Status(true, if bee.dormant then "Waking" else "Fighting", "Vicious Bee in", bee.field)
 	context.IgnoreConvert = true
 	context.IgnoreSprinklers = true

@@ -50,7 +50,7 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 			return if i > 1 then "ok" else "failed"
 		end
 
-		console.Log(`Auto Quest: Using Royal Jelly on {cell.Bee.Type} Bee`)
+		console.Log(`Auto Quest: Using Royal Jelly on {cell.Bee.Type} Bee`, State.QuestNote or "")
 		if not Game.UseOnCell(cell, ITEM, 1) then
 			return "failed"
 		end

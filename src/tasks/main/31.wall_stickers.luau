@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
@@ -227,6 +228,9 @@ const function collect(sticker: WallSticker)
 			return
 		end
 
+		if wanted then
+			QuestNote.Find({ "Wall Sticker", "Any Wall Sticker", "Seeker Sticker" }, { name })
+		end
 		console.Status(nil, if wanted then "Collecting quest sticker" else "Clearing sticker", name)
 		if not Move(spot, `{name} sticker`) or Context.Cancelled then
 			if Context.Cancelled then

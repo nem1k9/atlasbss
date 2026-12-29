@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 const State = require("@s/state")
@@ -78,6 +79,7 @@ const function party()
 		end
 
 		const root = mob.Root
+		QuestNote.Find({ "Mob" }, { mob.Name })
 		console.Status(nil, "Killing", mob.Name)
 		const reached = approach(root)
 		if State.Humanoid.Health <= 0 or Fight.Stopped() then

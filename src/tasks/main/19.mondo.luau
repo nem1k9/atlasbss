@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
@@ -70,6 +71,7 @@ end
 const function prepare(): boolean
 	prepared_hour = math.ceil(workspace:GetServerTimeNow() / HOUR_SECONDS)
 	const console = assert(State.Console)
+	QuestNote.Find({ "Mob" }, { "Mondo Chick" })
 	console.Status(nil, "Waiting for Mondo Chick")
 	Field.Set(FIELD)
 
@@ -111,6 +113,7 @@ Manager.Add("mondo", function()
 	end
 
 	const console = assert(State.Console)
+	QuestNote.Find({ "Mob" }, { "Mondo Chick" })
 	console.Status(nil, "Killing Mondo Chick")
 	Field.Set(FIELD)
 

@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 
 const StateConfig = require("@s/core/config").State
 
@@ -122,6 +123,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 					current_data = data_new
 
 					const console = assert(State.Console)
+					QuestNote.Find({ "Sprout" })
 					console.Status(nil, "Farming", data_new.RarityName, "Sprout in", data_new.Field)
 					return farm_sprout(i, data_new, true)
 				end
@@ -308,6 +310,7 @@ Manager.Add("sprouts", function(context)
 	if not old then
 		--todo webhook.stats["Total Sprouts"] += 1
 		const console = assert(State.Console)
+		QuestNote.Find({ "Sprout" })
 		console.Status(nil, "Farming", data.RarityName, "Sprout in", data.Field)
 	end
 

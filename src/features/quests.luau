@@ -55,6 +55,8 @@ export type QuestReport = {
 }
 
 export type StateQuests = {
+	--- Every task that is being done
+	All: { QuestData },
 	List: { QuestData },
 	Priority: { QuestData },
 	Planters: { QuestData },
@@ -98,6 +100,7 @@ local last_refresh = 0
 const warned: { [string]: boolean? } = {}
 
 const StateQuests: StateQuests = {
+	All = {},
 	List = {},
 	Priority = {},
 	Planters = {},
@@ -212,6 +215,7 @@ const function add_action(quest: QuestData, action: QuestTasks.QuestAction, task
 	const list, priority = StateQuests.List, StateQuests.Priority
 	const kind = action.Type
 	const wanted = StateQuests.Wanted
+	table.insert(StateQuests.All, quest)
 
 	const sticker = action.Sticker
 	if sticker then
@@ -404,6 +408,7 @@ const function Refresh()
 	const wanted = StateQuests.Wanted
 	const planters = StateQuests.Planters
 
+	table.clear(StateQuests.All)
 	table.clear(StateQuests.List)
 	table.clear(StateQuests.Priority)
 	table.clear(StateQuests.Puffshrooms)

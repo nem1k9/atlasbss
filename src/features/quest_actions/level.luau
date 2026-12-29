@@ -52,7 +52,7 @@ const function buy(amount: number)
 	end
 
 	const console = assert(State.Console)
-	console.Log(`Auto Quest: Buying {amount} treats`)
+	console.Log(`Auto Quest: Buying {amount} treats`, State.QuestNote or "")
 
 	--set before the call, so an answer that never comes can't lead to buying again right away
 	next_buy = os.clock() + BUY_SECONDS
@@ -108,7 +108,7 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 			break
 		end
 
-		console.Log(`Auto Quest: Feeding {amount} treats to {cell.Bee.Type} Bee (Lvl {cell.Bee.Lvl})`)
+		console.Log(`Auto Quest: Feeding {amount} treats to {cell.Bee.Type} Bee (Lvl {cell.Bee.Lvl})`, State.QuestNote or "")
 		if not Game.UseOnCell(cell, ITEM, amount) then
 			return "failed"
 		end

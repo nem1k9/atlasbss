@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 const State = require("@s/state")
@@ -38,6 +39,7 @@ Manager.Add("snail", function()
 	end
 
 	training = true
+	QuestNote.Find({ "Mob" }, { "Stump Snail" })
 	console.Status(true, "Training on the Stump Snail")
 	return "farm"
 end)

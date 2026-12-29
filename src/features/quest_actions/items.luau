@@ -84,7 +84,7 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 
 	const name = assert(assert(Game.EggTypes[item]).PlayerActive).Name
 	const console = assert(State.Console)
-	console.Log("Auto Quest: Using", name)
+	console.Log("Auto Quest: Using", name, State.QuestNote or "")
 
 	pending[item] = { Uses = count_uses(item), Time = os.clock() }
 	Remotes.Event.PlayerActivesCommand({ Name = name :: any })

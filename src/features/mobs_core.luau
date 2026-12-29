@@ -47,6 +47,21 @@ const function WantedMobs(priority: { { Type: string, MonsterType: string? } }):
 	return wanted
 end
 
+--- What quests call the mobs of these spawners
+const function MobNames(spawners: { string }): { string }
+	const names = {}
+	for name, id in MOBS do
+		for _, spawner in spawners do
+			const data = SPAWNERS[spawner]
+			if data and data.Setting == id then
+				table.insert(names, name)
+				break
+			end
+		end
+	end
+	return names
+end
+
 -- Nearest field with something to kill, with every ready mob of that field in one visit.
 -- `wanted` holds setting ids that quests ask for on top of the player's own switches.
 const function Next(
@@ -102,4 +117,5 @@ return {
 	SPAWNERS = SPAWNERS,
 	Next = Next,
 	WantedMobs = WantedMobs,
+	MobNames = MobNames,
 }

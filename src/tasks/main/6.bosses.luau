@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 const State = require("@s/state")
@@ -111,6 +112,7 @@ const function farm_baby_love(boss: Boss): boolean
 	Field.Set(field)
 
 	const console = assert(State.Console)
+	QuestNote.Find({ "Mob" }, { boss.Name })
 	console.Status(nil, "Farming Baby Love for", boss.Name)
 	const start = os.clock()
 
@@ -165,6 +167,7 @@ const function kill(boss: Boss)
 		return
 	end
 
+	QuestNote.Find({ "Mob" }, { boss.Name })
 	console.Status(nil, "Going to", boss.Name)
 	if boss.Field then
 		Field.Set(boss.Field)

@@ -48,6 +48,7 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 	else
 		State.Task1 = data
 		State.Task2 = nil
+		State.QuestNote = nil
 	end
 
 	const identity = getthreadidentity()

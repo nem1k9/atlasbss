@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const QuestNote = require("@s/features/quest_note")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
@@ -83,6 +84,7 @@ Manager.Add("fireflies", function()
 	end
 
 	const console = assert(State.Console)
+	QuestNote.Find({ "Fireflies" })
 	console.Status(nil, "Chasing fireflies in", field)
 	Field.Set(field)
 	local last_seen = os.clock()

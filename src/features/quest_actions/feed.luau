@@ -32,7 +32,7 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 		return "failed"
 	end
 
-	console.Log(`Auto Quest: Feeding {amount} {item} to {cell.Bee.Type} Bee`)
+	console.Log(`Auto Quest: Feeding {amount} {item} to {cell.Bee.Type} Bee`, State.QuestNote or "")
 	return if Game.UseOnCell(cell, item, amount) then "ok" else "failed"
 end
 

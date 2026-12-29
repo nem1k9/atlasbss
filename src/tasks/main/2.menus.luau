@@ -97,9 +97,9 @@ const function DoDialog(): boolean
 
 			const wanted = if found_rbc then nil else find_wanted_option()
 			if wanted then
+				--stays wanted until the dialog closes, the game ignores clicks right after the options appear
 				option = wanted
 				found_cancel = true
-				wanted_option = nil
 			elseif not found_rbc then
 				for _, v in Options:GetChildren() do
 					if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then

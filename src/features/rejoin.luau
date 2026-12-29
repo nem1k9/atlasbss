@@ -12,6 +12,7 @@ const MAX_DELAY = 60
 -- joining a private server can take a while, trying again too early would start over
 const PRIVATE_DELAY = 30
 const PRIVATE_TRIES = 3
+const NO_PERMISSION = 524
 
 const DEFAULT_URL = "https://raw.githubusercontent.com/nem1k9/atlasbss/loader/atlas.luau"
 
@@ -34,6 +35,35 @@ for _ = 1, 5 do
 	local run = ok and loadstring(code)
 	if run then return run() end
 	task.wait(5)
+end
+]]
+
+-- Failing to join a private server leaves the game and stays at an error, only queued scripts still run there.
+-- Tries again and then joins a public server, which is better than not farming at all
+const WATCHER = [[
+local source, tries, no_permission, loader, place, link = %q, %d, %d, %q, %d, %q
+local gui = game:GetService("GuiService")
+local queue = queue_on_teleport or queueonteleport
+
+for _ = 1, 120 do
+	task.wait(1)
+	if game:IsLoaded() then return end
+
+	local ok, code = pcall(function() return gui:GetErrorCode().Value end)
+	if ok and code >= 512 and code < 768 then
+		task.wait(5)
+		local params = { placeId = place }
+
+		if tries > 1 and code ~= no_permission then
+			params.linkCode = link
+			queue(source:format(source, tries - 1, no_permission, loader, place, link))
+		end
+
+		queue(loader)
+		pcall(setthreadidentity, 8)
+		game:GetService("ExperienceService"):LaunchExperience(params)
+		return
+	end
 end
 ]]
 
@@ -74,40 +104,45 @@ end
 
 local queued = false
 
+const function get_loader(): string
+	return LOADER:format(LOCAL_FILE, GetUrl(), DEFAULT_URL)
+end
+
 --- Only once, every queued script runs after the teleport
 const function queue_script()
-	-- stylua: ignore
-	if queued then return end
-
 	const queue = queue_on_teleport or queueonteleport
-	if queue then
-		queue(LOADER:format(LOCAL_FILE, GetUrl(), DEFAULT_URL))
+	if queue and not queued then
 		queued = true
+		queue(get_loader())
 	end
 end
 
 --- Atlas starts again after joining
 const function JoinPrivate(): (boolean, string?)
+	const code, reason = PrivateServer.ParseLink(PrivateServer.GetLink())
 	-- stylua: ignore
-	if not PrivateServer.HasLink() then return false, "Set the private server link first" end
+	if not code then return false, reason end
 
-	pcall(queue_script)
-	return PrivateServer.Join()
+	const ok, err = PrivateServer.Join(code)
+	if ok then
+		pcall(queue_script)
+
+		const queue = queue_on_teleport or queueonteleport
+		if queue then
+			queue(WATCHER:format(WATCHER, PRIVATE_TRIES, NO_PERMISSION, get_loader(), PrivateServer.PlaceId, code))
+		end
+	end
+	return ok, err
 end
 
 const function rejoin()
 	pcall(queue_script)
 	local delay = 5
 
-	-- a public server is better than not farming at all
-	for _ = 1, PRIVATE_TRIES do
-		-- stylua: ignore
-		if not PrivateServer.HasLink() then break end
+	if PrivateServer.HasLink() then
 		task.wait(delay)
-
 		-- stylua: ignore
-		if not JoinPrivate() then break end
-		delay = PRIVATE_DELAY
+		if JoinPrivate() then delay = PRIVATE_DELAY end
 	end
 
 	while true do

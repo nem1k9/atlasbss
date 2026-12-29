@@ -52,12 +52,7 @@ const function HasLink(): boolean
 end
 
 --- Joins inside of the running client, opening the link would start the newest version of Roblox instead
-const function Join(): (boolean, string?)
-	const code, reason = ParseLink(GetLink())
-	if not code then
-		return false, reason
-	end
-
+const function Join(code: string): (boolean, string?)
 	-- a new thread, so the identity of the caller doesn't change
 	local ok, err = false, nil :: string?
 	task.spawn(function()
@@ -71,6 +66,7 @@ const function Join(): (boolean, string?)
 end
 
 return {
+	PlaceId = PLACE_ID,
 	ParseLink = ParseLink,
 	GetLink = GetLink,
 	SetLink = SetLink,

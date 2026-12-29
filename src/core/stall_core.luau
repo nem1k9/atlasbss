@@ -26,14 +26,24 @@ const FORGET = 0.986
 
 --boss fights and waiting for a sprout earn nothing for minutes
 const SLOW: { [string]: boolean? } = {
+	ant = true,
+	bosses = true,
+	claim_quests = true,
+	follow = true,
+	gummy_siege = true,
+	huntvicious = true,
 	mobs = true,
 	mondo = true,
-	sprouts = true,
-	follow = true,
-	windy = true,
-	toys = true,
 	planters = true,
-	claim_quests = true,
+	quest_actions = true,
+	rbc = true,
+	roboparty = true,
+	runes = true,
+	snail = true,
+	snowbear = true,
+	sprouts = true,
+	toys = true,
+	windy = true,
 }
 --farming itself; skipping these would stop the account
 const CORE: { [string]: boolean? } = { menus = true, set_field = true, interrupt = true }

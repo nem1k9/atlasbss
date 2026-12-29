@@ -2,9 +2,10 @@ const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
 const Field = require("@s/movement/field")
 const State = require("@s/state")
+const Badges = require("@s/features/badges")
 
 Manager.Add("set_field", function()
-	const field = StateConfig.field
+	const field = Badges.GetField() or StateConfig.field
 
 	if field ~= State.FieldName then
 		Field.Set(field, true, true)

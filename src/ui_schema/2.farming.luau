@@ -83,7 +83,9 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		}),
 
 		UI.Folder("Badges", {
-			UI.Switch("Farm Badges", "badges", false),
+			UI.Switch("Farm Badges", "badges", false, {
+				Tooltip = "Farms the fields of unfinished badges instead of the selected field",
+			}),
 			UI.Dropdown(
 				"Allowed Badges",
 				"badges_bl",

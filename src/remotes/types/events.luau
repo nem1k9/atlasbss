@@ -15,6 +15,7 @@ export type Events = {
 	StickerPrinterActivate: (egg_name: string) -> (),
 	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
 	PlanterModelCollect: (actor_id: number) -> (),
+	BadgeEvent: (action: string, set_name: string) -> (),
 
 	-- RemoteFunctions
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,

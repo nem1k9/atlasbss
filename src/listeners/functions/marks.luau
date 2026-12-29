@@ -102,6 +102,7 @@ return function()
 			and not StateConfig.hide_marks
 			and not StateConfig.smiley_marks
 			and not StateConfig.scorching
+			and not StateConfig.precise_mark_stand
 		then
 			if hooked then
 				restorefunction(func)

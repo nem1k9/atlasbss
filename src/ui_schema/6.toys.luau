@@ -46,8 +46,10 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		}),
 
 		UI.Folder("Gummy Beacon", {
-			UI.Switch("Auto Gummy Beacon", "gummy_beacon", false),
-			UI.Switch("Auto Activate", "gummy_beacon_activate", false),
+			UI.Switch("Auto Gummy Beacon", "gummy_beacon", false, {
+				Tooltip = "Farms an allowed field during a Gummy Siege, before quests and winds",
+			}),
+			UI.Switch("Auto Activate", "gummy_beacon_activate", false, { Cannon = true }),
 			UI.Dropdown("Allowed Fields", "gummy_beacon_fields_bl", nil, {}, {
 				Field = true,
 				Multiple = true,
@@ -141,10 +143,16 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 
 		UI.Folder("Dapper Bear Shop", {
 			UI.Switch("Auto Buy Beequips", "dapper", false),
-			UI.Slider("Allowed Slots", "dapper_slots", 1, 5, 5),
+			UI.Slider("Allowed Slots", "dapper_slots", 1, 6, 5, {
+				Tooltip = "Only buys from the first slots of the shop, the last ones are the most expensive",
+			}),
 			UI.Button("Beequips To Buy", "bqs_buy_open"),
 
-			UI.Switch("Auto Delete Beequips", "bq_del", false),
+			UI.Switch("Auto Delete Beequips", "bq_del", false, {
+				Confirm = "Permanently delete beequips selected in Configure Delete? The case and waxed ones are kept",
+				ConfirmOn = "Enable",
+			}),
+			UI.Slider("Max Potential To Delete", "bq_del_max", 0, 5, 2, { Step = 0.5 }),
 			UI.Button("Configure Delete", "bqs_del_open"),
 
 			UI.Switch("Show Real Potential", "bq_real_pot", false),

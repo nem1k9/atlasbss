@@ -60,6 +60,14 @@ return function(library: Types.UI)
 		Modals.Stickers(library, "discard")
 	end)
 
+	OnChange("bqs_buy_open", function()
+		Modals.Beequips(library, "buy")
+	end)
+
+	OnChange("bqs_del_open", function()
+		Modals.Beequips(library, "delete")
+	end)
+
 	OnChange("changelogs_open", function()
 		Modals.Changelogs(library)
 	end)

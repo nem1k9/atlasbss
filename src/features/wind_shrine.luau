@@ -42,26 +42,44 @@ const function time_left(data: Types.ClientStatCache): number
 	return if last then math.max(cooldown - (workspace:GetServerTimeNow() - last), 0) else 0
 end
 
+--- What to donate now. Cloud Vials go first, both share the cooldown of the shrine
+const function get_donation(data: Types.ClientStatCache): (string?, string?, number)
+	if StateConfig.vials_donate then
+		const amount = StateConfig.vials_min
+		if amount >= 1 and (data.Eggs.CloudVial or 0) >= amount then
+			return "CloudVial", "Cloud Vial", amount
+		end
+	end
+
+	if StateConfig.windshrine then
+		const item, display_name = FindItem()
+		const amount = math.floor(tonumber(StateConfig.windshrine_amount) or 0)
+		if item and amount >= 1 and (data.Eggs[item] or 0) >= amount then
+			return item, display_name, amount
+		end
+	end
+
+	return nil, nil, 0
+end
+
 const function GetCooldown(data: Types.ClientStatCache): number
 	const remaining = time_left(data)
 	if remaining > 0 then
 		return remaining
 	end
-
-	const item = FindItem()
-	const amount = math.floor(StateConfig.windshrine_amount)
-	const can_donate = item and amount >= 1 and (data.Eggs[item] or 0) >= amount
-	return if can_donate then 0 else 30
+	return if get_donation(data) then 0 else 30
 end
 
 --- Only call this when `GetCooldown` is 0
 const function Donate(): boolean
 	const console = assert(State.Console)
-	const item, display_name = FindItem()
-	const amount = math.floor(StateConfig.windshrine_amount)
+	const item, display_name, amount = get_donation(Remotes.Cache())
+	if not item then
+		return true
+	end
 
 	console.Status(nil, "Donating", amount, display_name, "to Wind Shrine")
-	const reply = Remotes.Event.WindShrineDonation(assert(item), amount)
+	const reply = Remotes.Event.WindShrineDonation(item, amount)
 	--the game sends this when the dialog closes
 	Remotes.Event.WindShrineTrigger()
 

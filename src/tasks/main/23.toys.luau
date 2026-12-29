@@ -12,6 +12,8 @@ const Shops = require("@s/movement/shops")
 const Remotes = require("@s/remotes")
 const Toys = require("@s/features/toys")
 const WindShrine = require("@s/features/wind_shrine")
+const FindSiege = require("@s/features/gummy_siege")
+const Field = require("@s/movement/field")
 const Boosts = require("@s/features/boosts")
 const Player = require("@s/services").LocalPlayer
 
@@ -92,10 +94,15 @@ const toy_configs: { [string]: string } = {
 	["Blue Field Booster"] = "boosters_enabled",
 	["Red Field Booster"] = "boosters_enabled",
 
-	--["Gummy Beacon"] = "gummy_beacon_activate",
-	--["Sticker Stack"] = "stacker",
-	--["Dapper Shop"] = "dapper",
+	["Gummy Beacon"] = "gummy_beacon_activate",
+	["Sticker Stack"] = "stacker",
+	["Dapper Shop"] = "dapper",
+	["Nectar Condenser"] = "condenser",
 }
+
+const function is_enabled(name: string, config_key: string): boolean
+	return Config.Values[config_key] == true or name == "Wind Shrine" and StateConfig.vials_donate
+end
 
 const wealth_config = {
 	["Wealth Clock"] = toy_configs["Wealth Clock"],
@@ -107,7 +114,7 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 	const configs = if wealth_only then wealth_config else toy_configs
 
 	for name, config_key in configs do
-		if not Config.Values[config_key] then
+		if not is_enabled(name, config_key) then
 			continue
 		elseif config_key == "boosters_enabled" and not StateConfig.boosters_allowed[name] then
 			continue
@@ -132,7 +139,8 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 			else
 				ready[name] = {
 					Instance = toy,
-					Position = platform.Position,
+					--the toy is the door of the shop
+					Position = if name == "Dapper Shop" then Shops.DapperBeequipShop else platform.Position,
 				}
 			end
 		end
@@ -257,6 +265,25 @@ Manager.Add("toys", function(context, rbc)
 	return true
 end, nil, { "Passive" })
 
+Manager.Add("gummy_siege", function()
+	const field = FindSiege()
+	if not field then
+		return true
+	end
+
+	if field ~= State.FieldName then
+		Field.Set(field, true, true)
+	end
+
+	const console = assert(State.Console)
+	console.Status(true, `Farming {field} (Gummy Siege)`)
+	return "farm"
+end)
+
+const function refresh_siege()
+	Manager.Cancel("gummy_siege", StateConfig.gummy_beacon, State.Task1, "Cancelled", true)
+end
+
 const function refresh(value: Types.ConfigValue?, _old: Types.ConfigValue?, loaded: boolean?)
 	if value == true and not loaded then
 		Config.Set("toys_enabled", true, true)
@@ -268,6 +295,7 @@ const function refresh(value: Types.ConfigValue?, _old: Types.ConfigValue?, load
 end
 
 refresh()
+refresh_siege()
 Config.OnChange("toys_enabled", refresh)
 
 for _, key in toy_configs do
@@ -279,9 +307,23 @@ const function recheck()
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
 end
 
-Config.OnChange("printer_eggs", recheck)
-Config.OnChange("boosters_allowed", recheck)
-Config.OnChange("windshrine_amount", recheck)
+const recheck_ids = {
+	"printer_eggs",
+	"boosters_allowed",
+	"windshrine_amount",
+	"vials_min",
+	"stacker_tickets",
+	"stacker_stickers",
+	"dapper_slots",
+	"buy_beequips",
+	"condenser_nectars",
+}
+for _, id in recheck_ids do
+	Config.OnChange(id, recheck)
+end
+
+Config.OnChange("vials_donate", refresh)
+Config.OnChange("gummy_beacon", refresh_siege)
 
 Config.OnChange("windshrine_item", function(value, _, loaded)
 	const notify = State.Notify

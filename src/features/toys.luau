@@ -7,6 +7,9 @@ const StateConfig = require("@s/core/config").State
 
 const Remotes = require("@s/remotes")
 const WindShrine = require("@s/features/wind_shrine")
+const StickerStack = require("@s/features/sticker_stack")
+const DapperShop = require("@s/features/dapper_shop")
+const Condenser = require("@s/features/condenser")
 const Movement = require("@s/movement")
 const Reach = require("@s/features/reach")
 const Boosts = require("@s/features/boosts")
@@ -31,6 +34,7 @@ const bee_reqs: { [string]: number? } = {
 	Samovar = 10,
 	["Snow Machine"] = 10,
 	["Treat Dispenser"] = 10,
+	["Dapper Shop"] = 10,
 	["Memory Match"] = 10,
 
 	["Sprout Summoner"] = 15,
@@ -39,6 +43,7 @@ const bee_reqs: { [string]: number? } = {
 	["Beesmas Feast"] = 15,
 	["Strawberry Dispenser"] = 15,
 	["Honeyday Candles"] = 15,
+	["Sticker Stack"] = 15,
 
 	["Glue Dispenser"] = 20,
 	["Free Ant Pass Dispenser"] = 20,
@@ -50,6 +55,15 @@ const bee_reqs: { [string]: number? } = {
 
 	["Extreme Memory Match"] = 35,
 	["Coconut Dispenser"] = 35,
+	["Nectar Condenser"] = 35,
+}
+
+--- These have their own cooldown and don't use the button
+const special_toys: { [string]: { GetCooldown: (Types.ClientStatCache) -> number, Run: () -> boolean }? } = {
+	["Wind Shrine"] = { GetCooldown = WindShrine.GetCooldown, Run = WindShrine.Donate },
+	["Sticker Stack"] = { GetCooldown = StickerStack.GetCooldown, Run = StickerStack.Activate },
+	["Dapper Shop"] = { GetCooldown = DapperShop.GetCooldown, Run = DapperShop.Buy },
+	["Nectar Condenser"] = { GetCooldown = Condenser.GetCooldown, Run = Condenser.Condense },
 }
 
 const toy_loot: { [string]: boolean? } = {
@@ -84,6 +98,9 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 		gate_name = "Red HQ"
 	elseif name == "Blueberry Dispenser" then
 		gate_name = "Blue HQ"
+	elseif name == "Dapper Shop" then
+		--needs a hat and boots
+		gate_name = "Dapper Shop"
 	end
 	if gate_name and not Remotes.IsGateOpen(gate_name, data) then
 		return false
@@ -109,8 +126,9 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 		return 30
 	end
 
-	if name == "Wind Shrine" then
-		return WindShrine.GetCooldown(data)
+	const special = special_toys[name]
+	if special then
+		return special.GetCooldown(data)
 	end
 
 	const now = workspace:GetServerTimeNow()
@@ -272,8 +290,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		return true
 	end
 
-	if name == "Wind Shrine" then
-		return WindShrine.Donate()
+	const special = special_toys[name]
+	if special then
+		return special.Run()
 	elseif name == "Sticker Printer" then
 		const egg = get_printer_egg(data)
 		const animator = Remotes.StickerPrinterAnimator

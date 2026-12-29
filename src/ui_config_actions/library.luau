@@ -24,6 +24,12 @@ return function(library: Types.UI)
 		library.Main.Visible = false
 	end
 
+	for _, prefix in { "amulet_kb", "amulet_snail", "amulet_ant" } do
+		OnChange(prefix .. "_open", function()
+			Modals.Amulets(library, prefix)
+		end)
+	end
+
 	OnChange("duped_tokens_open", function()
 		Modals.DupedTokens(library)
 	end)

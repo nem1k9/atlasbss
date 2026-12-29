@@ -41,7 +41,7 @@ export type Fight = {
 	Roam: boolean?,
 }
 
-export type Result = "done" | "cancelled" | "died" | "timeout" | "empty" | "outside"
+export type FightResult = "done" | "cancelled" | "died" | "timeout" | "empty" | "outside"
 
 const function Stopped(): boolean
 	return Context.Cancelled == true or not State.Active or not StateConfig.autofarm
@@ -97,9 +97,9 @@ end
 
 --nearest token of the area with a free way to it
 const function find_token(
-	area: Core.Area,
+	area: Core.ArenaArea,
 	height: number,
-	hazards: { Core.Hazard },
+	hazards: { Core.ArenaHazard },
 	skip: { [number]: boolean? }
 ): (Vector3?, number?, Types.TokenBucket?)
 	const me = State.Root.Position
@@ -130,7 +130,7 @@ const function find_token(
 	return nearest, nearest_id, nearest_bucket
 end
 
-const function random_point(area: Core.Area): Core.Point
+const function random_point(area: Core.ArenaArea): { X: number, Z: number }
 	return {
 		X = area.X + (math.random() * 2 - 1) * area.HalfX * 0.9,
 		Z = area.Z + (math.random() * 2 - 1) * area.HalfZ * 0.9,
@@ -139,14 +139,14 @@ end
 
 --- Fights inside the area: keeps away from the threats, picks up tokens and circles around the boss.
 --- Waits for the respawn after a death.
-const function Run(fight: Fight): Result
+const function Run(fight: Fight): FightResult
 	const area = to_area(fight.Center, fight.Size)
 	const start = os.clock()
 	const skip: { [number]: boolean? } = {}
 
 	local last_seen, last_inside, last_done = start, start, start
 	local last_materials = 0
-	local goal: Core.Point?, escaping = nil, false
+	local goal: { X: number, Z: number }?, escaping = nil, false
 	local goal_until = 0
 	local sense = 1
 	local token_id: number?
@@ -185,7 +185,7 @@ const function Run(fight: Fight): Result
 
 		const threats = fight.Threats()
 		const boss = if threats[1] then threats[1].Root.Position else nil
-		const hazards: { Core.Hazard } = {}
+		const hazards: { Core.ArenaHazard } = {}
 
 		for _, threat in threats do
 			const pos = threat.Root.Position

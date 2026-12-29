@@ -8,7 +8,7 @@ const MOB_RANGE = 90
 --mobs near the player that are after them, with the distance a walk keeps from them
 return function(): { [BasePart]: number }?
 	const pos = State.Root.Position
-	local avoid
+	local avoid: { [BasePart]: number }?
 	for mob in Items.Mob do
 		const target = mob:FindFirstChild("Target")
 		const root = mob:FindFirstChild("HumanoidRootPart")
@@ -24,8 +24,9 @@ return function(): { [BasePart]: number }?
 			and not (humanoid and humanoid.Health <= 0)
 			and (root.Position - pos).Magnitude < MOB_RANGE
 		then
-			avoid = avoid or {}
-			avoid[root] = PASS_RANGE
+			const list = avoid or {}
+			avoid = list
+			list[root] = PASS_RANGE
 		end
 	end
 	return avoid

@@ -1311,86 +1311,104 @@ local h = d(g, c)
 end
 
 local function g(h)
-local i = string.match(h, "^Found by (.+)$")
-	if not i then
+for i, j in h.DescSources or {} do
+		if
+			not string.find(j, "Rare", 1, true)
+			and (
+				string.find(j, c)
+				or string.find(j, "^Gathering Leaves in ")
+
+or j == "Chasing Fireflies"
+			)
+		then
+			return true
+		end
+	end
+	return false
+end
+
+local function h(i)
+local j = string.match(i, "^Found by (.+)$")
+	if not j then
 		return nil, nil
 	end
 
-local j = string.match(i, "^(.-)%s*Bees?%f[%A]") or ""
-	local k = string.find(j, "Gifted", 1, true) ~= nil
-	local l = string.find(j, "Mutated", 1, true) ~= nil or string.find(j, "Radioactive", 1, true) ~= nil
-	for m, n in { "Gifted", "Mutated", "Radioactive" } do
-		j = string.gsub(j, `^{n}%s*`, "")
+local k = string.match(j, "^(.-)%s*Bees?%f[%A]") or ""
+	local l = string.find(k, "Gifted", 1, true) ~= nil
+	local m = string.find(k, "Mutated", 1, true) ~= nil or string.find(k, "Radioactive", 1, true) ~= nil
+	for n, o in { "Gifted", "Mutated", "Radioactive" } do
+		k = string.gsub(k, `^{o}%s*`, "")
 	end
 
-local m = string.match(string.gsub(i, "%s*%b()$", ""), " [io]n the (.+)$")
-	local n
-if m then
-		local o= {}
-		for p, q in string.split(m, " or ") do
-			local r = string.gsub(q, "^the ", "")
-			table.insert(o, r)
+local n = string.match(string.gsub(j, "%s*%b()$", ""), " [io]n the (.+)$")
+	local o
+if n then
+		local p= {}
+		for q, r in string.split(n, " or ") do
+			local s = string.gsub(r, "^the ", "")
+			table.insert(p, s)
 		end
-		n = o
+		o = p
 	end
-	return { Name = if j ~= "" then j else nil, Gifted = k, Mutated = l }, n
+	return { Name = if k ~= "" then k else nil, Gifted = l, Mutated = m }, o
 end
 
-local function h(i, j)
-for k, l in i.DescSources or {} do
-		local m, n = g(l)
-		if m and j(m) then
-			return { Type = "Bee Sticker", Fields = n, Any = if n then nil else true }
+local function i(j, k)
+for l, m in j.DescSources or {} do
+		local n, o = h(m)
+		if n and k(n) then
+			return { Type = "Bee Sticker", Fields = o, Any = if o then nil else true }
 		end
 	end
 	return nil
 end
 
-local function i(j, k)
-if e(j) then
+local function j(k, l)
+if e(k) then
 		return { Type = "Wall Sticker" }, nil
 	end
 
-local l = d(j, "^Gathering Leaves in ")
-	if l then
-		local m = string.gsub(string.gsub(l, "^Gathering Leaves in ", ""), "%s*%b()$", "")
-		if m == "any field" then
+local m = d(k, "^Gathering Leaves in ")
+	if m then
+		local n = string.gsub(string.gsub(m, "^Gathering Leaves in ", ""), "%s*%b()$", "")
+		if n == "any field" then
 			return { Type = "Leaves", Any = true }, nil
 		end
 
-local n= {}
-		for o, p in string.split(m, " or ") do
-			local q = string.gsub(p, "^the ", "")
-			table.insert(n, q)
+local o= {}
+		for p, q in string.split(n, " or ") do
+			local r = string.gsub(q, "^the ", "")
+			table.insert(o, r)
 		end
-		return { Type = "Leaves", Fields = n }, nil
+		return { Type = "Leaves", Fields = o }, nil
 	end
 
-if d(j, "^Chasing Fireflies$") or d(j, "^Chasing Fireflies %(") then
+if d(k, "^Chasing Fireflies$") or d(k, "^Chasing Fireflies %(") then
 		return { Type = "Fireflies" }, nil
-	elseif d(j, "^Dropped by Stick Nymphs") then
+	elseif d(k, "^Dropped by Stick Nymphs") then
 		return { Type = "Stick Bug" }, nil
-	elseif d(j, "^Sprouts") then
+	elseif d(k, "^Sprouts") then
 		return { Type = "Sprout" }, nil
-	elseif d(j, "^Puffshrooms") then
+	elseif d(k, "^Puffshrooms") then
 		return { Type = "Puffshrooms" }, nil
 	end
 
-local m = if k then h(j, k) else nil
-	if m then
-		return m, nil
+local n = if l then i(k, l) else nil
+	if n then
+		return n, nil
 	end
 
-local n = j.DescSources
-	local o = if type(n) == "table" then n[1] else nil
-	return nil, `{j.Name} can't appear on walls{if o then `. Source: {o}` else ""}`
+local o = k.DescSources
+	local p = if type(o) == "table" then o[1] else nil
+	return nil, `{k.Name} can't appear on walls{if p then `. Source: {p}` else ""}`
 end
 
 return {
 	OnWalls = e,
 	RareOnWalls = f,
-	ParseBee = g,
-	Resolve = i,
+	EasyToReplace = g,
+	ParseBee = h,
+	Resolve = j,
 }
 end a.A=function()local c=a.cache.A if not c then c={c=b()}a.cache.A=c end return c.c end end do local function b()
 
@@ -2151,33 +2169,38 @@ local L
 	return j.Resolve(I, J, L, F, G)
 end
 
-local function I()
-local J= {}
-	local K = p()
+local function I(J)
+local K= {}
+	local L = p()
 
-for L, M in K.Quests.Active do
-		local N = o.QuestData[M.Name]
-local O = if N then N.Tasks else nil
-		if type(O) == "function" then
-			local P, Q = pcall(m, O, n.Quests, K)
-			O = if P then Q else nil
-		end
-
-if type(O) ~= "table" then
+for M, N in L.Quests.Active do
+		local O = o.QuestData[N.Name]
+local P = if O then O.Expiration else nil
+		if J and P and workspace:GetServerTimeNow() >= P then
 			continue
 		end
 
-for P, Q in O do
-			local R = Q.Pack or Q.Item
-			if Q.Type == "Obtain To Give" and type(R) == "table" and R.Category == "Sticker" then
-				for S, T in if type(R.Type) == "table" then R.Type else { R.Type } do
-					J[T] = true
+local Q = if O then O.Tasks else nil
+		if type(Q) == "function" then
+			local R, S = pcall(m, Q, n.Quests, L)
+			Q = if R then S else nil
+		end
+
+if type(Q) ~= "table" then
+			continue
+		end
+
+for R, S in Q do
+			local T = S.Pack or S.Item
+			if S.Type == "Obtain To Give" and type(T) == "table" and T.Category == "Sticker" then
+				for U, V in if type(T.Type) == "table" then T.Type else { T.Type } do
+					K[V] = true
 				end
 			end
 		end
 	end
 
-return J
+return K
 end
 
 local function J()
@@ -50046,6 +50069,9 @@ ab.Folder("Sticker Quests", {
 			ab.Switch("Farm Fields For Bee Stickers", "quest_stickers_bees", false, {
 				Tooltip = "Farms where your bees can find the sticker when nothing else is left to do. This can take very long",
 			}),
+			ab.Switch("Free Book Space For Quests", "quest_stickers_free", false, {
+				Tooltip = "Discards one extra copy when a quest sticker is in the inbox and the book is full. Keeps at least one of each, and everything that is rare, limited, placed or needed by a quest",
+			}),
 			ab.Switch("Clear Other Wall Stickers", "quest_stickers_clear", false, {
 				Tooltip = "Picks up and discards wall stickers that no quest needs so new ones can appear. Never discards stickers you already had",
 			}),
@@ -55905,115 +55931,146 @@ local ah = ab(af[ae.TypeID])
 	return ah ~= nil and ag[ah.Name] == true and not ae.Placed and not ah.Limited and not ah.TradeLimit
 end
 
-local function ae(af)
-if not af or #af ~= 4 then
-		return nil
-	end
-	return table.concat(af, "-")
-end
-
-local function af(
+local function ae(
+	af,
 	ag,
 	ah,
-	ai,
-	aj,
-	ak
+	ai
 )
-local b = ae(ag.IDs)
-	local c = ag.T
-	local d = ag.Q
-	if not b or not c or not d or not ah then
-		return false
+local aj= {}
+	for ak, b in af do
+		aj[b.TypeID] = (aj[b.TypeID] or 0) + 1
 	end
 
-local e = ag.W ~= nil and #ag.W > 0 or (ag.UC or 0) > 0 or (ag.RC or 0) > 0 or ag.OS ~= nil
+local b ,ak= 1
+	for c, d in af do
+		local e = ab(ag[d.TypeID])
+		if
+			e
+			and aj[d.TypeID] > b
+			and not d.Placed
+			and not ah[e.Name]
+			and not e.Limited
+			and not e.TradeLimit
+			and not e.Beesmas
+			and ai(e)
+		then
+			ak, b = d, aj[d.TypeID]
+		end
+	end
+	return ak
+end
 
-return ai[c] == true
-		and not e
-		and not ah.Permanent
-		and not ah.Unique
-		and not ak[b]
-		and d * 5 <= aj
+local function af(ag)
+if not ag or #ag ~= 4 then
+		return nil
+	end
+	return table.concat(ag, "-")
 end
 
 local function ag(
 	ah,
 	ai,
 	aj,
-	ak
+	ak,
+	b
 )
-local b = if ah then ah.Packs else nil
-	local c = if ah then ah.Cost else nil
-	if not ah or not b or #b ~= 1 or not c or #c == 0 then
-		return nil
+local c = af(ah.IDs)
+	local d = ah.T
+	local e = ah.Q
+	if not c or not d or not e or not ai then
+		return false
 	end
 
-local d = b[1]
-	local e = d.Type
-	if d.Category ~= "Beequip" or not e or ai[e] ~= true then
-		return nil
-	end
+local f = ah.W ~= nil and #ah.W > 0 or (ah.UC or 0) > 0 or (ah.RC or 0) > 0 or ah.OS ~= nil
 
-local f, g, h = ah.CycleCount, ah.CycleLimit, ah.NextUpdate
-	if not f or not g or f >= g or not h or h <= aj then
-		return nil
-	end
-
-for i, j in c do
-		local k = j.Amount
-		local l = if j.Category then ak(j.Category, j.Type) else nil
-		if not k or not l or l < k then
-			return nil
-		end
-	end
-	return e
+return aj[d] == true
+		and not f
+		and not ai.Permanent
+		and not ai.Unique
+		and not b[c]
+		and e * 5 <= ak
 end
 
 local function ah(
 	ai,
 	aj,
 	ak,
-	b,
-	c
+	b
 )
-local d
-local e = b
+local c = if ai then ai.Packs else nil
+	local d = if ai then ai.Cost else nil
+	if not ai or not c or #c ~= 1 or not d or #d == 0 then
+		return nil
+	end
 
-for f, g in ai do
-		if g and ak(f) < c then
-			local h = aj(f)
-			if h > e or h == e and d == nil then
-				d = f
-				e = h
+local e = c[1]
+	local f = e.Type
+	if e.Category ~= "Beequip" or not f or aj[f] ~= true then
+		return nil
+	end
+
+local g, h, i = ai.CycleCount, ai.CycleLimit, ai.NextUpdate
+	if not g or not h or g >= h or not i or i <= ak then
+		return nil
+	end
+
+for j, k in d do
+		local l = k.Amount
+		local m = if k.Category then b(k.Category, k.Type) else nil
+		if not l or not m or m < l then
+			return nil
+		end
+	end
+	return f
+end
+
+local function ai(
+	aj,
+	ak,
+	b,
+	c,
+	d
+)
+local e
+local f = c
+
+for g, h in aj do
+		if h and b(g) < d then
+			local i = ak(g)
+			if i > f or i == f and e == nil then
+				e = g
+				f = i
 			end
 		end
 	end
-	return d
+	return e
 end
 
-local function ai(aj, ak, b)
-if aj >= b.Wanted or b.Required and aj == 0 then
+local function aj(ak, b, c)
+if ak >= c.Wanted or c.Required and ak == 0 then
 		return nil
 	end
 
-if b.Glitter then
+if c.Glitter then
 		return "Glitter"
 	end
 
-if aj > 0 and ak < b.DiceTime then
+if ak > 0 and b < c.DiceTime then
 		return nil
 	end
-	return b.Dice[1]
+	return c.Dice[1]
 end
 
 return {
 	StackSticker = ac,
 	CanDiscardSticker = ad,
-	BeequipID = ae,
-	CanDeleteBeequip = af,
-	WantedOffer = ag,
-	CondenseNectar = ah,
-	BoostItem = ai,
+	SpareSticker = ae,
+	BeequipID = af,
+	CanDeleteBeequip = ag,
+	WantedOffer = ah,
+	CondenseNectar = ai,
+	BoostItem = aj,
 }
 end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local function aa()a.b()
 
@@ -56023,67 +56080,84 @@ local ad = a.h().State
 local ae = a.d()
 local af = a.D()
 local ag = a.c3()
-local ah = a.c4()
+local ah = a.A()
+local ai = a.c4()
 
-local ai = 600
-local aj= {}
+local aj = 600
+local ak= {}
 
-local function ak(b)
-local c = aj[b]
-	return c ~= nil and os.clock() - c < ai
+local function b(c)
+local d = ak[c]
+	return d ~= nil and os.clock() - d < aj
 end
 
-local function b()
+local function c()
 if not ad.stacker_discard or next(ad.discard_stickers) == nil then
 		return false
 	end
 
-for c, d in ag.Book(ae.Cache()) do
+for d, e in ag.Book(ae.Cache()) do
 		if
-			not ak(d.ID)
-			and ah.CanDiscardSticker(d, ag.Defs, ad.discard_stickers)
-			and not af.QuestStickers()[ag.Defs[d.TypeID].Name]
+			not b(e.ID)
+			and ai.CanDiscardSticker(e, ag.Defs, ad.discard_stickers)
+			and not af.QuestStickers()[ag.Defs[e.TypeID].Name]
 		then
-			aj[d.ID] = os.clock()
-			assert(ac.Console).Log("Discarding sticker:", ag.Defs[d.TypeID].Name)
-			ae.Event.StickerDiscard(d.File, false)
+			ak[e.ID] = os.clock()
+			assert(ac.Console).Log("Discarding sticker:", ag.Defs[e.TypeID].Name)
+			ae.Event.StickerDiscard(e.File, false)
 			return true
 		end
 	end
 	return false
 end
 
-local function c()
+local function d()
+local e = ai.SpareSticker(
+(		ag.Book(ae.Cache()) ),
+		ag.Defs,
+		af.QuestStickers(true),
+		ah.EasyToReplace
+)
+	if not e or b(e.ID) then
+		return nil
+	end
+
+ak[e.ID] = os.clock()
+	ae.Event.StickerDiscard((e ).File, false)
+	return ag.Defs[e.TypeID].Name
+end
+
+local function e()
 if not ad.bq_del or next(ad.delete_beequips) == nil then
 		return false
 	end
 
-local d = ae.Cache().Beequips
-	local e= {}
-	for f, g in d.Case do
-		local h = ah.BeequipID(g.IDs)
-		if h then
-			e[h] = true
+local f = ae.Cache().Beequips
+	local g= {}
+	for h, i in f.Case do
+		local j = ai.BeequipID(i.IDs)
+		if j then
+			g[j] = true
 		end
 	end
 
-for f, g in { d.Storage, d.Inbox } do
-		for h, i in g do
-			local j = ah.BeequipID(i.IDs)
+for h, i in { f.Storage, f.Inbox } do
+		for j, k in i do
+			local l = ai.BeequipID(k.IDs)
 			if
-				j
-				and not ak(j)
-				and ah.CanDeleteBeequip(
-					i ,
-					ae.BeequipTypes[i.T],
+				l
+				and not b(l)
+				and ai.CanDeleteBeequip(
+					k ,
+					ae.BeequipTypes[k.T],
 					ad.delete_beequips,
 					ad.bq_del_max,
-					e
+					g
 				)
 			then
-				aj[j] = os.clock()
-				assert(ac.Console).Log(`Deleting beequip: {i.T} ({string.format("%.2f", i.Q * 5)}★)`)
-				ae.Event.BeequipEvent("Discard", { BeequipIDs = i.IDs })
+				ak[l] = os.clock()
+				assert(ac.Console).Log(`Deleting beequip: {k.T} ({string.format("%.2f", k.Q * 5)}★)`)
+				ae.Event.BeequipEvent("Discard", { BeequipIDs = k.IDs })
 				return true
 			end
 		end
@@ -56092,8 +56166,9 @@ for f, g in { d.Storage, d.Inbox } do
 end
 
 return {
-	Sticker = b,
-	Beequip = c,
+	Sticker = c,
+	Spare = d,
+	Beequip = e,
 }
 end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local function aa()
 local ab = a.f()
@@ -65385,85 +65460,117 @@ local an = (require(aj.Stickers.StickerFile) )
 local ao = a.D()
 local aq = ao.State.Wanted
 local ar = a.A()
+local as = a.c5()
 
-local as = a.aB().Move
-local at = a.az().GetPath
+local at = a.aB().Move
+local au = a.az().GetPath
 
-local au = 1
+local av = 1
 
-local av = 45
-local aw = 300
-local ax = { 5, 12, 25, -5, -12, -25}
+local aw = 45
+local ax = 300
+local ay = { 5, 12, 25, -5, -12, -25}
 
-local ay = 190
-
-local az= {}
+local az = 190
 
 local aA= {}
-for aB, aC in ak.StickerTypes do
-	az[aC.ID] = aC
-	if ar.OnWalls(aC) then
-		aA[aC.Image] = aC
+
+local aB= {}
+for aC, aD in ak.StickerTypes do
+	aA[aD.ID] = aD
+	if ar.OnWalls(aD) then
+		aB[aD.Image] = aD
 	end
 end
 
-local aB = RaycastParams.new()
-aB.FilterType = Enum.RaycastFilterType.Exclude
+local aC = RaycastParams.new()
+aC.FilterType = Enum.RaycastFilterType.Exclude
 
-aB.RespectCanCollide = true
+aC.RespectCanCollide = true
 
-local aC = 0
-local aD = false
+local aD = 0
 local aE = false
-local aF= (setmetatable({}, { __mode = "k" }) )
+local aF = 0
+local aG = false
+local aH= (setmetatable({}, { __mode = "k" }) )
 
-local function aG(aH)
+local function aI(aJ)
 
-return if getmetatable(aH) then aH else an.FromData(aH)
-end
-
-local function aH()
-local aI = ak.Cache().Stickers
-	local aJ= {}
-
-for aK, aL in { aI.Book, aI.Inbox } do
-		for aM, aN in aL do
-			local aO = aG(aN)
-			aJ[aO:GetIDString()] = aO
-		end
-	end
-	return aJ
-end
-
-local function aI()
-local aJ = ak.Cache().Stickers
-	return #aJ.Book < aJ.BookSize or #aJ.Inbox < ay
+return if getmetatable(aJ) then aJ else an.FromData(aJ)
 end
 
 local function aJ()
-local aK = ak.Cache()
-	local aL = af.Console
+local aK = ak.Cache().Stickers
+	local aL= {}
 
-for aM, aN in aK.Stickers.Inbox do
-		local aO = aG(aN)
-		local aP = az[aO.TypeID]
-		if not aP or not aq.Stickers[aP.Name] then
+for aM, aN in { aK.Book, aK.Inbox } do
+		for aO, aP in aN do
+			local aQ = aI(aP)
+			aL[aQ:GetIDString()] = aQ
+		end
+	end
+	return aL
+end
+
+local function aK()
+local aL = ak.Cache().Stickers
+	return #aL.Book < aL.BookSize or #aL.Inbox < az
+end
+
+local function aL()
+return al(am.PlayerStatsToFirstEmptyBookIndex, aj.Stickers, ak.Cache())
+end
+
+local function aM(aN)
+if not ae.quest_stickers_free or os.clock() < aF then
+		return nil
+	end
+
+aF = os.clock() + ax
+	local aO = af.Console
+local aP = as.Spare()
+	if not aP then
+		aO.Warn(`No extra sticker can be discarded to make space for "{aN}"`)
+		return nil
+	end
+
+aO.Log(`Discarding an extra "{aP}" to make space for "{aN}"`)
+	local aQ
+ai(function()
+		aQ = aL()
+		return not aQ
+	end, 5)
+
+if aQ then
+		aF = 0
+	end
+	return aQ
+end
+
+local function aN()
+local aO = ak.Cache()
+	local aP = af.Console
+
+for aQ, aR in aO.Stickers.Inbox do
+		local aS = aI(aR)
+		local aT = aA[aS.TypeID]
+		if not aT or not aq.Stickers[aT.Name] then
 			continue
 		end
 
-local aQ = al(am.PlayerStatsToFirstEmptyBookIndex, aj.Stickers, aK)
-		if not aQ then
-			if not aD then
-				aD = true
-				aL.Warn(`Your Sticker Book is full, a quest needs "{aP.Name}" from the inbox`)
+local aU = aL() or aM(aT.Name)
+		if not aU then
+			if not aE then
+				aE = true
+				aP.Warn(`Your Sticker Book is full, a quest needs "{aT.Name}" from the inbox`)
 			end
 			return false
 		end
-		aD = false
+		aE = false
 
-if al(am.MoveStickerFromInboxToBook, aj.Stickers, aK, aO, aQ) then
-			aL.Log(`Moved "{aP.Name}" from the inbox to the Sticker Book for a quest`)
-			ak.Event.StickerClaimFromInbox(aO)
+if al(am.MoveStickerFromInboxToBook, aj.Stickers, aO, aS, aU) then
+			aP.Log(`Moved "{aT.Name}" from the inbox to the Sticker Book for a quest`)
+			ak.Event.StickerClaimFromInbox(aS)
 			ao.Reset()
 			return true
 		end
@@ -65471,161 +65578,161 @@ if al(am.MoveStickerFromInboxToBook, aj.Stickers, aK, aO, aQ) then
 	return false
 end
 
-local function aK()
+local function aO()
 return ((ak.Cache() )).EquippedCollector == "Sticker-Seeker"
 end
 
-local function aL()
+local function aP()
 if not aq.SeekerStickers then
 		return false
-	elseif aK() then
-		aE = false
+	elseif aO() then
+		aG = false
 		return true
-	elseif not aE then
-		aE = true
+	elseif not aG then
+		aG = true
 		assert(af.Console).Warn"Equip the Sticker-Seeker in the Hive Hub to do its quest"
 end
 	return false
 end
 
-local function aM(aN)
-local aO = af.Root.Position
-	local aP = os.clock()
-	local aQ
-local aR = math.huge
+local function aQ(aR)
+local aS = af.Root.Position
+	local aT = os.clock()
+	local aU
+local aV = math.huge
 
-for aS, aT in ak.WallStickers do
-		local aU = aT.Part
-		local aV = if aU and aU.Parent then aU:FindFirstChildOfClass"Decal"else nil
-		if not aV or aP < (aF[aU] or 0) then
+for aW, aX in ak.WallStickers do
+		local aY = aX.Part
+		local b = if aY and aY.Parent then aY:FindFirstChildOfClass"Decal"else nil
+		if not b or aT < (aH[aY] or 0) then
 			continue
 		end
 
-local aW = aT.Type == "Seeker"
-		local aX = if aW then nil else aA[aV.Texture]
-		if aW and not aN or not aW and not aX then
+local c = aX.Type == "Seeker"
+		local d = if c then nil else aB[b.Texture]
+		if c and not aR or not c and not d then
 			continue
 		end
 
-local aY = aW or aq.AnyWallSticker or aX ~= nil and aq.Stickers[aX.Name] ~= nil
-		if not aY and not (aq.WallStickers and ae.quest_stickers_clear) then
+local e = c or aq.AnyWallSticker or d ~= nil and aq.Stickers[d.Name] ~= nil
+		if not e and not (aq.WallStickers and ae.quest_stickers_clear) then
 			continue
 		end
 
-local b = (aU.Position - aO).Magnitude + (if aY then 0 else 100000)
-		if b < aR then
-			aQ = { ID = aT.ID, Part = aU, Def = aX, Image = aV.Texture }
-			aR = b
+local f = (aY.Position - aS).Magnitude + (if e then 0 else 100000)
+		if f < aV then
+			aU = { ID = aX.ID, Part = aY, Def = d, Image = b.Texture }
+			aV = f
 		end
 	end
 
-return aQ
+return aU
 end
 
-local function aN(aO)
-aB.FilterDescendantsInstances = { workspace.HiddenStickers, af.Character }
+local function aR(aS)
+aC.FilterDescendantsInstances = { workspace.HiddenStickers, af.Character }
 
-for aP, aQ in ax do
-		local aR = aO.Position + aO.CFrame.LookVector * aQ
-		local aS = workspace:Raycast(aR, Vector3.new(0, -80, 0), aB)
-		local aT = if aS then aS.Position + Vector3.new(0, 3, 0) else nil
+for aT, aU in ay do
+		local aV = aS.Position + aS.CFrame.LookVector * aU
+		local aW = workspace:Raycast(aV, Vector3.new(0, -80, 0), aC)
+		local aX = if aW then aW.Position + Vector3.new(0, 3, 0) else nil
 
 if
-			aT
-			and (aT - aO.Position).Magnitude < av
-			and at(af.Root.Position, aT, ae.cannon, ae.jump_shortcuts)
+			aX
+			and (aX - aS.Position).Magnitude < aw
+			and au(af.Root.Position, aX, ae.cannon, ae.jump_shortcuts)
 		then
-			return aT
+			return aX
 		end
 	end
 	return nil
 end
 
-local function aO(aP, aQ)
-	local aR = af.Console
-local aS
+local function aS(aT, aU)
+	local aV = af.Console
+local aW
 
 ai(function()
-		for aT, aU in aH() do
-			if not aP[aT] and aU.TypeID == aQ.ID then
-				aS = aU
+		for aX, aY in aJ() do
+			if not aT[aX] and aY.TypeID == aU.ID then
+				aW = aY
 				return false
 			end
 		end
 		return true
 	end, 5)
 
-if not aS then
-		aR.Warn(`Could not find the new "{aQ.Name}" sticker, it was not discarded`)
-	elseif aQ.CosmeticType ~= "Sticker" or ao.QuestStickers()[aQ.Name] then
+if not aW then
+		aV.Warn(`Could not find the new "{aU.Name}" sticker, it was not discarded`)
+	elseif aU.CosmeticType ~= "Sticker" or ao.QuestStickers()[aU.Name] then
 		return
-	elseif not ae.quest_stickers_discard_rare and ar.RareOnWalls(aQ) then
-		aR.Log(`Kept "{aQ.Name}" because it's rare`)
+	elseif not ae.quest_stickers_discard_rare and ar.RareOnWalls(aU) then
+		aV.Log(`Kept "{aU.Name}" because it's rare`)
 	else
-		aR.Log(`Discarded "{aQ.Name}", no quest needs it`)
-		ak.Event.StickerDiscard(aS, false)
+		aV.Log(`Discarded "{aU.Name}", no quest needs it`)
+		ak.Event.StickerDiscard(aW, false)
 	end
 end
 
-local function aP(aQ)
-	local aR = af.Console
-local aS, aT, aU = aQ.Part, aQ.Def, aQ.Image
-	local aV = if aT then aT.Name else "Sticker-Seeker"
-	local aW = aT == nil or aq.AnyWallSticker or aq.Stickers[aV] ~= nil
+local function aT(aU)
+	local aV = af.Console
+local aW, aX, aY = aU.Part, aU.Def, aU.Image
+	local b = if aX then aX.Name else "Sticker-Seeker"
+	local c = aX == nil or aq.AnyWallSticker or aq.Stickers[b] ~= nil
 
-aF[aS] = os.clock() + aw
+aH[aW] = os.clock() + ax
 
-if (af.Root.Position - aS.Position).Magnitude > av then
+if (af.Root.Position - aW.Position).Magnitude > aw then
 
-local aX = aN(aS)
-		if not aX then
-			aR.Warn(`No path to the "{aV}" sticker`)
+local d = aR(aW)
+		if not d then
+			aV.Warn(`No path to the "{b}" sticker`)
 			return
 		end
 
-if aW then
-			ac.Find({ "Wall Sticker", "Any Wall Sticker", "Seeker Sticker" }, { aV })
+if c then
+			ac.Find({ "Wall Sticker", "Any Wall Sticker", "Seeker Sticker" }, { b })
 		end
-		aR.Status(nil, if aW then "Collecting quest sticker" else "Clearing sticker", aV)
-		if not as(aX, `{aV} sticker`) or ag.Cancelled then
+		aV.Status(nil, if c then "Collecting quest sticker" else "Clearing sticker", b)
+		if not at(d, `{b} sticker`) or ag.Cancelled then
 			if ag.Cancelled then
-				aF[aS] = nil
+				aH[aW] = nil
 			end
 			return
 		end
 	end
 
-if not aS.Parent then
+if not aW.Parent then
 		return
-	elseif (af.Root.Position - aS.Position).Magnitude > av then
-		aR.Warn(`Could not get close enough to the "{aV}" sticker`)
-		return
-	end
-
-local aX = aS:FindFirstChildOfClass"Decal"
-if not aX or aX.Texture ~= aU then
-		aF[aS] = nil
+	elseif (af.Root.Position - aW.Position).Magnitude > aw then
+		aV.Warn(`Could not get close enough to the "{b}" sticker`)
 		return
 	end
 
-local aY = aH()
-	ak.Event.HiddenStickerEvent(aQ.ID)
+local d = aW:FindFirstChildOfClass"Decal"
+if not d or d.Texture ~= aY then
+		aH[aW] = nil
+		return
+	end
+
+local e = aJ()
+	ak.Event.HiddenStickerEvent(aU.ID)
 
 ai(function()
-		return aS.Parent ~= nil and aX.Texture == aU
+		return aW.Parent ~= nil and d.Texture == aY
 	end, 4)
 
-if aS.Parent and aX.Texture == aU then
-		aR.Warn(`Failed to collect the "{aV}" sticker`)
+if aW.Parent and d.Texture == aY then
+		aV.Warn(`Failed to collect the "{b}" sticker`)
 		return
 	end
 
-aF[aS] = nil
-	if aW or not aT then
-		aR.Log(`Collected "{aV}" for a quest`)
+aH[aW] = nil
+	if c or not aX then
+		aV.Log(`Collected "{b}" for a quest`)
 		ao.Reset()
 	else
-		aO(aY, aT)
+		aS(e, aX)
 	end
 end
 
@@ -65635,40 +65742,40 @@ ab.Add("wall_stickers", function()
 		return true
 	end
 
-if os.clock() < aC then
+if os.clock() < aD then
 		return true
 	end
 
 ao.Refresh()
-	local aQ = aL()
-	if next(aq.Stickers) == nil and not aq.AnyWallSticker and not aQ then
-		aC = os.clock() + au
+	local aU = aP()
+	if next(aq.Stickers) == nil and not aq.AnyWallSticker and not aU then
+		aD = os.clock() + av
 		return true
 	end
 
-if aJ() then
+if aN() then
 		return false
 	end
 
-local aR = if aI() then aM(aQ) else nil
-	if aR then
-		aP(aR)
+local aV = if aK() then aQ(aU) else nil
+	if aV then
+		aT(aV)
 		return false
 	end
 
-aC = os.clock() + au
+aD = os.clock() + av
 	return true
 end, nil, { "Passive" })
 
-local function aQ()
-	aC = 0
-	local aR = ae.quest_enabled and ae.quest_stickers
-	ab.Cancel("wall_stickers", aR, af.Task1, "Cancelled", true)
+local function aU()
+	aD = 0
+	local aV = ae.quest_enabled and ae.quest_stickers
+	ab.Cancel("wall_stickers", aV, af.Task1, "Cancelled", true)
 end
 
-aQ()
-ad.Subscribe("quest_enabled", aQ)
-ad.Subscribe("quest_stickers", aQ)
+aU()
+ad.Subscribe("quest_enabled", aU)
+ad.Subscribe("quest_stickers", aU)
 
 return nil
 end a.ea=function()local ab=a.cache.ea if not ab then ab={c=aa()}a.cache.ea=ab end return ab.c end end do local function aa()

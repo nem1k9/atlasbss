@@ -82,6 +82,7 @@ export type StateQuests = {
 		--- At least one of the stickers can be on a wall
 		WallStickers: boolean?,
 		Runes: { [string]: boolean? },
+		Tenacious: boolean?,
 		Rbc: { { Kind: string, Name: string } },
 	},
 }
@@ -204,6 +205,7 @@ const function add_action(quest: QuestData, action: QuestTasks.QuestAction, task
 		wanted.WallStickers = true
 	elseif kind == "Runes" then
 		wanted.Runes[action.Rune or "Any"] = true
+		wanted.Tenacious = wanted.Tenacious or action.Tenacious
 	elseif kind == "Fireflies" then
 		wanted.Fireflies = true
 	elseif kind == "Sprout" then
@@ -374,6 +376,7 @@ const function Refresh()
 	wanted.Sprouts = nil
 	wanted.Windy = nil
 	wanted.StickBug = nil
+	wanted.Tenacious = nil
 	table.clear(wanted.Stickers)
 	wanted.WallStickers = nil
 

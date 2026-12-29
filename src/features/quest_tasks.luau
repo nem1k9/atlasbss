@@ -25,6 +25,8 @@ export type QuestAction = {
 	MonsterTypes: { string }?,
 	--- Which rune anomaly
 	Rune: string?,
+	--- Only Tenacious Brambles count
+	Tenacious: boolean?,
 	--- The sticker that has to be given to the npc
 	Sticker: string?,
 	--- What to pick in the robo bear challenge
@@ -262,7 +264,12 @@ const function total(task_info: any): (QuestAction?, string?)
 		elseif kind == "RuneAnomalies" then
 			const rune = RUNE_STATS[tag[2]]
 			if rune then
-				return { Type = "Runes", Toggle = "quest_runes", Rune = rune }
+				return {
+					Type = "Runes",
+					Toggle = "quest_runes",
+					Rune = rune,
+					Tenacious = tag[2] == "TenaciousBramblesDefeated" or nil,
+				}
 			end
 		elseif kind == "Happenings" and tag[2] == "ChasedFireflies" then
 			return { Type = "Fireflies", Toggle = "quest_fireflies" }

@@ -101,6 +101,7 @@ const function get_target(quest: Types.QuestData): string
 	return if quest.Color then `{string.lower(quest.Color)} {name}` else name
 end
 
+const Happenings = require("@s/features/happenings")
 const FlowersToggle = require("@s/listeners/events/flowers")
 const SproutsToggle = require("@s/listeners/events/sprouts")
 local had_leaves: boolean?
@@ -118,6 +119,15 @@ const function update_listeners()
 		had_sprouts = sprouts
 		SproutsToggle()
 	end
+
+	const runes = StateQuests.Wanted.Runes
+	const any_rune = runes.Any
+	Happenings.SetWanted(StateQuests.Wanted.Fireflies, {
+		["Sunflower Beams"] = any_rune or runes["Sunflower Beams"],
+		Bramble = any_rune or runes.Bramble,
+		["Bamboo Shoots"] = any_rune or runes["Bamboo Shoots"],
+	})
+	Happenings.Wanted.Tenacious = StateQuests.Wanted.Tenacious
 
 	if StateQuests.Wanted.StickBug then
 		Manager.EnabledTasks.stickbug = true

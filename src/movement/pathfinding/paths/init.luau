@@ -49,6 +49,7 @@ const cannon_times: { [string]: CannonTime? } = {
 	["Spider Field"] = { Delay = 0.9, Duration = 0.3 },
 	["Star Hall"] = { Delay = 0.75, Duration = 4.15 },
 	["Strawberry Field"] = { Delay = 0.7, Duration = 1.8 },
+	["Stick Bug"] = { Delay = 0.75, Duration = 5 },
 	["Stump Field"] = { Delay = 1.85, Duration = 5.4 },
 	["Treat Dispenser"] = { Delay = 1.6, Duration = 2.3 },
 }

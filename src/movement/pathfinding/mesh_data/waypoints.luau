@@ -3463,4 +3463,6 @@ return {
 	[3689] = Vector3.new(-228, 2, 266),
 	[3690] = Vector3.new(286, 50, 132),
 	[3691] = Vector3.new(286, 58, 121),
+	--on top of the mushroom of Stick Bug
+	[3692] = Vector3.new(-133, 49, 141),
 }

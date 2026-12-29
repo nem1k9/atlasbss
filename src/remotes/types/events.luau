@@ -35,7 +35,6 @@ export type Events = {
 	PlanterModelCollect: (actor_id: number) -> (),
 	WindShrineTrigger: () -> (),
 	StickerStackActivate: (sticker: { number } | "Tickets") -> (),
-	StickerDiscard: (sticker: { number }, inbox: boolean) -> (),
 	BeequipEvent: (action: "Discard", data: { BeequipIDs: { number } }) -> (),
 	NectarCondenser: (nectar: string) -> (),
 

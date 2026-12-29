@@ -19,7 +19,29 @@ const ShopMap = {
 	["Demon Mask"] = Shops.LavaShop,
 	["Honey Mask"] = Shops.MasterRoomShop,
 	["Petal Wand"] = Shops["Petal Shop"],
+
+	--for quests
+	Scooper = Shops.BasicShop,
+	Rake = Shops.BasicShop,
+	Clippers = Shops.BasicShop,
+	Magnet = Shops.BasicShop,
+	Vacuum = Shops.BasicShop,
+	["Super-Scooper"] = Shops.ProShop,
+	Pulsar = Shops.ProShop,
+	["Electro-Magnet"] = Shops.ProShop,
+	Scissors = Shops.ProShop,
+	["Honey Dipper"] = Shops.ProShop,
+	["Bubble Wand"] = Shops.BlueHQ,
+	Scythe = Shops.RedHQ,
+	["Golden Rake"] = Shops.Mountaintop,
+	["Spark Staff"] = Shops.Mountaintop,
+	["Porcelain Dipper"] = Shops.Mountaintop,
 }
+
+--- Returns false if the shop of the item isn't known
+const function CanEquip(item: string): boolean
+	return (ShopMap :: { [string]: Vector3? })[item] ~= nil
+end
 
 const failed_end_times: { [string]: number? } = {}
 --- Returns false if context is cancelled. Retries are already handled
@@ -103,5 +125,6 @@ end ]]
 
 return {
 	Equip = Equip,
+	CanEquip = CanEquip,
 	--DemonMask = DemonMask,
 }

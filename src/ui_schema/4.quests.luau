@@ -72,7 +72,7 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 
 			UI.Switch("Do Duped Tokens", "quest_duped_tokens", false),
 			UI.Switch("Do Wind Shrine", "quest_windshrine", false),
-			UI.Switch("Do Memory Match", "quest_memory_match", true),
+			UI.Switch("Do Memory Match", "quest_memory_match", false),
 			UI.Switch("Share Jelly Beans", "quest_share_beans", false),
 			UI.Switch("Craft Items", "quest_craft", false),
 			UI.Switch("Use Items", "quest_items", false),

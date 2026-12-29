@@ -284,6 +284,12 @@ const function add_action(quest: QuestData, action: QuestTasks.QuestAction, task
 	end
 end
 
+--- Same rule as the quest menu. Quests of old events stay in the data forever
+const function is_displayable(quest_data: any): boolean
+	const expiration = quest_data.Expiration
+	return not quest_data.Hidden and (not expiration or workspace:GetServerTimeNow() < expiration)
+end
+
 --- Calls `callback` for every task that is not done yet
 const function for_each_task(
 	data: Types.ClientStatCache,
@@ -298,7 +304,7 @@ const function for_each_task(
 )
 	for _, active in data.Quests.Active do
 		const quest_data = Remotes.QuestData[active.Name] :: any
-		if not quest_data or not quest_data.NPC or quest_data.Hidden or filter and not filter(quest_data) then
+		if not quest_data or not quest_data.NPC or not is_displayable(quest_data) or filter and not filter(quest_data) then
 			continue
 		end
 

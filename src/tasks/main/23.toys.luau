@@ -121,7 +121,7 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 		end
 
 		--the shrine is an npc
-		const folder = if name == "Wind Shrine" then workspace.NPCs else workspace.Toys
+		const folder: Instance = if name == "Wind Shrine" then workspace.NPCs else workspace.Toys
 		const toy = folder:FindFirstChild(name)
 		const p = if toy then toy:FindFirstChild("Platform") else nil
 		const platform = if p and p:IsA("BasePart") then p else nil

@@ -21,10 +21,21 @@ const function has_space(data: Types.ClientStatCache): boolean
 	return #beequips.Case < (beequips.CaseSize or 0) or #beequips.Storage < (beequips.StorageSize or 0)
 end
 
+local warned = false
+
 const function find_offer(data: Types.ClientStatCache): (string?, string?, any)
-	if next(StateConfig.buy_beequips) == nil or not has_space(data) then
+	if next(StateConfig.buy_beequips) == nil then
 		return nil, nil, nil
 	end
+
+	if not has_space(data) then
+		if not warned then
+			warned = true
+			assert(State.Console).Warn("No space in the beequip case or storage, not buying beequips")
+		end
+		return nil, nil, nil
+	end
+	warned = false
 
 	const now = workspace:GetServerTimeNow()
 	const function owned(category: string, name: string?): number?

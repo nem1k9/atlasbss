@@ -51586,7 +51586,8 @@ r(w, aj)
 	end
 
 local function u(v, ...)
-		local w = ab.QuestNote
+
+local w = if ab.Task2 then nil else ab.QuestNote
 		local x = if w then `{ak(...)} {w}` else ak(...)
 		if f and g == x then
 			h = not v

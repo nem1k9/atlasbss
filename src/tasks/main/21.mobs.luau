@@ -10,11 +10,11 @@ const RunService = Services.RunService
 const Player = Services.LocalPlayer
 
 const Remotes = require("@s/remotes")
-const Items = require("@s/listeners/state").Items
 const Field = require("@s/movement/field")
 const Farm = require("@s/tasks").Farm
 const Loot = require("@s/features/loot")
 const Core = require("@s/features/mobs_core")
+const Chasing = require("@s/features/chasing")
 const Quests = require("@s/features/quests")
 const WantedMobs = Core.WantedMobs
 
@@ -27,8 +27,6 @@ const EMPTY_VISIT_SECONDS = 60
 const SPAWN_SECONDS = 5
 --hits land at 10 to 14 studs
 const DODGE_RADIUS = 18
-const PASS_RANGE = 15
-const MOB_RANGE = 90
 
 const SETTINGS = { "ladybug", "beetle", "spider", "mantis", "scorpion", "werewolf" }
 
@@ -43,32 +41,6 @@ const function get_blocked(): { [string]: boolean? }
 		blocked[spawner] = if stamp and stamp > now then true else nil
 	end
 	return blocked
-end
-
---mobs near the player that are after them, with the distance a walk keeps from them
-const function chasing(): { [BasePart]: number }?
-	const pos = State.Root.Position
-	local avoid
-	for mob in Items.Mob do
-		const target = mob:FindFirstChild("Target")
-		const root = mob:FindFirstChild("HumanoidRootPart")
-		const humanoid = mob:FindFirstChildOfClass("Humanoid")
-		if
-			target
-			and target:IsA("ObjectValue")
-			and root
-			and root:IsA("BasePart")
-			and target.Value
-			and target.Value.Name == Player.Name
-			--a dead mob stays for a moment
-			and not (humanoid and humanoid.Health <= 0)
-			and (root.Position - pos).Magnitude < MOB_RANGE
-		then
-			avoid = avoid or {}
-			avoid[root] = PASS_RANGE
-		end
-	end
-	return avoid
 end
 
 Manager.Add("mobs", function(context)
@@ -130,7 +102,7 @@ Manager.Add("mobs", function(context)
 			return false
 		end
 
-		const avoid = chasing()
+		const avoid = Chasing()
 		if avoid or Field.Find(State.Root.Position) ~= field then
 			last_active = os.clock()
 		elseif os.clock() - last_active > NO_SHOW_SECONDS then
@@ -145,7 +117,14 @@ Manager.Add("mobs", function(context)
 			end
 		end
 		--no backing off: the bees kill a mob faster when we stay around
-		Farm({ IgnoreConvert = true, IgnoreSprinklers = true, IgnoreMats = true, Avoid = circles, AvoidMobs = avoid })
+		Farm({
+			IgnoreConvert = true,
+			IgnoreSprinklers = true,
+			IgnoreMats = true,
+			IgnoreAvoidMobs = true,
+			Avoid = circles,
+			AvoidMobs = avoid,
+		})
 		--dying cancels too, so look at that first
 		if died() or Context.Cancelled then
 			return false

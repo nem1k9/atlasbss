@@ -2068,61 +2068,66 @@ D.Type2 = if E.Field then "Field" elseif E.Color then "Color" else nil
 	end
 end
 
-local function D(
-	E,
+local function D(E)
+local F = E.Expiration
+	return not E.Hidden and (not F or workspace:GetServerTimeNow() < F)
+end
+
+local function E(
 	F,
-	G
+	G,
+	H
 
 )
-	for H, I in E.Quests.Active do
-		local J = o.QuestData[I.Name]
-if not J or not J.NPC or J.Hidden or F and not F(J) then
+	for I, J in F.Quests.Active do
+		local K = o.QuestData[J.Name]
+if not K or not K.NPC or not D(K) or G and not G(K) then
 			continue
 		end
 
-local K, L = pcall(function()
-			local K = J.Tasks
-			local L = o.QuestProgress(K, E, I.StartValues, J.Name)
+local L, M = pcall(function()
+			local L = K.Tasks
+			local M = o.QuestProgress(L, F, J.StartValues, K.Name)
 
-if type(K) == "function" then
-				K = m(K, n.Quests, E)
+if type(L) == "function" then
+				L = m(L, n.Quests, F)
 			end
 
-local M = x(J.DisplayName, E) or J.Name
-			for N, O in L do
-				local P = K[N]
-				if O[1] < 1 and P then
-					G(
-						J,
+local N = x(K.DisplayName, F) or K.Name
+			for O, P in M do
+				local Q = L[O]
+				if P[1] < 1 and Q then
+					H(
+						K,
+						Q,
 						P,
-						O,
-						M,
-						x(P.Description, E) or P.Type
+						N,
+						x(Q.Description, F) or Q.Type
 					)
 				end
 			end
 		end)
 
-if not K and not s[I.Name] then
-			s[I.Name] = true
-			warn(`Failed to read quest {I.Name}: {L}`)
+if not L and not s[J.Name] then
+			s[J.Name] = true
+			warn(`Failed to read quest {J.Name}: {M}`)
 		end
 	end
 end
 
-local function E(F)
-return g[F] ~= nil and l(F)
+local function F(G)
+return g[G] ~= nil and l(G)
 end
 
-local function F(G)
-local H = if G.Name then string.gsub(G.Name, " ", "") else nil
-	for I, J in ((p() )).Honeycomb do
-		for K, L in J do
+local function G(H)
+local I = if H.Name then string.gsub(H.Name, " ", "") else nil
+	for J, K in ((p() )).Honeycomb do
+		for L, M in K do
 			if
-				type(L) == "table"
-				and (H == nil or L.Type == H)
-				and (not G.Gifted or L.Traits and table.find(L.Traits, "Gifted"))
-				and (not G.Mutated or L.Mutas and next(L.Mutas) ~= nil)
+				type(M) == "table"
+				and (I == nil or M.Type == I)
+				and (not H.Gifted or M.Traits and table.find(M.Traits, "Gifted"))
+				and (not H.Mutated or M.Mutas and next(M.Mutas) ~= nil)
 			then
 				return true
 			end
@@ -2131,168 +2136,168 @@ local H = if G.Name then string.gsub(G.Name, " ", "") else nil
 	return false
 end
 
-local function G(
-	H,
+local function H(
 	I,
-	J
+	J,
+	K
 )
-local K
-	if H.Type == "Obtain To Give" then
-		local L = o.GetGivePack(H, J)
-		if L and L.Category == "Sticker" and L.Type then
-			K = (o.StickerTypes )[L.Type]
+local L
+	if I.Type == "Obtain To Give" then
+		local M = o.GetGivePack(I, K)
+		if M and M.Category == "Sticker" and M.Type then
+			L = (o.StickerTypes )[M.Type]
 		end
 	end
-	return j.Resolve(H, I, K, E, F)
+	return j.Resolve(I, J, L, F, G)
 end
 
-local function H()
-local I= {}
-	local J = p()
+local function I()
+local J= {}
+	local K = p()
 
-for K, L in J.Quests.Active do
-		local M = o.QuestData[L.Name]
-local N = if M then M.Tasks else nil
-		if type(N) == "function" then
-			local O, P = pcall(m, N, n.Quests, J)
-			N = if O then P else nil
+for L, M in K.Quests.Active do
+		local N = o.QuestData[M.Name]
+local O = if N then N.Tasks else nil
+		if type(O) == "function" then
+			local P, Q = pcall(m, O, n.Quests, K)
+			O = if P then Q else nil
 		end
 
-if type(N) ~= "table" then
+if type(O) ~= "table" then
 			continue
 		end
 
-for O, P in N do
-			local Q = P.Pack or P.Item
-			if P.Type == "Obtain To Give" and type(Q) == "table" and Q.Category == "Sticker" then
-				for R, S in if type(Q.Type) == "table" then Q.Type else { Q.Type } do
-					I[S] = true
+for P, Q in O do
+			local R = Q.Pack or Q.Item
+			if Q.Type == "Obtain To Give" and type(R) == "table" and R.Category == "Sticker" then
+				for S, T in if type(R.Type) == "table" then R.Type else { R.Type } do
+					J[T] = true
 				end
 			end
 		end
 	end
 
-return I
+return J
 end
 
-local function I()
+local function J()
 	if os.clock() - r < q then
 		return
 	end
 
-local J = t.Wanted
-	local K = t.Planters
+local K = t.Wanted
+	local L = t.Planters
 
 table.clear(t.All)
 	table.clear(t.List)
 	table.clear(t.Priority)
 	table.clear(t.Puffshrooms)
-	table.clear(K)
+	table.clear(L)
 
-table.clear(J.Runes)
-	table.clear(J.Rbc)
-	J.Fireflies = nil
-	J.Sprouts = nil
-	J.Windy = nil
-	J.StickBug = nil
-	J.Tenacious = nil
-	table.clear(J.Stickers)
-	J.WallStickers = nil
-	J.AnyWallSticker = nil
-	J.SeekerStickers = nil
+table.clear(K.Runes)
+	table.clear(K.Rbc)
+	K.Fireflies = nil
+	K.Sprouts = nil
+	K.Windy = nil
+	K.StickBug = nil
+	K.Tenacious = nil
+	table.clear(K.Stickers)
+	K.WallStickers = nil
+	K.AnyWallSticker = nil
+	K.SeekerStickers = nil
 
 r = os.clock()
 	if not e.quest_enabled then
 		return
 	end
 
-local L = p()
+local M = p()
 
-D(L, function(M)
-		return v(M.NPC, M.Repeatable, u(M))
-	end, function(M, N, O, P, Q)
-		local R = G(N, Q, L)
-		if not R or not w(R) then
+E(M, function(N)
+		return v(N.NPC, N.Repeatable, u(N))
+	end, function(N, O, P, Q, R)
+		local S = H(O, R, M)
+		if not S or not w(S) then
 			return
 		end
 
-local S = if R.Sticker
-			then assert(o.GetGivePack(N, L)).Amount
-			else y(N, L)
+local T = if S.Sticker
+			then assert(o.GetGivePack(O, M)).Amount
+			else y(O, M)
 		C({
-			Type = R.Type,
-			Title = P,
-			Description = Q,
-			Theme = M.Theme,
-			NPC = M.NPC,
+			Type = S.Type,
+			Title = Q,
+			Description = R,
+			Theme = N.Theme,
+			NPC = N.NPC,
 
-Progress = O,
-			Amount = if S then math.max(S - (O[2] or 0), 0) else nil,
+Progress = P,
+			Amount = if T then math.max(T - (P[2] or 0), 0) else nil,
 
-Any = R.Any,
-			Field = R.Field,
-			Color = R.Color,
+Any = S.Any,
+			Field = S.Field,
+			Color = S.Color,
 
-Item = R.Item,
-			Toy = R.Toy,
-			Tool = R.Tool,
-			Level = R.Level,
-			BeeType = R.BeeType,
-			Rarity = R.Rarity,
-			MonsterType = R.MonsterType,
-			MonsterTypes = R.MonsterTypes,
-			Rune = R.Rune,
-			Sticker = R.Sticker,
-			Rbc = R.Rbc,
-		}, R, N, O)
+Item = S.Item,
+			Toy = S.Toy,
+			Tool = S.Tool,
+			Level = S.Level,
+			BeeType = S.BeeType,
+			Rarity = S.Rarity,
+			MonsterType = S.MonsterType,
+			MonsterTypes = S.MonsterTypes,
+			Rune = S.Rune,
+			Sticker = S.Sticker,
+			Rbc = S.Rbc,
+		}, S, O, P)
 	end)
 
 table.sort(t.List, B)
 
-table.sort(K, function(M, N)
-		return M.Type ~= "Planter Nectar" and N.Type == "Planter Nectar"
+table.sort(L, function(N, O)
+		return N.Type ~= "Planter Nectar" and O.Type == "Planter Nectar"
 	end)
-end
-
-local function J()
-local K= {}
-	local L = p()
-
-D(L, nil, function(M, N, O, P, Q)
-		local R = u(M)
-		local S, T = G(N, Q, L)
-
-local U= "Manual"
-		local V = T
-
-if S then
-			U = "Disabled"
-			if not e.quest_enabled then
-				V = "Auto Complete Quests is disabled"
-			elseif not v(M.NPC, M.Repeatable, R) then
-				V = `{M.NPC} is disabled`
-			elseif not w(S) then
-				V = `the setting for "{S.Type}" is disabled`
-			else
-				U = "Doing"
-				V = nil
-			end
-		end
-
-table.insert(K, {
-			Title = P,
-			Xmas = R,
-			Description = Q,
-			Progress = O[1],
-			Status = U,
-			Reason = V,
-		})
-	end)
-
-return K
 end
 
 local function K()
+local L= {}
+	local M = p()
+
+E(M, nil, function(N, O, P, Q, R)
+		local S = u(N)
+		local T, U = H(O, R, M)
+
+local V= "Manual"
+		local W = U
+
+if T then
+			V = "Disabled"
+			if not e.quest_enabled then
+				W = "Auto Complete Quests is disabled"
+			elseif not v(N.NPC, N.Repeatable, S) then
+				W = `{N.NPC} is disabled`
+			elseif not w(T) then
+				W = `the setting for "{T.Type}" is disabled`
+			else
+				V = "Doing"
+				W = nil
+			end
+		end
+
+table.insert(L, {
+			Title = Q,
+			Xmas = S,
+			Description = R,
+			Progress = P[1],
+			Status = V,
+			Reason = W,
+		})
+	end)
+
+return L
+end
+
+local function L()
 	r = 0
 	t.Current = nil
 	table.clear(t.Tasks)
@@ -2300,10 +2305,10 @@ end
 
 return {
 	State = t,
-	Refresh = I,
-	Report = J,
-	QuestStickers = H,
-	Reset = K,
+	Refresh = J,
+	Report = K,
+	QuestStickers = I,
+	Reset = L,
 }
 end a.D=function()local c=a.cache.D if not c then c={c=b()}a.cache.D=c end return c.c end end do local function b()a.b()
 

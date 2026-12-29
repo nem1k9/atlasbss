@@ -14,6 +14,7 @@ const Lighting = Services.Lighting
 const Remotes = require("@s/remotes")
 const ToggleAnonymous = require("@s/features/anonymous").Toggle
 const Rejoin = require("@s/features/rejoin")
+const PrivateServer = require("@s/features/private_server")
 const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/functions/rbc_mobs")
 
@@ -36,6 +37,25 @@ OnChange("rejoin_url", function(value)
 		const notify = assert(State.Notify)
 		notify("Auto Rejoin", err or "Failed to save the script URL", { Type = "error" })
 	end
+end)
+
+Config.Set("private_server_link", PrivateServer.GetLink(), true)
+OnChange("private_server_link", function(value)
+	const ok, err = PrivateServer.SetLink(tostring(value))
+	Config.Set("private_server_link", PrivateServer.GetLink(), true)
+
+	if not ok then
+		const notify = assert(State.Notify)
+		notify("Private Server", err or "Failed to save the link", { Type = "error" })
+	end
+end)
+
+OnChange("private_server_join", function()
+	const ok, err = Rejoin.JoinPrivate()
+	const notify = assert(State.Notify)
+	notify("Private Server", if ok then "Joining..." else err or "Failed to join", {
+		Type = if ok then nil else "error",
+	})
 end)
 
 OnChange("color", function(value)

@@ -1,5 +1,6 @@
 const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
+const PrivateServer = require("@s/features/private_server")
 
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
@@ -7,6 +8,11 @@ const GuiService = Services.GuiService
 const TeleportService = Services.TeleportService :: any
 
 const MAX_DELAY = 60
+
+-- joining a private server can take a while, trying again too early would start over
+const PRIVATE_DELAY = 30
+const PRIVATE_TRIES = 3
+
 const DEFAULT_URL = "https://raw.githubusercontent.com/nem1k9/atlasbss/loader/atlas.luau"
 
 -- not saved in the config, importing the config of someone else must not be able to run their script
@@ -66,17 +72,43 @@ const function SetUrl(value: string): (boolean, string?)
 	return ok, if ok then nil else tostring(err)
 end
 
+local queued = false
+
+--- Only once, every queued script runs after the teleport
 const function queue_script()
+	-- stylua: ignore
+	if queued then return end
+
 	const queue = queue_on_teleport or queueonteleport
 	if queue then
 		queue(LOADER:format(LOCAL_FILE, GetUrl(), DEFAULT_URL))
+		queued = true
 	end
 end
 
+--- Atlas starts again after joining
+const function JoinPrivate(): (boolean, string?)
+	-- stylua: ignore
+	if not PrivateServer.HasLink() then return false, "Set the private server link first" end
+
+	pcall(queue_script)
+	return PrivateServer.Join()
+end
+
 const function rejoin()
-	-- only once, every queued script runs after the teleport
 	pcall(queue_script)
 	local delay = 5
+
+	-- a public server is better than not farming at all
+	for _ = 1, PRIVATE_TRIES do
+		-- stylua: ignore
+		if not PrivateServer.HasLink() then break end
+		task.wait(delay)
+
+		-- stylua: ignore
+		if not JoinPrivate() then break end
+		delay = PRIVATE_DELAY
+	end
 
 	while true do
 		task.wait(delay)
@@ -109,5 +141,6 @@ return {
 	IsDisconnected = IsDisconnected,
 	GetUrl = GetUrl,
 	SetUrl = SetUrl,
+	JoinPrivate = JoinPrivate,
 	Toggle = Toggle,
 }

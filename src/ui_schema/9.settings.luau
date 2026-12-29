@@ -31,6 +31,12 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Button("Open Changelogs", "changelogs_open", { Local = true }),
 	}, { Enabled_D = true }),
 
+	UI.Folder("Private Server", {
+		UI.Label("Joins without restarting Roblox. Auto Rejoin also uses this link"),
+		UI.TextBox("Private Server Link", "private_server_link", nil, { Local = true }),
+		UI.Button("Join Private Server", "private_server_join", { Local = true }),
+	}, { Enabled_D = true }),
+
 	UI.Folder("User Interface", {
 		UI.Switch("Slider Text Boxes", "slider_text_boxes", false),
 		UI.Switch("Mobile Toggle Button", "mobile_toggle", false),

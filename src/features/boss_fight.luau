@@ -17,6 +17,7 @@ const LOOK_AHEAD = 0.6
 const TOKEN_ROOM = 2
 const TOKEN_SECONDS = 4
 const MATERIALS_SECONDS = 1
+const WAKE_SECONDS = 3
 --a token above or below this is on another floor
 const FLOOR_HEIGHT = 12
 
@@ -37,6 +38,8 @@ export type Fight = {
 	--- Name in the stinger and star saw lists.
 	Material: string?,
 	Oil: boolean?,
+	--- Where to go when the boss does not come by itself.
+	Wake: Vector3?,
 	--- Walks around when there is nothing to pick up, for places where the pollen matters.
 	Roam: boolean?,
 }
@@ -247,7 +250,7 @@ const function Run(fight: Fight): FightResult
 				end
 			end
 
-			if not goal and boss then
+			if not goal and boss and not fight.Roam then
 				const distance = math.min(boss_distance, fight.Reach - 2)
 				for _ = 1, 2 do
 					const point = Core.Circle(me, boss, distance, sense, area)
@@ -257,6 +260,14 @@ const function Run(fight: Fight): FightResult
 						break
 					end
 					sense = -sense
+				end
+			end
+
+			const wake = fight.Wake
+			if not goal and wake and not boss and now - last_seen > WAKE_SECONDS then
+				if Core.Room(wake, wake, { { X = me.X, Z = me.Z, R = 3 } }) > 0 then
+					goal = wake
+					goal_until = now + 0.5
 				end
 			end
 

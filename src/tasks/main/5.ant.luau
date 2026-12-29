@@ -44,6 +44,12 @@ const function inside(): boolean
 	return pos.Z > MIN_Z and pos.Z < 690 and pos.X > MIN_X and pos.X < MAX_X and math.abs(pos.Y - 30) < 40
 end
 
+const function busy(): boolean
+	const toy = ToyButton.Get(TOY)
+	const value = if toy then toy:FindFirstChild("Busy") else nil
+	return value ~= nil and value:IsA("BoolValue") and value.Value
+end
+
 --ants and the lawn mower
 const function threats(): { Fight.Threat }
 	const list: { Fight.Threat } = {}
@@ -114,6 +120,7 @@ end
 const function challenge()
 	const console = assert(State.Console)
 	console.Status(nil, "Doing the Ant Challenge")
+	local was_busy = busy()
 
 	const result = Fight.Run({
 		Center = FIELD_CENTER,
@@ -121,6 +128,11 @@ const function challenge()
 		Threats = threats,
 		Reach = math.huge,
 		Done = function()
+			const now_busy = busy()
+			if was_busy and not now_busy then
+				return true
+			end
+			was_busy = was_busy or now_busy
 			return not inside()
 		end,
 		MaxSeconds = ROUND_SECONDS,
@@ -138,7 +150,7 @@ end
 
 Manager.Add("ant", function()
 	--also after a restart in the middle of a round
-	if inside() then
+	if inside() and busy() then
 		challenge()
 		next_check = os.clock() + CHECK_SECONDS
 		return false

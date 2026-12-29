@@ -4,6 +4,7 @@ const StateConfig = Config.State
 const State = require("@s/state")
 const Context = State.Context
 
+const Player = require("@s/services").LocalPlayer
 const Remotes = require("@s/remotes")
 const Items = require("@s/listeners/state").Items
 const Field = require("@s/movement/field")
@@ -32,6 +33,8 @@ type Boss = {
 	Spawner: string,
 	--- Where to walk to; it has to be on the walking mesh.
 	Enter: Vector3,
+	--- Where it is woken up if it does not come.
+	Wake: Vector3?,
 	Center: Vector3,
 	Size: Vector3,
 	--- Distance to keep: its attack radius plus what it moves during a lunge.
@@ -41,6 +44,8 @@ type Boss = {
 	BabyLove: boolean?,
 	Oil: string?,
 	Field: string?,
+	--- There is no way to walk out.
+	Trap: boolean?,
 }
 
 const BOSSES: { Boss } = {
@@ -56,12 +61,14 @@ const BOSSES: { Boss } = {
 		Reach = 45,
 		MaxSeconds = 170,
 		BabyLove = true,
+		Trap = true,
 	},
 	{
 		Name = "King Beetle",
 		Setting = "king_beetle",
 		Spawner = "King Beetle Cave",
 		Enter = Vector3.new(219, 2, 150),
+		Wake = Vector3.new(182, 2, 208),
 		Center = Vector3.new(180, 2, 194),
 		Size = Vector3.new(120, 0, 100),
 		Keep = 24,
@@ -74,6 +81,7 @@ const BOSSES: { Boss } = {
 		Setting = "crab",
 		Spawner = "CoconutCrab",
 		Enter = Vector3.new(-297, 69, 443),
+		Wake = Vector3.new(-245, 69, 475),
 		Center = Vector3.new(-254, 69, 469),
 		Size = Vector3.new(110, 0, 74),
 		Keep = 33,
@@ -185,6 +193,7 @@ const function kill(boss: Boss)
 		end,
 		MaxSeconds = boss.MaxSeconds,
 		EmptySeconds = 15,
+		Wake = boss.Wake,
 		Material = boss.Name,
 		Oil = boss.Oil ~= nil and (StateConfig :: any)[boss.Oil] == true,
 	})
@@ -206,6 +215,13 @@ const function kill(boss: Boss)
 	elseif result ~= "cancelled" then
 		console.Warn(boss.Name, "did not come")
 		block(RETRY_SECONDS)
+	end
+
+	--same as the pathfinder does without a path, but without its error message
+	if boss.Trap and result ~= "died" and not Fight.Stopped() and State.Humanoid.Health > 0 then
+		State.Humanoid.Health = 0
+		Player.CharacterAdded:Wait()
+		task.wait(1)
 	end
 end
 

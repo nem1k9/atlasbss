@@ -1,8 +1,9 @@
 const StateConfig = require("@s/core/config").State
 const StateFollow = require("@s/features/follow")
-
 const Tasks = require("@s/core/tasks")
-const FieldNames = require("@s/movement/field").FieldNames
+
+const Field = require("@s/movement/field")
+const FieldNames = Field.FieldNames
 
 const Integrations = require("@s/integrations")
 const HttpRequest = Integrations.Req
@@ -18,23 +19,50 @@ const HttpService = Services.HttpService
 
 local socket: typeof(WebSocket.connect(nil :: any))?
 
-const function Follow()
-	-- stylua: ignore
-	if not socket then return end
+const function Send(msg: { [string]: any })
+	if not socket then
+		return
+	end
+
+	task.spawn(function()
+		const json = HttpService:JSONEncode(msg)
+		if _G.dev then
+			assert(State.Console).Log("Sending", json)
+		end
+
+		if socket then
+			socket:Send(json)
+		end
+	end)
+end
+
+Field.OnFollow(function(name)
+	Send({ type = "farm_field", field = name })
+end)
+
+const function FollowPlayer()
+	if not socket then
+		return
+	end
 
 	const saved = StateConfig.follow
 	const player = if saved ~= "None" then Players:FindFirstChild(saved) else nil
 
-	const msg = HttpService:JSONEncode({
+	Send({
 		type = "follow",
 		data = if saved ~= "None" and player and player:IsA("Player") then player.UserId else nil,
 	})
+end
 
-	if _G.dev then
-		assert(State.Console).Log("Sending", msg)
+const function clear_follow()
+	StateFollow.Field = nil
+	StateFollow.Following = nil
+	StateFollow.Followed = nil
+
+	const t1 = State.Task1
+	if t1 and t1.Name == "set_field" then
+		Context.Cancelled = true
 	end
-
-	socket:Send(msg)
 end
 
 const function clear_follow()
@@ -158,7 +186,7 @@ const function connect()
 		end)
 	end)
 
-	Follow()
+	FollowPlayer()
 	return true
 end
 
@@ -183,5 +211,6 @@ end
 return {
 	Close = Close,
 	Connect = Refresh,
-	Follow = Follow,
+	FollowPlayer = FollowPlayer,
+	Send = Send,
 }

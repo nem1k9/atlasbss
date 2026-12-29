@@ -9,6 +9,7 @@ export type ConfigEvents = {
 	Update: ((value: ConfigValue) -> ())?,
 	Listeners: { (value: ConfigValue) -> ()? },
 	DropdownClose: (() -> ())?,
+	GetText: (() -> string)?, --for labels
 }
 
 const StateConfig: { [string]: ConfigValue? } = {}
@@ -100,13 +101,28 @@ const function GenerateDefaults(schema: Types.Schema)
 	end
 end
 
-const function Export()
+const local_fields: { [string]: boolean? } = {
+	webhook = true,
+	webhook_url = true,
+	webhook_interval = true,
+	webhook_graph = true,
+	webhook_graph_url = true,
+	webhook_disconnect_id = true,
+	dashboard = true,
+	dashboard_key = true,
+}
+
+const function IsLocal(id: string): boolean
+	return local_fields[id] == true
+end
+
+const function Export(include_local: boolean?)
 	const config = {}
 
 	for id, default in Defaults do
 		const current = StateConfig[id]
 
-		if not values_equal(current, default) then
+		if (include_local or not IsLocal(id)) and not values_equal(current, default) then
 			config[id] = current
 		end
 	end
@@ -118,7 +134,7 @@ const function WriteConfig(name: string, contents: string?): (boolean, string?)
 	const ok, err = pcall(function()
 		-- stylua: ignore
 		if not isfolder("atlas") then makefolder("atlas") end
-		writefile(`atlas/{name}.json`, contents or Export())
+		writefile(`atlas/{name}.json`, contents or Export(true))
 	end)
 
 	return ok, if ok then nil else tostring(err)
@@ -188,6 +204,8 @@ const function RunLoadedAction(id: string, value: ConfigValue?, old: ConfigValue
 	run_action(id, value, old, true)
 end
 
+local on_any_change: ((id: string) -> ())?
+
 --- `silent = true` skips calling the action and automatic save but still updates the UI.
 const function Set(id: string, value: ConfigValue, silent: boolean?): boolean
 	const old = StateConfig[id]
@@ -207,6 +225,10 @@ const function Set(id: string, value: ConfigValue, silent: boolean?): boolean
 		for _, listener in events_map.Listeners do
 			listener(value)
 		end
+	end
+
+	if on_any_change then
+		on_any_change(id)
 	end
 
 	if not silent then
@@ -248,6 +270,15 @@ const function OnChange(id: string, fn: ActionCallback)
 	Actions[id] = fn
 end
 
+const function HasAction(id: string): boolean
+	return Actions[id] ~= nil
+end
+
+--- Calls `fn` with the ID of every setting that changes, including changes from loading a config.
+const function OnAnyChange(fn: (id: string) -> ())
+	on_any_change = fn
+end
+
 const function Subscribe(id: string, fn: (value: ConfigValue) -> ())
 	const listeners = GetEvents(id).Listeners
 	table.insert(listeners, fn)
@@ -272,6 +303,7 @@ return {
 	SaveConfig = SaveConfig,
 	WriteConfig = WriteConfig,
 	Export = Export,
+	IsLocal = IsLocal,
 
 	RunAction = RunAction,
 	RunLoadedAction = RunLoadedAction,
@@ -281,5 +313,7 @@ return {
 	GetEvents = GetEvents,
 	BindUpdate = BindUpdate,
 	OnChange = OnChange,
+	HasAction = HasAction,
+	OnAnyChange = OnAnyChange,
 	Subscribe = Subscribe,
 }

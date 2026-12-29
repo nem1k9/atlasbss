@@ -12,6 +12,7 @@ const RetryAt = require("@s/features/planters").RetryAt
 
 const Quests = require("@s/features/quests")
 const QuestPlanters = require("@s/features/planters/quests")
+const Rewards = require("@s/features/planters/rewards")
 
 const Nectars = require("@s/utils/constants/planters/nectars")
 const NectarPresets = require("@s/utils/constants/planters/nectar_presets")
@@ -69,21 +70,32 @@ Manager.Add("planters", function()
 		return false
 	end
 
+	const own: { Types.Planter } = {}
+	for _, planter in GetPlanters() do
+		if not QuestPlanters.IsForQuests(planter, quests) then
+			table.insert(own, planter)
+		end
+	end
+
+	if Rewards.Harvest(own) then
+		return false
+	end
+
 	if method then
-		const own: { Types.Planter } = {}
-		for _, planter in GetPlanters() do
-			if not QuestPlanters.IsForQuests(planter, quests) then
-				table.insert(own, planter)
+		const rest: { Types.Planter } = {}
+		for _, planter in own do
+			if not Rewards.IsForRewards(planter) then
+				table.insert(rest, planter)
 			end
 		end
 
-		if method.Harvest(own) then
+		if method.Harvest(rest) then
 			return false
 		end
 	end
 
 	--plant
-	if not QuestPlanters.Plant(quests) or method and not method.Plant() or Context.Cancelled then
+	if not QuestPlanters.Plant(quests) or not Rewards.Plant() or method and not method.Plant() or Context.Cancelled then
 		return false
 	end
 
@@ -102,7 +114,13 @@ const function refresh()
 		or method == "Manual" and StateConfig.planters_manual_farm_field
 
 	const t1 = State.Task1
-	Manager.Cancel("planters", enabled or StateConfig.quest_planters, t1, "Cancelled", true)
+	Manager.Cancel(
+		"planters",
+		enabled or StateConfig.quest_planters or StateConfig.planters_rewards_enabled,
+		t1,
+		"Cancelled",
+		true
+	)
 	Manager.Cancel("planter_field", enabled and farm_field, t1, "Cancelled", true)
 end
 
@@ -116,6 +134,7 @@ for id in Config.Defaults do
 		or id:find("planters_manual_")
 		or id:find("planters_cycles_")
 		or id:find("planters_nectar_")
+		or id:find("planters_rewards_")
 	then
 		Config.OnChange(id, refresh)
 	end

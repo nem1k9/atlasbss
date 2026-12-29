@@ -37,6 +37,7 @@ export type Events = {
 	StickerStackActivate: (sticker: { number } | "Tickets") -> (),
 	BeequipEvent: (action: "Discard", data: { BeequipIDs: { number } }) -> (),
 	NectarCondenser: (nectar: string) -> (),
+	BadgeEvent: (action: string, set_name: string) -> (),
 
 	RoboBearQuestSelect: (option: number) -> (),
 	RoboBearBeeSelect: (option: number) -> (),

@@ -9,7 +9,9 @@ const WaitWhile = Services.WaitWhile
 const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
 const Hooks = require("@s/listeners/state").List
+const ToggleAnonymous = require("@s/features/anonymous").Toggle
 const CloseWebsocket = require("@s/integrations/websocket").Close
+const CloseDashboard = require("@s/integrations/dashboard").Close
 
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
@@ -20,6 +22,7 @@ const CreateBarButton = require("@s/library/elements/button_bar")
 const CreateNotification = require("@s/library/features/notification")
 const CreateConsole = require("@s/library/features/console")
 const CreateSearch = require("@s/library/features/search")
+const CreateBackground = require("@s/library/features/background")
 const CreateMobileToggle = require("@s/library/features/mobile_toggle")
 
 const SetupWindow = require("@s/library/elements/window")
@@ -57,6 +60,7 @@ return function(title_text: string): Types.UI
 	main.ClipsDescendants = true
 	AddCorner(main, 5)
 	main.Parent = screen
+	const SetBackground = CreateBackground(main)
 
 	const tabs_frame = Instance.new("Frame")
 	tabs_frame.BackgroundColor3 = Utils.TabsBackColor
@@ -152,7 +156,9 @@ return function(title_text: string): Types.UI
 	screen.Destroying:Connect(function()
 		State.Active = false
 		CloseWebsocket()
+		CloseDashboard()
 
+		ToggleAnonymous(false)
 		Listeners.DisconnectAll()
 		Tasks.CancelAll()
 
@@ -187,6 +193,8 @@ return function(title_text: string): Types.UI
 		read TabButtons: ScrollingFrame,
 		read Tabs: { Types.Tab? },
 		read SetTitle: (string?) -> (),
+		read SetScale: (number) -> (),
+		read SetBackground: (string) -> (),
 		read SetMobileToggle: (boolean) -> (),
 		read Load: (self: UI, schema: Types.Schema) -> (),
 	}
@@ -207,6 +215,8 @@ return function(title_text: string): Types.UI
 		Tabs = tabs,
 
 		SetTitle = SetTitle,
+		SetScale = window.SetScale,
+		SetBackground = SetBackground,
 		SetMobileToggle = SetMobileToggle,
 		Load = Load,
 	}

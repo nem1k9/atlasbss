@@ -13,11 +13,19 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Tooltip = "This hides names at hives and alerts (client side)",
 		}),
 		UI.Switch("Auto Rejoin", "auto_rejoin", false),
+		UI.TextBox("Script URL After Rejoining", "rejoin_url", nil, {
+			Indent = true,
+			Local = true, --it runs this script, so only the player can change it
+			ShowIf = { Id = "auto_rejoin" },
+		}),
+		UI.Switch("Stuck Recovery", "stuck_recovery", false, {
+			Tooltip = "Skips a task, then resets, when nothing was earned for a few minutes",
+		}),
 		UI.Switch("Enable Websocket", "enable_websocket", true, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",
 		}),
-		UI.Button("Open Changelogs", "changelogs_open"),
+		UI.Button("Open Changelogs", "changelogs_open", { Local = true }),
 	}, { Enabled_D = true }),
 
 	UI.Folder("User Interface", {
@@ -26,8 +34,8 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Start Minimized", "start_minimized", false, { Indent = true, ShowIf = { Id = "mobile_toggle" } }),
 
 		UI.TextBox("Window Title", "window_title", ""),
-		UI.TextBox("Window Background", "window_background", ""),
-		UI.TextBox("Window Scale", "window_scale", nil, { Number = true }),
+		UI.TextBox("Window Background (Image ID)", "window_background", ""),
+		UI.TextBox("Window Scale (0.5 - 2)", "window_scale", 1, { Number = true }),
 		UI.ColorPicker("Configure Color", "color", `#{Utils.OriginalColor:ToHex()}`),
 	}, { Enabled_D = true }),
 
@@ -46,6 +54,8 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			"Showers",
 			"Star Saw",
 			"Petals",
+			"Fuzz Bombs",
+			"Triangulate",
 		}, nil, { Multiple = true, Blacklist = true, Width = 250 }),
 
 		UI.Switch("Hide Duped Tokens", "hide_duped_tokens", false),

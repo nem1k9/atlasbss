@@ -24,8 +24,10 @@ run("lune", {
 	"src/ui_modals/schema/rbc_bees.luau",
 	"src/ui_modals/schema/rbc_materials.luau",
 	"src/ui_modals/schema/rbc_upgrades.luau",
+	"src/ui_modals/schema/planter_rewards.luau",
 	"src/ui_modals/schema/smiley.luau",
-	"src/ui_modals/schema/stickers.luau",
+	"src/ui_modals/schema/stickers_stacker.luau",
+	"src/ui_modals/schema/stickers_discard.luau",
 })
 run("lune", { "run", ".vscode/gen_types.luau" })
 run("lune", { "run", ".vscode/gen_task_requires.luau" })

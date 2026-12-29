@@ -45,7 +45,7 @@ return function(
 		const targets: { Target } = {}
 
 		for pos, data in bucket do
-			const arrive_time = math.min(data.Start + fall_dur, data.End)
+			const arrive_time = math.min(data.Start + (data.FallDur or fall_dur), data.End)
 			if arrive_time <= now or (check_range and not CheckRange(pos, context.Origin, context.Range)) then
 				continue
 			end

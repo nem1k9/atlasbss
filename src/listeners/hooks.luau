@@ -132,6 +132,7 @@ Tasks.Add("items", function()
 	end
 end)
 
+require("@s/listeners/events/anomalies")
 require("@s/listeners/events/monsters")
 require("@s/listeners/events/particles")
 

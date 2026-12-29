@@ -10,6 +10,7 @@ const Context = State.Context
 const Manager = require("@s/core/manager")
 const EnabledTasks = Manager.EnabledTasks
 
+const Badges = require("@s/features/badges")
 const FaceToggle = require("@s/features/face")
 const AlertsToggle = require("@s/listeners/events/alerts")
 const BalloonsToggle = require("@s/listeners/events/balloons")
@@ -30,6 +31,18 @@ do -- Features
 			Context.Cancelled = true
 		end
 	end)
+
+	for _, name in { "badges", "badges_bl", "badges_prio" } do
+		OnChange(name, function()
+			Badges.Reset()
+
+			const t1 = State.Task1
+			if t1 and t1.Name == "set_field" then
+				Context.Cancelled = true
+			end
+		end)
+	end
+	OnChange("badges_claim", Badges.ClaimToggle)
 
 	do -- Face
 		const function balloons(value: Types.ConfigValue?)

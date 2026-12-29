@@ -137,7 +137,7 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 	),
 
 	UI.Folder("Monthly Rewards", {
-		UI.Label("This is not done yet"),
+		UI.Label("Works together with auto planters or alone"),
 		UI.Switch("Auto Monthly Rewards", "planters_rewards_enabled", false),
 		UI.Switch("Farm Swirled Wax", "planters_rewards_swirled", false),
 		UI.Dropdown("Swirled Wax Planters", "planters_rewards_swirled_p", WaxPlanters, nil, {

@@ -2,13 +2,16 @@ const Types = require("@s/types")
 
 --FX
 export type ShowerEventData = {
-	read Target: Player,
+	read Target: Player?,
 	read Pos: Vector3,
+	read Delay: number?,
+	read Dur: number?,
 }
 
 export type ShowerData = {
 	read Start: number,
 	read End: number,
+	read FallDur: number?,
 	Field: string?,
 }
 

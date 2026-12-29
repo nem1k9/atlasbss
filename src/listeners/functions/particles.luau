@@ -92,14 +92,19 @@ const function is_hidden(name: string): boolean
 end
 
 const function on_event(name: string, t: unknown): ...unknown
-	if name == "FallingStar" or name == "BeesmasLightsFallingStar" then
+	if name == "FallingStar" or name == "BeesmasLightsFallingStar" or name == "MythicMeteor" then
 		const data = t :: Types.ShowerEventData
 
-		if data.Target == Player and StateConfig.showers then
+		if (data.Target == nil or data.Target == Player) and StateConfig.showers then
 			const now = clock()
+			const meteor = name == "MythicMeteor"
+			const delay = data.Delay or (if meteor then 2.5 else 1.6)
+			const dur = data.Dur or (if meteor then 0.8 else 0.4)
+
 			Showers[data.Pos] = {
 				Start = now,
-				End = now + 2,
+				End = now + delay + dur,
+				FallDur = if meteor then 5 else nil,
 			}
 
 			EnabledTasks.showers = true
@@ -399,24 +404,31 @@ const function on_event(name: string, t: unknown): ...unknown
 				break
 			end
 		end ]]
-	elseif name == "MythicMeteor" then
-		--todo meteors
-		--[[ local meteor = {
-			Position = instance.Pos,
-			Size = Vector2.new(instance.Radius, 0),
-		}
-
-		items.meteor[meteor] = true
-		task.delay(instance.FallDuration, function()
-			if items then
-				items.meteor[meteor] = nil
-			end
-		end) ]]
 	elseif name == "Triangulate" then
-		--todo triangulate
+		if is_hidden("Triangulate") then
+			return
+		end
 	elseif name == "StarSaw" then
 		if is_hidden("Star Saw") then
 			return
+		end
+	elseif name == "DustBunnyInstance" then
+		if is_hidden("Fuzz Bombs") and typeof(t) == "Instance" then
+			const dust_bunny = t :: Instance
+			const plane = dust_bunny:FindFirstChild("Plane")
+			const root = dust_bunny:FindFirstChild("Root")
+
+			if plane and plane:IsA("BasePart") then
+				plane.Transparency = 1
+				const mesh = plane:FindFirstChild("Mesh")
+				if mesh then
+					mesh:Destroy()
+				end
+			end
+
+			if root and root:IsA("BasePart") then
+				root.Transparency = 1
+			end
 		end
 	elseif IGNORED[name] and StateConfig.hide_particles then
 		return

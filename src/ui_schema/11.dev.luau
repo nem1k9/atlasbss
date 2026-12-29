@@ -33,4 +33,4 @@ return UI.Tab("Dev", "rbxassetid://10709807111", {
 		UI.Dropdown("Shops", "waypoint_shops", waypoint_options("Shops"), nil, { Clear = true }),
 		UI.Dropdown("Toys", "waypoint_toys", waypoint_options("Toys"), nil, { Clear = true }),
 	}, { Right = true, Enabled_D = true }),
-})
+}, nil, { Local = true })

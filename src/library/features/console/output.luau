@@ -83,8 +83,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		end
 	end
 
-	const function copy()
-		const notify = assert(State.Notify)
+	const function get_lines(): { string }
 		const lines = table.create(#log_queue)
 
 		for i, label in log_queue do
@@ -93,6 +92,12 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 			text = string.gsub(text, "</font>", "")
 			lines[i] = text
 		end
+		return lines
+	end
+
+	const function copy()
+		const notify = assert(State.Notify)
+		const lines = get_lines()
 
 		if #lines == 0 then
 			notify("Console", "There is nothing to copy", { Type = "warning" })
@@ -214,6 +219,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 	return {
 		Clear = clear,
 		Copy = copy,
+		GetLines = get_lines,
 		Log = function(...) print("Info", INFO_COLOR, ...) end,
 		Warn = function(...) print("Warn", WARN_COLOR, ...) end,
 		Error = function(...) print("Error", ERROR_COLOR, ...) end,

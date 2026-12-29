@@ -97,7 +97,9 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		}, { Right = true, Enabled_D = true }),
 
 		UI.Folder("Badges", {
-			UI.Switch("Farm Badges", "badges", false),
+			UI.Switch("Farm Badges", "badges", false, {
+				Tooltip = "Farms the fields of unfinished badges instead of the selected field",
+			}),
 			UI.Dropdown(
 				"Allowed Badges",
 				"badges_bl",
@@ -170,6 +172,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		UI.Folder("Blue", {
 			UI.Switch("Auto Pop Star", "pop_star", true),
 			UI.Switch("Farm Bubbles", "bubbles", false),
+			UI.Switch("Prioritise Golden Bubbles", "bubbles_gold", false, { Indent = true }),
 		}, { Enabled_D = true }),
 
 		UI.Folder("Coconuts & Showers", {
@@ -244,6 +247,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Auto Honey Mask For Balloon", "convert_honey_mask", false),
 			UI.Switch("Auto Honey Mask For Honey Wreath", "convert_honey_mask_wreath", false, {
+				Tooltip = "Instant Convert also needs to be enabled with Honey Wreath selected",
 				ShowIf = { Id = IsBeesmas },
 			}),
 
@@ -303,9 +307,11 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		UI.Folder("Puffshrooms", {
 			UI.Switch("Farm Puffshrooms", "puffs_enabled", false),
 			UI.Switch("High Level Priority", "puffs_high_lvl_priority", false),
-			UI.Switch("Maintain 100x Blessing", "puffs_maintain", false),
-			UI.Slider("Minimum Level", "puffs_min_lvl", 1, 30, 1),
-			UI.Slider("Maximum Level", "puffs_max_lvl", 1, 30, 15),
+			UI.Switch("Maintain 100x Blessing", "puffs_maintain", false, {
+				Tooltip = "Pops low levels first until it has 100 stacks. Rarity and minimum level are ignored when it's about to run out",
+			}),
+			UI.Slider("Minimum Level", "puffs_min_lvl", 1, 35, 1),
+			UI.Slider("Maximum Level", "puffs_max_lvl", 1, 35, 15),
 			UI.Slider("Minimum Time (seconds)", "puffs_min_time", 1, 60, 30),
 
 			UI.Dropdown("Minimum Rarity", "puffs_min_rarity", {
@@ -328,6 +334,15 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				nil,
 				{ Field = true, Multiple = true }
 			),
+			UI.Dropdown("Priority Color", "puffs_field_prio", { "None", "Blue", "Red", "White" }, "None"),
+
+			UI.Dropdown("Rare Hunt Rarity", "puffs_hunt_rarity", {
+				"Rare",
+				"Epic",
+				"Legendary",
+				"Mythic",
+			}, "Epic"),
+			UI.Slider("Hunt Rare After (breaks)", "puffs_hunt_after", 0, 30, 0),
 		}, { Right = true, Enabled_D = true }),
 	}),
 })

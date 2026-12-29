@@ -65,17 +65,6 @@ const function clear_follow()
 	end
 end
 
-const function clear_follow()
-	StateFollow.Field = nil
-	StateFollow.Following = nil
-	StateFollow.Followed = nil
-
-	const t1 = State.Task1
-	if t1 and t1.Name == "set_field" then
-		Context.Cancelled = true
-	end
-end
-
 const function connect()
 	const start = os.clock()
 	const s, r = pcall(WebSocket.connect, GetUrl(tostring(Player.UserId), "websocket"))

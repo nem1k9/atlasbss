@@ -184,7 +184,8 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 
 	--- `ignore = true` means the label will be replaced and will not be in history.
 	const function status(ignore: boolean?, ...: unknown)
-		const note = State.QuestNote
+		-- things done while farming, like converting, are not for the quest
+		const note = if State.Task2 then nil else State.QuestNote
 		const output = if note then `{format_values(...)} {note}` else format_values(...)
 		if status_label and status_text == output then
 			status_print = not ignore

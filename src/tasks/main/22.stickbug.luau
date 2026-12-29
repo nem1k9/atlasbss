@@ -14,7 +14,6 @@ const QuestWanted = require("@s/features/quests").State.Wanted
 
 const Remotes = require("@s/remotes")
 const OpenDialog = require("@s/features/npc_dialog")
-const Menus = require("@s/tasks/main/2.menus")
 
 const Field = require("@s/movement/field")
 const FieldAvailable = require("@s/features/field_available")
@@ -169,9 +168,8 @@ Manager.Add("stickbug", function(context)
 	const console = assert(State.Console)
 	console.Status(nil, "Starting the Stick Bug challenge (free entry)")
 
-	if OpenDialog(NAME, npc) and not context.Cancelled then
-		--paying with tickets is another option
-		Menus.ChooseOption("free entry")
+	--paying with tickets is another option
+	if OpenDialog(NAME, npc, "free entry") then
 		task.wait(0.2)
 	end
 

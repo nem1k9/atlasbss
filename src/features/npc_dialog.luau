@@ -8,10 +8,12 @@ const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
 const Move = require("@s/movement").Move
-const Dialog = require("@s/tasks/main/2.menus").Dialog
+const Menus = require("@s/tasks/main/2.menus")
+const Dialog = Menus.Dialog
 
---- Walks to the npc and talks to it, the menus task goes through the dialog after this
-return function(name: string, npc: Types.Npc): boolean
+--- Walks to the npc and talks to it, the menus task goes through the dialog after this.
+--- `option`: text of the option to pick, it's cancelled without one
+return function(name: string, npc: Types.Npc, option: string?): boolean
 	const model = npc.Model
 	const platform = if model then model:FindFirstChild("Platform") else nil
 
@@ -23,10 +25,16 @@ return function(name: string, npc: Types.Npc): boolean
 		return false
 	end
 
+	--before it opens, this task can be cancelled as soon as the dialog is there
+	Menus.ChooseOption(option)
 	Remotes.Button("NPCs", nil, Player, model)
 	WaitWhile(function()
 		return not Context.Cancelled and not Dialog.Visible
 	end, 4)
+
+	if not Dialog.Visible then
+		Menus.ChooseOption(nil)
+	end
 
 	if Context.Cancelled then
 		return false

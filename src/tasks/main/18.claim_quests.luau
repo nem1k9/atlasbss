@@ -8,7 +8,6 @@ const Config = require("@s/core/config")
 const StateConfig = Config.State
 
 const Remotes = require("@s/remotes")
-const Menus = require("@s/tasks/main/2.menus")
 const OpenDialog = require("@s/features/npc_dialog")
 
 const Quests = require("@s/features/quests")
@@ -146,11 +145,10 @@ const function give_present(name: string, npc: Types.Npc): boolean
 	const console = assert(State.Console)
 	console.Status(nil, "Giving a present to", name)
 
-	if not OpenDialog(name, npc) then
+	if not OpenDialog(name, npc, "Give Present") then
 		return false
 	end
 
-	Menus.ChooseOption("Give Present")
 	task.wait(0.2)
 	return true
 end

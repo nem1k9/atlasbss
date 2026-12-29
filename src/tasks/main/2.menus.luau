@@ -30,7 +30,7 @@ local match_failures = 0
 local wanted_option: string?
 
 --- The next dialog picks the option that contains `text` instead of cancelling
-const function ChooseOption(text: string)
+const function ChooseOption(text: string?)
 	wanted_option = text
 end
 
@@ -162,7 +162,10 @@ Manager.Add("menus", function(context)
 		if os.clock() >= next_dialog then
 			Quests.Reset()
 			const ok = DoDialog()
-			wanted_option = nil
+			--it goes on with the same option if something interrupted it
+			if not Dialog.Visible or not Context.Cancelled then
+				wanted_option = nil
+			end
 
 			if Context.Cancelled then
 				return false

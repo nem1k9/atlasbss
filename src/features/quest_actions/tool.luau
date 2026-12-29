@@ -82,10 +82,14 @@ const function switch(tool: string): boolean
 	if equipped() == tool then
 		return true
 	end
-	return Equipment.Equip(tool)
-		and (WaitWhile(function()
-			return equipped() ~= tool and not Game.Stopped()
-		end, 2) or not Game.Stopped())
+	if not Equipment.Equip(tool) then
+		return false
+	end
+
+	WaitWhile(function()
+		return equipped() ~= tool and not Game.Stopped()
+	end, 2)
+	return not Game.Stopped()
 end
 
 const function restore(): boolean
@@ -121,14 +125,14 @@ const function Run(): boolean | string
 	end
 
 	if equipped() ~= tool then
-		const old = equipped()
+		--saved first, a switch can be cancelled after the server did it
+		previous = previous or equipped()
 		if not switch(tool) then
 			return false
 		elseif equipped() ~= tool then
 			blocked_until[tool] = os.clock() + EQUIP_COOLDOWN
 			return restore()
 		end
-		previous = previous or old
 	end
 
 	const amount = Core.Remaining(quest)

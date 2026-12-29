@@ -18,6 +18,7 @@ const StickerFile = require(ReplicatedStorage.Stickers.StickerFile) :: any
 const Quests = require("@s/features/quests")
 const Wanted = Quests.State.Wanted
 const Sources = require("@s/features/sticker_sources")
+const Discard = require("@s/features/discard")
 
 const Move = require("@s/movement").Move
 const GetPath = require("@s/movement/pathfinding").GetPath
@@ -51,6 +52,7 @@ params.RespectCanCollide = true
 
 local next_check = 0
 local warned_full = false
+local next_free = 0
 local warned_seeker = false
 const retry_at: { [Instance]: number? } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -78,6 +80,38 @@ const function has_space(): boolean
 	return #stickers.Book < stickers.BookSize or #stickers.Inbox < INBOX_LIMIT
 end
 
+const function empty_slot(): any
+	return SecureCall(StickerTools.PlayerStatsToFirstEmptyBookIndex, ReplicatedStorage.Stickers, Remotes.Cache())
+end
+
+--- Discards one extra copy if the book is full. Returns the slot that is empty after it
+const function free_slot(needed: string): any
+	if not StateConfig.quest_stickers_free or os.clock() < next_free then
+		return nil
+	end
+
+	--without an answer from the server it would discard more than one
+	next_free = os.clock() + RETRY_SECONDS
+	const console = assert(State.Console)
+	const name = Discard.Spare()
+	if not name then
+		console.Warn(`No extra sticker can be discarded to make space for "{needed}"`)
+		return nil
+	end
+
+	console.Log(`Discarding an extra "{name}" to make space for "{needed}"`)
+	local slot: any
+	WaitWhile(function()
+		slot = empty_slot()
+		return not slot
+	end, 5)
+
+	if slot then
+		next_free = 0
+	end
+	return slot
+end
+
 --- Quests only count stickers in the book
 const function claim_from_inbox(): boolean
 	const data = Remotes.Cache()
@@ -90,7 +124,7 @@ const function claim_from_inbox(): boolean
 			continue
 		end
 
-		const slot = SecureCall(StickerTools.PlayerStatsToFirstEmptyBookIndex, ReplicatedStorage.Stickers, data)
+		const slot = empty_slot() or free_slot(def.Name)
 		if not slot then
 			if not warned_full then
 				warned_full = true

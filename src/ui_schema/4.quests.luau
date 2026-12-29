@@ -124,6 +124,9 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			UI.Switch("Farm Fields For Bee Stickers", "quest_stickers_bees", false, {
 				Tooltip = "Farms where your bees can find the sticker when nothing else is left to do. This can take very long",
 			}),
+			UI.Switch("Free Book Space For Quests", "quest_stickers_free", false, {
+				Tooltip = "Discards one extra copy when a quest sticker is in the inbox and the book is full. Keeps at least one of each, and everything that is rare, limited, placed or needed by a quest",
+			}),
 			UI.Switch("Clear Other Wall Stickers", "quest_stickers_clear", false, {
 				Tooltip = "Picks up and discards wall stickers that no quest needs so new ones can appear. Never discards stickers you already had",
 			}),

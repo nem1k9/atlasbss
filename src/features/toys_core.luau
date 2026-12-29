@@ -9,6 +9,8 @@ export type StickerDef = {
 	CosmeticType: string?,
 	StackBuffDesc: string?,
 	Limited: boolean?,
+	Beesmas: boolean?,
+	DescSources: { string }?,
 	TradeLimit: number?,
 	System: boolean?,
 	Test: boolean?,
@@ -81,6 +83,38 @@ end
 const function CanDiscardSticker(info: StickerInfo, defs: { [number]: StickerDef }, selected: Set): boolean
 	const def = plain_sticker(defs[info.TypeID])
 	return def ~= nil and selected[def.Name] == true and not info.Placed and not def.Limited and not def.TradeLimit
+end
+
+--- One extra copy of the sticker there is the most of, at least one copy always stays in the book.
+--- `keep` are names that are never used, `can_replace` says if another one is easy to get
+const function SpareSticker(
+	book: { StickerInfo },
+	defs: { [number]: StickerDef },
+	keep: Set,
+	can_replace: (StickerDef) -> boolean
+): StickerInfo?
+	const copies: { [number]: number } = {}
+	for _, info in book do
+		copies[info.TypeID] = (copies[info.TypeID] or 0) + 1
+	end
+
+	local best: StickerInfo?, best_copies = nil, 1
+	for _, info in book do
+		const def = plain_sticker(defs[info.TypeID])
+		if
+			def
+			and copies[info.TypeID] > best_copies
+			and not info.Placed
+			and not keep[def.Name]
+			and not def.Limited
+			and not def.TradeLimit
+			and not def.Beesmas
+			and can_replace(def)
+		then
+			best, best_copies = info, copies[info.TypeID]
+		end
+	end
+	return best
 end
 
 const function BeequipID(ids: { number }?): string?
@@ -205,6 +239,7 @@ end
 return {
 	StackSticker = StackSticker,
 	CanDiscardSticker = CanDiscardSticker,
+	SpareSticker = SpareSticker,
 	BeequipID = BeequipID,
 	CanDeleteBeequip = CanDeleteBeequip,
 	WantedOffer = WantedOffer,

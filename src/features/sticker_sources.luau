@@ -43,6 +43,24 @@ const function RareOnWalls(sticker: Sticker): boolean
 	return source ~= nil and string.find(source, "Rare", 1, true) ~= nil
 end
 
+--- Atlas can collect another one from walls, leaves or fireflies, and it isn't rare there
+const function EasyToReplace(sticker: Sticker): boolean
+	for _, source in sticker.DescSources or {} do
+		if
+			not string.find(source, "Rare", 1, true)
+			and (
+				string.find(source, WALL)
+				or string.find(source, "^Gathering Leaves in ")
+				--the ones with a date can't be found during the rest of the year
+				or source == "Chasing Fireflies"
+			)
+		then
+			return true
+		end
+	end
+	return false
+end
+
 --- "Found by Gifted Diamond Bee on the Mountain Top Field (Rare)" -> the bee and where it has to gather
 const function ParseBee(source: string): (BeeNeed?, { string }?)
 	const text = string.match(source, "^Found by (.+)$")
@@ -125,6 +143,7 @@ end
 return {
 	OnWalls = OnWalls,
 	RareOnWalls = RareOnWalls,
+	EasyToReplace = EasyToReplace,
 	ParseBee = ParseBee,
 	Resolve = Resolve,
 }

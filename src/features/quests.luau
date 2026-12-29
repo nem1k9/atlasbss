@@ -376,13 +376,19 @@ const function resolve(
 	return QuestTasks.Resolve(task_info, description, sticker, is_field, has_bee)
 end
 
---- Stickers of every active quest, also the disabled and finished ones. These should never be discarded
-const function QuestStickers(): { [string]: boolean? }
+--- Stickers of every active quest, also the disabled and finished ones. These should never be discarded.
+--- `skip_expired` leaves out the ones of old events, they can't be finished anymore
+const function QuestStickers(skip_expired: boolean?): { [string]: boolean? }
 	const names: { [string]: boolean? } = {}
 	const data = Cache()
 
 	for _, active in data.Quests.Active do
 		const quest_data = Remotes.QuestData[active.Name] :: any
+		const expiration = if quest_data then quest_data.Expiration else nil
+		if skip_expired and expiration and workspace:GetServerTimeNow() >= expiration then
+			continue
+		end
+
 		local tasks = if quest_data then quest_data.Tasks else nil
 		if type(tasks) == "function" then
 			const ok, result = pcall(SecureCall, tasks, ReplicatedStorage.Quests, data)

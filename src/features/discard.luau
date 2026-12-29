@@ -5,6 +5,7 @@ const StateConfig = require("@s/core/config").State
 const Remotes = require("@s/remotes")
 const Quests = require("@s/features/quests")
 const StickerFiles = require("@s/features/sticker_files")
+const Sources = require("@s/features/sticker_sources")
 const Core = require("@s/features/toys_core")
 
 --- The server can refuse, don't send the same one again for a while
@@ -37,6 +38,23 @@ const function Sticker(): boolean
 		end
 	end
 	return false
+end
+
+--- Makes space in a full book with an extra copy. Returns the name of what it discarded
+const function Spare(): string?
+	const sticker = Core.SpareSticker(
+		StickerFiles.Book(Remotes.Cache()) :: any,
+		StickerFiles.Defs,
+		Quests.QuestStickers(true),
+		Sources.EasyToReplace :: any
+	)
+	if not sticker or sent_recently(sticker.ID) then
+		return nil
+	end
+
+	sent[sticker.ID] = os.clock()
+	Remotes.Event.StickerDiscard((sticker :: any).File, false)
+	return StickerFiles.Defs[sticker.TypeID].Name
 end
 
 --- Returns true if it deleted one. Never looks at the case, that's where equipped ones are
@@ -80,5 +98,6 @@ end
 
 return {
 	Sticker = Sticker,
+	Spare = Spare,
 	Beequip = Beequip,
 }

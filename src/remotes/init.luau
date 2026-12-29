@@ -103,6 +103,11 @@ const function IsGateOpen(gate_name: string, data: Types.ClientStatCache): boole
 	return false
 end
 
+--- Most toys and bosses can't be used during a round.
+const function IsRbcRound(): boolean
+	return (StatTools :: any).CheckIfRoboBearChallengeRoundIsRunning() == true
+end
+
 const function IsMobReady(mob: string): boolean
 	const cooldown = SecureCall(
 		ClientMonsterTools.GetSpawnerCooldown,
@@ -173,6 +178,7 @@ return {
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,
 	IsMobReady = IsMobReady,
+	IsRbcRound = IsRbcRound,
 
 	--for rbc mobs
 	LocalAnimation = LocalAnimation,

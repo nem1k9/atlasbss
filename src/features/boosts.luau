@@ -35,12 +35,7 @@ const function DelayConvert(): boolean
 
 	const now = workspace:GetServerTimeNow()
 	const blessing = Remotes.GetBuffInfo("Balloon Blessing")
-	return Core.DelayConvert(
-		running_boosts(),
-		now,
-		State.FieldName,
-		if blessing then 3600 - (now - blessing) else nil
-	)
+	return Core.DelayConvert(running_boosts(), now, State.FieldName, if blessing then 3600 - (now - blessing) else nil)
 end
 
 --- The field to farm before any errand, because it has a strong boost.

@@ -19,7 +19,7 @@ export type StickerInfo = {
 	TypeID: number,
 	Placed: boolean,
 }
-export type BeequipFile = {
+type BeequipFile = {
 	T: string?,
 	Q: number?,
 	IDs: { number }?,
@@ -30,11 +30,11 @@ export type BeequipFile = {
 	RC: number?,
 	OS: number?,
 }
-export type BeequipDef = {
+type BeequipDef = {
 	Permanent: boolean?,
 	Unique: boolean?,
 }
-export type Offer = {
+type Offer = {
 	Packs: { { Category: string?, Type: string? } }?,
 	Cost: { { Category: string?, Type: string?, Amount: number? } }?,
 	CycleCount: number?,
@@ -173,7 +173,7 @@ const function CondenseNectar(
 	return best
 end
 
-export type BoostOptions = {
+type BoostOptions = {
 	Wanted: number,
 	--- Another booster has to start the boost
 	Required: boolean,

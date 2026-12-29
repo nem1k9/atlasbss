@@ -1,21 +1,20 @@
 const Types = require("@s/types")
 const Remotes = require("@s/remotes")
-const Core = require("@s/features/toys_core")
 
 const StickerFile = require(require("@s/services").ReplicatedStorage.Stickers.StickerFile) :: any
 
-export type Sticker = Core.StickerInfo & {
+export type OwnedSticker = Types.StickerInfo & {
 	--- The table from the game, remotes need this one
 	File: { number },
 }
 
-const Defs: { [number]: Core.StickerDef } = {}
+const Defs: { [number]: Types.StickerDef } = {}
 for _, def in Remotes.StickerTypes :: any do
 	Defs[def.ID] = def
 end
 
 --- Stickers in the book, without the ones in the inbox
-const function Book(data: Types.ClientStatCache): { Sticker }
+const function Book(data: Types.ClientStatCache): { OwnedSticker }
 	const stickers = {}
 	for _, entry in data.Stickers.Book do
 		--new entries don't have the methods until the game reads them

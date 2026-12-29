@@ -44,7 +44,7 @@ const function Beequip(): boolean
 	end
 
 	const beequips = Remotes.Cache().Beequips
-	const in_case = {}
+	const in_case: { [string]: boolean? } = {}
 	for _, entry in beequips.Case do
 		const id = Core.BeequipID(entry.IDs)
 		if id then
@@ -59,7 +59,7 @@ const function Beequip(): boolean
 				id
 				and not sent_recently(id)
 				and Core.CanDeleteBeequip(
-					file,
+					file :: any,
 					Remotes.BeequipTypes[file.T],
 					StateConfig.delete_beequips,
 					StateConfig.bq_del_max,

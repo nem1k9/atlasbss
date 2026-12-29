@@ -23,11 +23,11 @@ const function boost_left(): number
 	return if tile then math.max(tile.TimerStart + tile.TimerDur - workspace:GetServerTimeNow(), 0) else 0
 end
 
-const function find_sticker(data: Types.ClientStatCache): StickerFiles.Sticker?
+const function find_sticker(data: Types.ClientStatCache): Types.OwnedSticker?
 	const book = StickerFiles.Book(data)
 	const stack = data.Stickers.Stack
 	const found = Core.StackSticker(
-		book,
+		book :: any,
 		StickerFiles.Defs,
 		StateConfig.stacker_stickers,
 		if stack and stack.IDs then stack.IDs else {},

@@ -3,6 +3,7 @@ const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
 const Remotes = require("@s/remotes")
+const Quests = require("@s/features/quests")
 const StickerFiles = require("@s/features/sticker_files")
 const Core = require("@s/features/toys_core")
 
@@ -27,6 +28,7 @@ const function Sticker(): boolean
 		if
 			not sent_recently(sticker.ID)
 			and Core.CanDiscardSticker(sticker, StickerFiles.Defs, StateConfig.discard_stickers)
+			and not Quests.QuestStickers()[StickerFiles.Defs[sticker.TypeID].Name]
 		then
 			sent[sticker.ID] = os.clock()
 			assert(State.Console).Log("Discarding sticker:", StickerFiles.Defs[sticker.TypeID].Name)

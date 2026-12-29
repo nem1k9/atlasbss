@@ -12,6 +12,7 @@ const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
 
+const QuestWanted = require("@s/features/quests").State.Wanted
 const Mobs = Items.Mob
 const tracked_bosses: { [Instance]: BossKey? } = {}
 type BossKey = "CocoCrab" | "KingBeetle" | "StumpSnail" | "TunnelBear"
@@ -48,7 +49,7 @@ const function set_boss(key: BossKey, model: Model?)
 end
 
 const function windy_added()
-	if StateConfig.windy then
+	if StateConfig.windy or QuestWanted.Windy then
 		Manager.Cancel("windy", true, State.Task1, "Cancelled", true)
 	end
 end

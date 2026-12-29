@@ -1,7 +1,12 @@
 const Types = require("@s/types")
-const StateConfig = require("@s/core/config").State
+const Config = require("@s/core/config")
+const StateConfig = Config.State
+const Values = Config.Values
 const FieldNames = require("@s/movement/field").FieldNames
 const Items = require("@s/listeners/state").Items
+const QuestNpcs = require("@s/utils/constants/quest_npcs")
+const QuestTasks = require("@s/features/quest_tasks")
+const FieldAvailable = require("@s/features/field_available")
 
 const SecureCall = require("@s/remotes/secure_call")
 const ReplicatedStorage = require("@s/services").ReplicatedStorage
@@ -27,6 +32,25 @@ export type QuestData = {
 	Planter: string?,
 	Item: string?,
 	NectarType: string?,
+
+	Any: boolean?,
+	Level: number?,
+	BeeType: string?,
+	Rarity: string?,
+	MonsterTypes: { string }?,
+	Rune: string?,
+	Sticker: string?,
+	Rbc: { Kind: string, Name: string }?,
+}
+
+--- Tasks that are left for the "Check Quests" button
+export type QuestReport = {
+	Title: string,
+	Xmas: boolean,
+	Description: string,
+	Progress: number,
+	Status: "Doing" | "Disabled" | "Manual",
+	Reason: string?,
 }
 
 export type StateQuests = {
@@ -40,11 +64,32 @@ export type StateQuests = {
 		DupedTokens: boolean?,
 		Petals: boolean?,
 		Blooms: boolean?,
+		Leaves: boolean?,
+		Lobs: boolean?,
+		Bubbles: boolean?,
+		Flames: boolean?,
+		Tokens: boolean?,
+	},
+
+	--- Things quests want that are only possible sometimes
+	Wanted: {
+		Fireflies: boolean?,
+		Sprouts: boolean?,
+		Windy: boolean?,
+		StickBug: boolean?,
+		--- Every sticker a quest wants and how many are missing in the sticker book
+		Stickers: { [string]: number? },
+		--- At least one of the stickers can be on a wall
+		WallStickers: boolean?,
+		Runes: { [string]: boolean? },
+		Tenacious: boolean?,
+		Rbc: { { Kind: string, Name: string } },
 	},
 }
 
 const REFRESH_INTERVAL = 0.25
 local last_refresh = 0
+const warned: { [string]: boolean? } = {}
 
 const StateQuests: StateQuests = {
 	List = {},
@@ -52,86 +97,47 @@ const StateQuests: StateQuests = {
 	Planters = {},
 	Puffshrooms = {},
 	Tasks = {},
+	Wanted = { Runes = {}, Rbc = {}, Stickers = {} },
 }
 
-const function npc_enabled(npc: string, repeatable: boolean)
-	return npc == "Black Bear" and not repeatable and StateConfig.quest_blackbear
-		or npc == "Mother Bear" and StateConfig.quest_motherbear
-		or npc == "Panda Bear" and StateConfig.quest_pandabear
-		or npc == "Science Bear" and StateConfig.quest_sciencebear
-		or npc == "Dapper Bear" and StateConfig.quest_dapperbear
-		or npc == "Onett" and StateConfig.quest_onett
-		or npc == "Spirit Bear" and StateConfig.quest_spiritbear
-		or npc == "Black Bear" and repeatable and StateConfig.quest_blackbear2
-		or npc == "Brown Bear" and StateConfig.quest_brownbear
-		or npc == "Bucko Bee" and StateConfig.quest_buckobee
-		or npc == "Riley Bee" and StateConfig.quest_rileybee
-		or npc == "Honey Bee" and StateConfig.quest_honeybee
-		or npc == "Polar Bear" and StateConfig.quest_polarbear
-		--or npc == "Stick Bug" and StateConfig.quest_stickbug
-		or string.find(npc, "Gummy Bear", 1, true) and StateConfig.quest_gummybear
-		or string.find(npc, "Bee Bear", 1, true) and StateConfig.quest_beebear
+const function is_xmas(quest_data: any): boolean
+	return quest_data.Theme == "Xmas"
 end
 
-const function get_quest_type(task_info: Types.QuestTask): string?
-	if task_info.Type == "Collect Pollen" then
-		if task_info.Zone == "Ant Field" then
-			return StateConfig.quest_ants and "Ant" or nil
-		else
-			return if StateConfig.quest_pollen then "Farm" else nil
-		end
-	elseif task_info.Type == "Collect Goo" then
-		if task_info.Zone == "Ant Field" then
-			return StateConfig.quest_ants and "Ant" or nil
-		else
-			return if StateConfig.quest_goo then "Goo" else nil
-		end
-	elseif task_info.Type == "Defeat Monsters" then
-		if string.find(task_info.MonsterType, "Ant", 1, true) then
-			return StateConfig.quest_ants and "Ant" or nil
-		else
-			return if StateConfig.quest_mobs then "Mob" else nil
-		end
-	elseif task_info.Type == "Collect Tokens" then
-		if StateConfig.quest_duped_tokens and task_info.Tag == "Duped Ability" then
-			return "Duped"
-		elseif StateConfig.quest_rage_tokens and task_info.Tag == "Rage" then
-			return "Rage"
-		elseif StateConfig.quest_planters and task_info.Tag and string.find(task_info.Tag, "Planter", 1, true) then
-			return "Planter Tokens"
-		end
-	elseif task_info.Type == "Use Toy" then
-		return if StateConfig.quest_toys then "Toy" else nil
-	elseif task_info.Type == "Match Pairs" then
-		return if StateConfig.quest_memory_match then "Match" else nil
-	elseif task_info.Type == "Donate To Wind Shrine" then
-		return if StateConfig.quest_windshrine then "Donate" else nil
-	elseif task_info.Type == "Craft Ingredients" then
-		return if StateConfig.quest_craft then "Craft" else nil
-	elseif task_info.Type == "Share Jelly Beans" then
-		return if StateConfig.quest_share_beans then "Share" else nil
-	elseif task_info.Type == "Defeat Puffshrooms" then
-		return if StateConfig.quest_puffs then "Puffshrooms" else nil
-	elseif task_info.Type == "Have Total" then
-		const tag = task_info.Tag
-		if StateConfig.quest_petals and type(tag) == "table" and tag[1] == "Petals" then
-			return "Petals"
-		end
-	elseif task_info.Type == "Use Items" then
-		if task_info.Item == "RoyalJelly" then
-			return if StateConfig.quest_rj then "RJ" else nil
-		else
-			return if StateConfig.quest_items then "Items" else nil
-		end
-	elseif task_info.Type == "Have Bees" then
-		return if StateConfig.quest_level_bees and task_info.Level then "Level" else nil
-	elseif task_info.Type == "Collect Items" then
-		return if StateConfig.quest_planters and task_info.Source == "Planter" then "Planter Items" else nil
-	elseif task_info.Type == "Collect Nectar" then
-		return if StateConfig.quest_planters and task_info.NectarType then "Planter Nectar" else nil
+const function npc_enabled(npc_name: string, repeatable: boolean?, xmas: boolean): boolean
+	const npc = QuestNpcs.Find(npc_name)
+	if not npc then
+		return false
 	end
 
-	return nil
+	if xmas then
+		return StateConfig.quest_xmas and Values[`quest_xmas_{npc.Key}`] == true
+	elseif npc.Name == "Black Bear" then
+		return if repeatable then StateConfig.quest_blackbear2 else StateConfig.quest_blackbear
+	end
+
+	return npc.Setting ~= nil and Values[npc.Setting] == true
+end
+
+const function toggle_enabled(action: QuestTasks.QuestAction): boolean
+	const toggle = action.Toggle
+	return not toggle or Values[toggle] == true
+end
+
+const function get_text(value: unknown, data: Types.ClientStatCache): string?
+	local text = value
+	if type(text) == "function" then
+		text = SecureCall(text :: any, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
+	end
+	return if type(text) == "string" then text else nil
+end
+
+const function get_amount(task_info: any, data: Types.ClientStatCache): number?
+	local amount = task_info.Amount
+	if type(amount) == "function" then
+		amount = SecureCall(amount, ReplicatedStorage.Quests, data)
+	end
+	return if type(amount) == "number" then amount else nil
 end
 
 const function is_current(quest: QuestData): boolean
@@ -152,6 +158,14 @@ const function get_score(quest: QuestData): number
 
 	if quest.Type == "Goo" then
 		score += 5
+	elseif quest.Any then
+		--progresses while doing other quests too
+		score -= 5
+	end
+
+	--takes long, so everything else first
+	if quest.Sticker then
+		score -= 20
 	end
 
 	if StateConfig.quest_xmas_prio and quest.Theme == "Xmas" then
@@ -177,194 +191,286 @@ const function compare(a: QuestData, b: QuestData): boolean
 	return (a.Amount or math.huge) < (b.Amount or math.huge)
 end
 
-const function Refresh()
-	if os.clock() - last_refresh < REFRESH_INTERVAL then
-		return
+const function add_action(quest: QuestData, action: QuestTasks.QuestAction, task_info: any, progress: { number })
+	const list, priority = StateQuests.List, StateQuests.Priority
+	const kind = action.Type
+	const wanted = StateQuests.Wanted
+
+	const sticker = action.Sticker
+	if sticker then
+		wanted.Stickers[sticker] = (wanted.Stickers[sticker] or 0) + (quest.Amount or 1)
 	end
 
-	const data = Cache()
-	const list, priority = StateQuests.List, StateQuests.Priority
-	const planters, puffshrooms = StateQuests.Planters, StateQuests.Puffshrooms
+	if kind == "Wall Sticker" then
+		wanted.WallStickers = true
+	elseif kind == "Runes" then
+		wanted.Runes[action.Rune or "Any"] = true
+		wanted.Tenacious = wanted.Tenacious or action.Tenacious
+	elseif kind == "Fireflies" then
+		wanted.Fireflies = true
+	elseif kind == "Sprout" then
+		wanted.Sprouts = true
+	elseif kind == "Stick Bug" then
+		wanted.StickBug = true
+	elseif kind == "RBC" then
+		table.insert(wanted.Rbc, assert(action.Rbc))
+	elseif kind == "Mob" and action.MonsterType == "Windy Bee" then
+		wanted.Windy = true
+	elseif kind == "Puffshrooms" then
+		table.insert(StateQuests.Puffshrooms, quest)
+	elseif kind == "Planter Tokens" then
+		const field, count = string.gsub(task_info.Tag, "Planter In ", "")
+		if FieldNames[field] then
+			quest.Field = field
+		elseif count == 0 then
+			quest.Planter = task_info.Tag
+		end
 
-	table.clear(list)
-	table.clear(priority)
-	table.clear(planters)
-	table.clear(puffshrooms)
+		if quest.Field or quest.Planter then
+			table.insert(StateQuests.Planters, quest)
+		end
+	elseif kind == "Planter Items" then
+		table.insert(StateQuests.Planters, quest)
+	elseif kind == "Planter Nectar" then
+		quest.NectarType = task_info.NectarType
+		quest.Progress = progress
+		table.insert(StateQuests.Planters, quest)
+	elseif kind == "Tool" then
+		const collector = Remotes.Collectors[action.Tool or ""]
+		if collector and not collector.Restricted then
+			table.insert(priority, quest)
+		end
+	elseif kind == "Duped" then
+		const field = Items.CorruptedField
+		if field then
+			quest.Field = field
+			table.insert(list, quest)
+		end
+	elseif action.Any or action.Field or action.Color then
+		--locked fields
+		if action.Field and FieldNames[action.Field] == nil then
+			return
+		end
 
-	for _, v in data.Quests.Active do
-		const quest_data = Remotes.QuestData[v.Name]
+		quest.Type2 = if action.Field then "Field" elseif action.Color then "Color" else nil
+		table.insert(list, quest)
+	else
+		table.insert(priority, quest)
+	end
+end
 
-		if
-			quest_data
-			and quest_data.NPC
-			and not quest_data.Hidden
-			and (StateConfig.quest_xmas and quest_data.Theme == "Xmas" or quest_data.Theme ~= "Xmas")
-			and npc_enabled(quest_data.NPC, quest_data.Repeatable)
-		then
+--- Calls `callback` for every task that is not done yet
+const function for_each_task(
+	data: Types.ClientStatCache,
+	filter: ((quest_data: any) -> boolean)?,
+	callback: (
+		quest_data: any,
+		task_info: any,
+		progress: { number },
+		title: string,
+		description: string
+	) -> ()
+)
+	for _, active in data.Quests.Active do
+		const quest_data = Remotes.QuestData[active.Name] :: any
+		if not quest_data or not quest_data.NPC or quest_data.Hidden or filter and not filter(quest_data) then
+			continue
+		end
+
+		--one broken quest should not stop the other ones
+		const ok, err = pcall(function()
 			local tasks = quest_data.Tasks
-			const progress = Remotes.QuestProgress(tasks, data, v.StartValues, quest_data.Name)
+			const progress = Remotes.QuestProgress(tasks, data, active.StartValues, quest_data.Name)
 
 			if type(tasks) == "function" then
 				tasks = SecureCall(tasks, ReplicatedStorage.Quests, data)
 			end
 
-			if type(tasks) == "table" then
-				for i, task_prog in progress do
-					if task_prog[1] >= 1 then
-						continue
-					end
+			const title = get_text(quest_data.DisplayName, data) or quest_data.Name
+			for i, task_progress in progress do
+				const task_info = tasks[i]
+				if task_progress[1] < 1 and task_info then
+					callback(
+						quest_data,
+						task_info,
+						task_progress,
+						title,
+						get_text(task_info.Description, data) or task_info.Type
+					)
+				end
+			end
+		end)
 
-					const task_info = tasks[i]
-					const quest_type = get_quest_type(task_info)
+		if not ok and not warned[active.Name] then
+			warned[active.Name] = true
+			warn(`Failed to read quest {active.Name}: {err}`)
+		end
+	end
+end
 
-					if not quest_type then
-						continue
-					end
+const function is_field(name: string): boolean
+	return FieldNames[name] ~= nil and FieldAvailable(name)
+end
 
-					local description = task_info.Description
-					if type(description) == "function" then
-						description = SecureCall(description, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
-					end
-					if type(description) ~= "string" then
-						continue
-					end
+const function resolve(
+	task_info: any,
+	description: string,
+	data: Types.ClientStatCache
+): (QuestTasks.QuestAction?, string?)
+	local sticker
+	if task_info.Type == "Obtain To Give" then
+		const pack = Remotes.GetGivePack(task_info, data)
+		if pack and pack.Category == "Sticker" and pack.Type then
+			sticker = (Remotes.StickerTypes :: any)[pack.Type]
+		end
+	end
+	return QuestTasks.Resolve(task_info, description, sticker, is_field)
+end
 
-					local display_name = quest_data.DisplayName
-					if display_name then
-						if type(display_name) == "function" then
-							display_name = SecureCall(display_name, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
-						end
-						if type(display_name) ~= "string" then
-							continue
-						end
-					end
+--- Stickers of every active quest, also the disabled and finished ones. These should never be discarded
+const function QuestStickers(): { [string]: boolean? }
+	const names: { [string]: boolean? } = {}
+	const data = Cache()
 
-					const quest: QuestData = {
-						Type = quest_type,
-						Title = display_name or quest_data.Name,
-						Description = description,
-						Theme = quest_data.Theme,
-					}
+	for _, active in data.Quests.Active do
+		const quest_data = Remotes.QuestData[active.Name] :: any
+		local tasks = if quest_data then quest_data.Tasks else nil
+		if type(tasks) == "function" then
+			const ok, result = pcall(SecureCall, tasks, ReplicatedStorage.Quests, data)
+			tasks = if ok then result else nil
+		end
 
-					if quest_type == "Farm" or quest_type == "Goo" then
-						if StateConfig.quest_tools and task_info.Tag then
-							const collector = Remotes.Collectors[task_info.Tag]
-							if not collector or collector.Restricted then
-								continue
-							end
+		if type(tasks) ~= "table" then
+			continue
+		end
 
-							quest.Type = "Tool"
-							quest.Tool = task_info.Tag
-							table.insert(priority, quest)
-							continue
-						end
-
-						const is_zone = task_info.Zone and FieldNames[task_info.Zone] ~= nil
-						const color = task_info.Color
-
-						if not is_zone and not color then
-							continue
-						end
-
-						local amount = task_info.Amount
-						if type(amount) == "function" then
-							amount = SecureCall(amount, ReplicatedStorage.Quests, data)
-						end
-						if type(amount) ~= "number" then
-							continue
-						end
-
-						quest.Amount = amount
-						quest.NPC = quest_data.NPC
-
-						if is_zone then
-							quest.Type2 = "Field"
-							quest.Field = task_info.Zone
-						elseif color then
-							quest.Type2 = "Color"
-							quest.Color = color
-						end
-
-						table.insert(list, quest)
-					elseif quest_type == "Duped" then
-						const field = Items.CorruptedField
-						if not field then
-							continue
-						end
-
-						quest.NPC = quest_data.NPC
-						quest.Field = field
-						table.insert(list, quest)
-					elseif quest_type == "Petals" then
-						const field = if (task_info.Tag[3] == "InByColor" or task_info.Tag[3] == "In")
-							then task_info.Tag[4]
-							else nil
-
-						const color = if field then task_info.Tag[5] else task_info.Tag[3]
-
-						if field and FieldNames[field] then
-							quest.Field = field
-							quest.NPC = quest_data.NPC
-							table.insert(list, quest)
-						elseif not field and color then
-							quest.Color = color
-							quest.NPC = quest_data.NPC
-							table.insert(list, quest)
-						end
-					elseif quest_type == "Items" and string.find(quest.Description, "Feed", 1, true) then
-						quest.Type = "Feed"
-						quest.Progress = task_prog
-						table.insert(priority, quest)
-					elseif
-						quest_type == "Craft"
-						or quest_type == "Share"
-						or quest_type == "RJ"
-						or quest_type == "Donate"
-					then
-						quest.Progress = task_prog
-						table.insert(priority, quest)
-					elseif quest_type == "Puffshrooms" then
-						quest.Field = task_info.Zone
-						table.insert(puffshrooms, quest)
-					elseif quest_type == "Ant" or quest_type == "Rage" or quest_type == "Match" then
-						table.insert(priority, quest)
-					elseif quest_type == "Mob" then
-						quest.MonsterType = task_info.MonsterType
-						table.insert(priority, quest)
-					elseif quest_type == "Toy" then
-						quest.Toy = task_info.Toy
-						table.insert(priority, quest)
-					elseif quest_type == "Planter Tokens" then
-						const field, count = string.gsub(task_info.Tag, "Planter In ", "")
-						if FieldNames[field] then
-							quest.Field = field
-						elseif count == 0 then
-							quest.Planter = task_info.Tag
-						end
-
-						if quest.Field or quest.Planter then
-							table.insert(planters, quest)
-						end
-					elseif quest_type == "Planter Items" then
-						quest.Item = task_info.Item
-						table.insert(planters, quest)
-					elseif quest_type == "Planter Nectar" then
-						quest.NectarType = task_info.NectarType
-						quest.Progress = task_prog
-						table.insert(planters, quest)
-					end
+		for _, task_info in tasks do
+			const pack = task_info.Pack or task_info.Item
+			if task_info.Type == "Obtain To Give" and type(pack) == "table" and pack.Category == "Sticker" then
+				for _, name in if type(pack.Type) == "table" then pack.Type else { pack.Type } do
+					names[name] = true
 				end
 			end
 		end
 	end
 
+	return names
+end
+
+const function Refresh()
+	if os.clock() - last_refresh < REFRESH_INTERVAL then
+		return
+	end
+
+	const wanted = StateQuests.Wanted
+	const planters = StateQuests.Planters
+
+	table.clear(StateQuests.List)
+	table.clear(StateQuests.Priority)
+	table.clear(StateQuests.Puffshrooms)
+	table.clear(planters)
+
+	table.clear(wanted.Runes)
+	table.clear(wanted.Rbc)
+	wanted.Fireflies = nil
+	wanted.Sprouts = nil
+	wanted.Windy = nil
+	wanted.StickBug = nil
+	wanted.Tenacious = nil
+	table.clear(wanted.Stickers)
+	wanted.WallStickers = nil
+
 	last_refresh = os.clock()
-	table.sort(list, compare)
+	if not StateConfig.quest_enabled then
+		return
+	end
+
+	const data = Cache()
+
+	for_each_task(data, function(quest_data)
+		return npc_enabled(quest_data.NPC, quest_data.Repeatable, is_xmas(quest_data))
+	end, function(quest_data, task_info, progress, title, description)
+		const action = resolve(task_info, description, data)
+		if not action or not toggle_enabled(action) then
+			return
+		end
+
+		const amount = if action.Sticker
+			then assert(Remotes.GetGivePack(task_info, data)).Amount
+			else get_amount(task_info, data)
+		add_action({
+			Type = action.Type,
+			Title = title,
+			Description = description,
+			Theme = quest_data.Theme,
+			NPC = quest_data.NPC,
+
+			Progress = progress,
+			Amount = if amount then math.max(amount - (progress[2] or 0), 0) else nil,
+
+			Any = action.Any,
+			Field = action.Field,
+			Color = action.Color,
+
+			Item = action.Item,
+			Toy = action.Toy,
+			Tool = action.Tool,
+			Level = action.Level,
+			BeeType = action.BeeType,
+			Rarity = action.Rarity,
+			MonsterType = action.MonsterType,
+			MonsterTypes = action.MonsterTypes,
+			Rune = action.Rune,
+			Sticker = action.Sticker,
+			Rbc = action.Rbc,
+		}, action, task_info, progress)
+	end)
+
+	table.sort(StateQuests.List, compare)
 
 	--nectar last
 	table.sort(planters, function(a, b)
 		return a.Type ~= "Planter Nectar" and b.Type == "Planter Nectar"
 	end)
+end
+
+--- Every unfinished task and if Atlas is able to do it
+const function Report(): { QuestReport }
+	const reports: { QuestReport } = {}
+	const data = Cache()
+
+	for_each_task(data, nil, function(quest_data, task_info, progress, title, description)
+		const xmas = is_xmas(quest_data)
+		const action, reason = resolve(task_info, description, data)
+
+		local status: "Doing" | "Disabled" | "Manual" = "Manual"
+		local why = reason
+
+		if action then
+			status = "Disabled"
+			if not StateConfig.quest_enabled then
+				why = "Auto Complete Quests is disabled"
+			elseif not npc_enabled(quest_data.NPC, quest_data.Repeatable, xmas) then
+				why = `{quest_data.NPC} is disabled`
+			elseif not toggle_enabled(action) then
+				why = `the setting for "{action.Type}" is disabled`
+			else
+				status = "Doing"
+				why = nil
+			end
+		end
+
+		table.insert(reports, {
+			Title = title,
+			Xmas = xmas,
+			Description = description,
+			Progress = progress[1],
+			Status = status,
+			Reason = why,
+		})
+	end)
+
+	return reports
 end
 
 const function Reset()
@@ -376,5 +482,7 @@ end
 return {
 	State = StateQuests,
 	Refresh = Refresh,
+	Report = Report,
+	QuestStickers = QuestStickers,
 	Reset = Reset,
 }

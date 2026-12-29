@@ -82,6 +82,20 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Place Sprinkler Only", "follow_sprinkler_only", false),
 		}),
 
+		UI.Folder("Happenings", {
+			UI.Switch("Chase Fireflies At Night", "fireflies", false),
+
+			UI.Switch("Farm Rune Anomalies", "runes", false),
+			UI.Dropdown("Allowed Anomalies", "runes_bl", {
+				"Sunflower Beams",
+				"Bramble",
+				"Bamboo Shoots",
+			}, nil, { Multiple = true, Blacklist = true, Width = 250, ShowIf = { Id = "runes" } }),
+			UI.Switch("Change Shape Of Unused Runes", "runes_change", false, {
+				Tooltip = "Runes that no active Hive Combo fits get a new shape when the game allows it",
+			}),
+		}, { Right = true, Enabled_D = true }),
+
 		UI.Folder("Badges", {
 			UI.Switch("Farm Badges", "badges", false),
 			UI.Dropdown(

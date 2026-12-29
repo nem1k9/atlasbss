@@ -79,7 +79,7 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 			"None",
 			{ Field = true, Start = "None", Width = 250, Values = Field.ListWhite }
 		),
-		UI.Dropdown("Goo Method", "rbc_goo_method", { "Passive", "Gumdrops" }, "Gumdrops"),
+		UI.Dropdown("Goo Method", "rbc_goo_method", { "Passive", "Gumdrops" }, "Passive"),
 		UI.Switch("Auto Homepage", "rbc_homepage", false),
 		UI.Slider("Minimum Level (Homepage)", "rbc_homepage_min", 1, 10, 1),
 		UI.Switch("Choose Highest Cog Quest", "rbc_highest_cog", false),

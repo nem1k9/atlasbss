@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const QuestTasks = require("@s/features/quests").State.Tasks
 const StateConfig = require("@s/core/config").State
 const Player = require("@s/services").LocalPlayer
 
@@ -130,7 +131,14 @@ const function on_event(name: string, t: unknown): ...unknown
 
 		if data.Caught then
 			Lobs[data.Caught] = nil
-		elseif StateConfig.lobs and not data.Bounce and data.ID and data.Start and data.Goal and data.Icon then
+		elseif
+			(StateConfig.lobs or QuestTasks.Lobs)
+			and not data.Bounce
+			and data.ID
+			and data.Start
+			and data.Goal
+			and data.Icon
+		then
 			const now = workspace:GetServerTimeNow()
 			const start_time = data.StartTime or now
 
@@ -160,7 +168,13 @@ const function on_event(name: string, t: unknown): ...unknown
 			end
 		elseif
 			action == "Spawn"
-			and (StateConfig.bubbles or StateConfig.pop_star or StateConfig.face_bubbles or StateConfig.face_gbubbles)
+			and (
+				StateConfig.bubbles
+				or QuestTasks.Bubbles
+				or StateConfig.pop_star
+				or StateConfig.face_bubbles
+				or StateConfig.face_gbubbles
+			)
 		then
 			Bubbles[data.ID] = {
 				Position = data.Pos,
@@ -293,7 +307,10 @@ const function on_event(name: string, t: unknown): ...unknown
 	elseif name == "LocalFlames" then
 		const data = t :: Types.FlameEventData
 
-		if data.PID == Player.UserId and (StateConfig.flames or StateConfig.scorching or StateConfig.face_fires) then
+		if
+			data.PID == Player.UserId
+			and (StateConfig.flames or QuestTasks.Flames or StateConfig.scorching or StateConfig.face_fires)
+		then
 			const id = data.P
 			const flame = Flames[id]
 			const end_time = clock() + math.min(data.T, 12)

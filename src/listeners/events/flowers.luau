@@ -3,6 +3,8 @@ const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
 const Manager = require("@s/core/manager")
 
+const QuestTasks = require("@s/features/quests").State.Tasks
+
 const Leaves = Items.Leaves
 const Sparkles = Items.Sparkles
 const AntFire = Items.AntFire
@@ -21,7 +23,7 @@ const function added(instance: Instance)
 		if name == "LeafBurst" then
 			Leaves[parent] = {}
 
-			if StateConfig.leaves then
+			if StateConfig.leaves or QuestTasks.Leaves then
 				Manager.EnabledTasks.leaves = true
 				Manager.CancelTask2("leaves")
 			end
@@ -51,7 +53,8 @@ const function removing(instance: Instance)
 end
 
 return function()
-	if not StateConfig.leaves then
+	const leaves = StateConfig.leaves or QuestTasks.Leaves == true
+	if not leaves then
 		table.clear(Leaves)
 		table.clear(Sparkles)
 		Manager.EnabledTasks.leaves = nil
@@ -61,7 +64,7 @@ return function()
 		table.clear(AntFire)
 	end
 
-	const enabled = StateConfig.leaves or StateConfig.ant or StateConfig.quest_ants
+	const enabled = leaves or StateConfig.ant or StateConfig.quest_ants
 
 	if enabled and not Listeners.Get("flowers1") then
 		const flowers = workspace:FindFirstChild("Flowers")

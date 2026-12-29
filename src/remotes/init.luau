@@ -24,9 +24,20 @@ const Quests = require(ReplicatedStorage.Quests)
 const NPCs = require(ReplicatedStorage.NPCs)
 const GateReqs = {}
 
+const give_task: any = (Quests :: any):GetTaskTypes()["Obtain To Give"]
+
+--- What a "Obtain To Give" task wants. Some tasks have a different sticker for every player
+const function GetGivePack(
+	task_info: any,
+	data: Types.ClientStatCache
+): { Category: string, Type: string?, Amount: number? }?
+	return SecureCall(give_task.GetGivePack, ReplicatedStorage.Quests, task_info, data)
+end
+
 const activatables_fns = {
 	Hives = require(Activatables.Hives),
 	NPCs = require(Activatables.NPCs),
+	Runes = require(Activatables.Runes),
 	Shops = require(Activatables.Shops),
 	Toys = require(Activatables.Toys),
 }
@@ -140,8 +151,9 @@ const function GetNextEventPhase(name: string, data: Types.ClientStatCache): (nu
 	return SecureCall(NPCs.GetNextEventPhase, ReplicatedStorage.NPCs, name, data)
 end
 
-const function ResolveOverrideEvent(name: string): (Types.NpcOverrideEvent?, string?)
-	return SecureCall(NPCs.ResolveOverrideEvent, ReplicatedStorage.NPCs, name)
+--- `ignore`: skip this event and return the next one
+const function ResolveOverrideEvent(name: string, ignore: Types.NpcOverrideEvent?): (Types.NpcOverrideEvent?, string?)
+	return SecureCall(NPCs.ResolveOverrideEvent, ReplicatedStorage.NPCs, name, ignore)
 end
 
 const function GetPlanters(): { Types.Planter }
@@ -197,6 +209,11 @@ return {
 	CreateLocalFlyingEntity = CreateLocalFlyingEntity,
 	FlyingEntitiesByID = debug.getupvalue(require(ReplicatedStorage.LocalFlyingEntity).new, 1),
 
+	--for rune anomalies
+	Runes = require(ReplicatedStorage.Runes),
+	LocalRunes = require(ReplicatedStorage.LocalRunes),
+	LocalRunesScript = ReplicatedStorage.LocalRunes,
+
 	--for planters
 	GetPlanters = GetPlanters,
 	PlanterTypes = debug.getupvalue(require(ReplicatedStorage.PlanterTypes).GetTypes, 1) :: Types.PlanterTypes,
@@ -218,6 +235,10 @@ return {
 	--for stickers
 	StickerTypes = debug.getupvalue(require(ReplicatedStorage.Stickers.StickerTypes).GetTypes, 1) :: Types.Stickers,
 
+	--every sticker on the walls: { Type, ID, Part }
+	WallStickers = debug.getupvalue(require(ReplicatedStorage.Stickers.HiddenStickers).ShowSeekerStickers, 1) :: { { Type: string, ID: number, Part: BasePart } },
+	StickerTools = require(ReplicatedStorage.Stickers) :: any,
+
 	--for IsAnimating upvalue
 	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
 
@@ -235,6 +256,7 @@ return {
 	GetNextEventPhase = GetNextEventPhase,
 	ResolveOverrideEvent = ResolveOverrideEvent,
 	QuestProgress = QuestProgress,
+	GetGivePack = GetGivePack,
 
 	BeequipTypes = (require(ReplicatedStorage.Beequips.BeequipTypes) :: any).GetTypes(),
 

@@ -27,11 +27,14 @@ export type Events = {
 	-- RemoteEvents
 	PlayerActivesCommand: (data: ItemData) -> (),
 	StickerPrinterActivate: (egg_name: string) -> (),
+	--- Picks up a sticker from a wall
+	HiddenStickerEvent: (id: number) -> (),
+	StickerClaimFromInbox: (sticker: { number }) -> (),
+	StickerDiscard: (sticker: { number }, inbox: boolean) -> (),
 	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
 	PlanterModelCollect: (actor_id: number) -> (),
 	WindShrineTrigger: () -> (),
 	StickerStackActivate: (sticker: { number } | "Tickets") -> (),
-	StickerDiscard: (sticker: { number }, inbox: boolean) -> (),
 	BeequipEvent: (action: "Discard", data: { BeequipIDs: { number } }) -> (),
 	NectarCondenser: (nectar: string) -> (),
 

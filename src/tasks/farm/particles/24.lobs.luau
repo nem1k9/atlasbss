@@ -11,6 +11,7 @@ const StateConfig = require("@s/core/config").Values
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
+const QuestTasks = require("@s/features/quests").State.Tasks
 
 const id_to_name: { [string]: string? } = {}
 for _, lob in Lobs do
@@ -37,7 +38,7 @@ Manager.Add("lobs", function(context)
 
 	for i, data in Bucket do
 		const name = if data.Icon then id_to_name[data.Icon] else nil
-		if not name or not StateConfig[`lobs_{name}`] then
+		if not name or not StateConfig[`lobs_{name}`] and not QuestTasks.Lobs then
 			Bucket[i] = nil
 			continue
 		end

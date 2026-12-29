@@ -27,6 +27,23 @@ const MAX_MATCH_BACKOFF = 120
 
 local next_dialog, next_match = 0, 0
 local match_failures = 0
+local wanted_option: string?
+
+--- The next dialog picks the option that contains `text` instead of cancelling
+const function ChooseOption(text: string)
+	wanted_option = text
+end
+
+const function find_wanted_option(): TextButton?
+	if wanted_option then
+		for _, option in Options:GetChildren() do
+			if option:IsA("TextButton") and option.Visible and string.find(option.Text, wanted_option, 1, true) then
+				return option
+			end
+		end
+	end
+	return nil
+end
 
 const function DoDialog(): boolean
 	const npc = Mask.ActiveNPC.Value
@@ -78,7 +95,12 @@ const function DoDialog(): boolean
 				end
 			end
 
-			if not found_rbc then
+			const wanted = if found_rbc then nil else find_wanted_option()
+			if wanted then
+				option = wanted
+				found_cancel = true
+				wanted_option = nil
+			elseif not found_rbc then
 				for _, v in Options:GetChildren() do
 					if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then
 						found_cancel = true
@@ -140,6 +162,7 @@ Manager.Add("menus", function(context)
 		if os.clock() >= next_dialog then
 			Quests.Reset()
 			const ok = DoDialog()
+			wanted_option = nil
 
 			if Context.Cancelled then
 				return false
@@ -215,4 +238,5 @@ Manager.EnabledTasks.menus = true
 return {
 	Dialog = Dialog,
 	DoDialog = DoDialog,
+	ChooseOption = ChooseOption,
 }

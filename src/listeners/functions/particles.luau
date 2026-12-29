@@ -91,21 +91,19 @@ const function is_hidden(name: string): boolean
 end
 
 const function on_event(name: string, t: unknown): ...unknown
-	if
-		name == "FallingStar"
-		or name == "BeesmasLightsFallingStar"
-		or name == "MythicMeteor"
-	then
+	if name == "FallingStar" or name == "BeesmasLightsFallingStar" or name == "MythicMeteor" then
 		const data = t :: Types.ShowerEventData
 
 		if (data.Target == nil or data.Target == Player) and StateConfig.showers then
 			const now = clock()
-			const delay = data.Delay or (if name == "MythicMeteor" then 2.5 else 1.6)
-			const dur = data.Dur or (if name == "MythicMeteor" then 0.8 else 0.4)
+			const meteor = name == "MythicMeteor"
+			const delay = data.Delay or (if meteor then 2.5 else 1.6)
+			const dur = data.Dur or (if meteor then 0.8 else 0.4)
 
 			Showers[data.Pos] = {
 				Start = now,
 				End = now + delay + dur,
+				FallDur = if meteor then 5 else nil,
 			}
 
 			EnabledTasks.showers = true

@@ -15,6 +15,6 @@ Manager.Add("showers", function(context, background: boolean?)
 	if not field then return false end
 	-- stylua: ignore end
 
-	return Route(context, Bucket, field, 5, 25, true, background)
+	return Route(context, Bucket, field, 1.75, 25, true, background)
 end, true, { "Loot", "NoWait" })
 return nil

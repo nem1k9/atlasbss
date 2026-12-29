@@ -11,6 +11,7 @@ export type ShowerEventData = {
 export type ShowerData = {
 	read Start: number,
 	read End: number,
+	read FallDur: number?,
 	Field: string?,
 }
 

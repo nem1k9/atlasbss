@@ -6,6 +6,7 @@ const FieldNames = require("@s/movement/field").FieldNames
 const Items = require("@s/listeners/state").Items
 const QuestNpcs = require("@s/utils/constants/quest_npcs")
 const QuestTasks = require("@s/features/quest_tasks")
+const StickerSources = require("@s/features/sticker_sources")
 const FieldAvailable = require("@s/features/field_available")
 
 const SecureCall = require("@s/remotes/secure_call")
@@ -81,6 +82,10 @@ export type StateQuests = {
 		Stickers: { [string]: number? },
 		--- At least one of the stickers can be on a wall
 		WallStickers: boolean?,
+		--- Any wall sticker counts
+		AnyWallSticker: boolean?,
+		--- The hidden ones of the Sticker-Seeker quest
+		SeekerStickers: boolean?,
 		Runes: { [string]: boolean? },
 		Tenacious: boolean?,
 		--- The tasks as they are in the game, rbc_wants reads them
@@ -106,6 +111,11 @@ const function is_xmas(quest_data: any): boolean
 end
 
 const function npc_enabled(npc_name: string, repeatable: boolean?, xmas: boolean): boolean
+	--isn't an npc, the quest comes from the tool
+	if npc_name == "Sticker-Seeker" then
+		return StateConfig.quest_stickers
+	end
+
 	const npc = QuestNpcs.Find(npc_name)
 	if not npc then
 		return false
@@ -165,7 +175,7 @@ const function get_score(quest: QuestData): number
 	end
 
 	--takes long, so everything else first
-	if quest.Sticker then
+	if quest.Sticker or quest.Type == "Bee Sticker" then
 		score -= 20
 	end
 
@@ -210,6 +220,10 @@ const function add_action(quest: QuestData, action: QuestTasks.QuestAction, task
 
 	if kind == "Wall Sticker" then
 		wanted.WallStickers = true
+	elseif kind == "Any Wall Sticker" then
+		wanted.AnyWallSticker = true
+	elseif kind == "Seeker Sticker" then
+		wanted.SeekerStickers = true
 	elseif kind == "Runes" then
 		wanted.Runes[action.Rune or "Any"] = true
 		wanted.Tenacious = wanted.Tenacious or action.Tenacious
@@ -319,6 +333,24 @@ const function is_field(name: string): boolean
 	return FieldNames[name] ~= nil and FieldAvailable(name)
 end
 
+--- If the hive has a bee that can find the sticker
+const function has_bee(need: StickerSources.BeeNeed): boolean
+	const wanted_type = if need.Name then string.gsub(need.Name, " ", "") else nil
+	for _, column in (Cache() :: any).Honeycomb do
+		for _, bee in column do
+			if
+				type(bee) == "table"
+				and (wanted_type == nil or bee.Type == wanted_type)
+				and (not need.Gifted or bee.Traits and table.find(bee.Traits, "Gifted"))
+				and (not need.Mutated or bee.Mutas and next(bee.Mutas) ~= nil)
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 const function resolve(
 	task_info: any,
 	description: string,
@@ -331,7 +363,7 @@ const function resolve(
 			sticker = (Remotes.StickerTypes :: any)[pack.Type]
 		end
 	end
-	return QuestTasks.Resolve(task_info, description, sticker, is_field)
+	return QuestTasks.Resolve(task_info, description, sticker, is_field, has_bee)
 end
 
 --- Stickers of every active quest, also the disabled and finished ones. These should never be discarded
@@ -386,6 +418,8 @@ const function Refresh()
 	wanted.Tenacious = nil
 	table.clear(wanted.Stickers)
 	wanted.WallStickers = nil
+	wanted.AnyWallSticker = nil
+	wanted.SeekerStickers = nil
 
 	last_refresh = os.clock()
 	if not StateConfig.quest_enabled then

@@ -30,7 +30,8 @@ const SPOT_OFFSETS = { 5, 12, 25, -5, -12, -25 }
 const INBOX_LIMIT = 190
 
 type StickerDef = Sources.Sticker & { ID: number, Image: string, CosmeticType: string? }
-type WallSticker = { ID: number, Part: BasePart, Def: StickerDef }
+--- `Def` is nil for the ones of the Sticker-Seeker, what they are is only known after picking them up
+type WallSticker = { ID: number, Part: BasePart, Def: StickerDef?, Image: string }
 
 const Defs: { [number]: StickerDef } = {}
 --the type in the list of the game is wrong when a sticker gets replaced, the image isn't
@@ -49,6 +50,7 @@ params.RespectCanCollide = true
 
 local next_check = 0
 local warned_full = false
+local warned_seeker = false
 const retry_at: { [Instance]: number? } = setmetatable({}, { __mode = "k" }) :: any
 
 const function to_file(entry: any): any
@@ -108,7 +110,25 @@ const function claim_from_inbox(): boolean
 	return false
 end
 
-const function find_sticker(): WallSticker?
+const function seeker_equipped(): boolean
+	return (Remotes.Cache() :: any).EquippedCollector == "Sticker-Seeker"
+end
+
+--- Tells the player once when the tool is missing, it can only be equipped in the Hive Hub
+const function wants_seeker(): boolean
+	if not Wanted.SeekerStickers then
+		return false
+	elseif seeker_equipped() then
+		warned_seeker = false
+		return true
+	elseif not warned_seeker then
+		warned_seeker = true
+		assert(State.Console).Warn("Equip the Sticker-Seeker in the Hive Hub to do its quest")
+	end
+	return false
+end
+
+const function find_sticker(seeker: boolean): WallSticker?
 	const start_pos = State.Root.Position
 	const now = os.clock()
 	local best: WallSticker?
@@ -117,20 +137,25 @@ const function find_sticker(): WallSticker?
 	for _, sticker in Remotes.WallStickers do
 		const part = sticker.Part
 		const decal = if part and part.Parent then part:FindFirstChildOfClass("Decal") else nil
-		const def = if decal then WallImages[decal.Texture] else nil
-		if not def or now < (retry_at[part] or 0) then
+		if not decal or now < (retry_at[part] or 0) then
 			continue
 		end
 
-		const wanted = Wanted.Stickers[def.Name] ~= nil
-		if not wanted and not StateConfig.quest_stickers_clear then
+		const is_seeker = sticker.Type == "Seeker"
+		const def = if is_seeker then nil else WallImages[decal.Texture]
+		if is_seeker and not seeker or not is_seeker and not def then
+			continue
+		end
+
+		const wanted = is_seeker or Wanted.AnyWallSticker or def ~= nil and Wanted.Stickers[def.Name] ~= nil
+		if not wanted and not (Wanted.WallStickers and StateConfig.quest_stickers_clear) then
 			continue
 		end
 
 		--needed ones first, someone else could take it
 		const distance = (part.Position - start_pos).Magnitude + (if wanted then 0 else 100000)
 		if distance < best_distance then
-			best = { ID = sticker.ID, Part = part, Def = def }
+			best = { ID = sticker.ID, Part = part, Def = def, Image = decal.Texture }
 			best_distance = distance
 		end
 	end
@@ -187,8 +212,9 @@ end
 
 const function collect(sticker: WallSticker)
 	const console = assert(State.Console)
-	const part, def = sticker.Part, sticker.Def
-	const wanted = Wanted.Stickers[def.Name] ~= nil
+	const part, def, image = sticker.Part, sticker.Def, sticker.Image
+	const name = if def then def.Name else "Sticker-Seeker"
+	const wanted = def == nil or Wanted.AnyWallSticker or Wanted.Stickers[name] ~= nil
 
 	--also when it works, so a broken sticker can't block everything
 	retry_at[part] = os.clock() + RETRY_SECONDS
@@ -197,12 +223,12 @@ const function collect(sticker: WallSticker)
 		--moving without a path resets the character
 		const spot = find_spot(part)
 		if not spot then
-			console.Warn(`No path to the "{def.Name}" sticker`)
+			console.Warn(`No path to the "{name}" sticker`)
 			return
 		end
 
-		console.Status(nil, if wanted then "Collecting quest sticker" else "Clearing sticker", def.Name)
-		if not Move(spot, `{def.Name} sticker`) or Context.Cancelled then
+		console.Status(nil, if wanted then "Collecting quest sticker" else "Clearing sticker", name)
+		if not Move(spot, `{name} sticker`) or Context.Cancelled then
 			if Context.Cancelled then
 				retry_at[part] = nil
 			end
@@ -213,13 +239,13 @@ const function collect(sticker: WallSticker)
 	if not part.Parent then
 		return
 	elseif (State.Root.Position - part.Position).Magnitude > CLICK_RANGE then
-		console.Warn(`Could not get close enough to the "{def.Name}" sticker`)
+		console.Warn(`Could not get close enough to the "{name}" sticker`)
 		return
 	end
 
 	--someone could have taken it while walking and a new one is there now
 	const decal = part:FindFirstChildOfClass("Decal")
-	if not decal or decal.Texture ~= def.Image then
+	if not decal or decal.Texture ~= image then
 		retry_at[part] = nil
 		return
 	end
@@ -228,17 +254,17 @@ const function collect(sticker: WallSticker)
 	Remotes.Event.HiddenStickerEvent(sticker.ID)
 
 	WaitWhile(function()
-		return part.Parent ~= nil and decal.Texture == def.Image
+		return part.Parent ~= nil and decal.Texture == image
 	end, 4)
 
-	if part.Parent and decal.Texture == def.Image then
-		console.Warn(`Failed to collect the "{def.Name}" sticker`)
+	if part.Parent and decal.Texture == image then
+		console.Warn(`Failed to collect the "{name}" sticker`)
 		return
 	end
 
 	retry_at[part] = nil
-	if wanted then
-		console.Log(`Collected "{def.Name}" for a quest`)
+	if wanted or not def then
+		console.Log(`Collected "{name}" for a quest`)
 		Quests.Reset()
 	else
 		discard_new(before, def)
@@ -256,7 +282,8 @@ Manager.Add("wall_stickers", function()
 	end
 
 	Quests.Refresh()
-	if next(Wanted.Stickers) == nil then
+	const seeker = wants_seeker()
+	if next(Wanted.Stickers) == nil and not Wanted.AnyWallSticker and not seeker then
 		next_check = os.clock() + CHECK_INTERVAL
 		return true
 	end
@@ -265,7 +292,7 @@ Manager.Add("wall_stickers", function()
 		return false
 	end
 
-	const sticker = if Wanted.WallStickers and has_space() then find_sticker() else nil
+	const sticker = if has_space() then find_sticker(seeker) else nil
 	if sticker then
 		collect(sticker)
 		return false

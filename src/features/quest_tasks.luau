@@ -230,6 +230,26 @@ const function token(task_info: any, tag: string): (QuestAction?, string?)
 	return nil, `"{tag}" tokens are not supported`
 end
 
+--- "Collect 3 Stickers from Sprouts."
+const function sticker_total(task_info: any, source: string): (QuestAction?, string?)
+	if source == "Puffshroom" then
+		return { Type = "Puffshrooms", Toggle = "quest_puffs" }
+	elseif source == "Fireflies" then
+		return { Type = "Fireflies", Toggle = "quest_fireflies" }
+	elseif source == "Sprout" then
+		return { Type = "Sprout", Toggle = "quest_sprouts" }
+	elseif source == "Windy Bee" then
+		return mob(task_info, "Windy Bee")
+	elseif source == "Leaves" then
+		return { Type = "Leaves", Toggle = "quest_stickers", Any = true }
+	elseif source == "Found By Bee" then
+		return { Type = "Bee Sticker", Toggle = "quest_stickers_bees", Any = true }
+	elseif source == "Found By Tool" then
+		return { Type = "Tool", Toggle = "quest_tools", Tool = "Sticker-Seeker" }
+	end
+	return nil, `Stickers from "{source}" have to be collected manually`
+end
+
 const function total(task_info: any): (QuestAction?, string?)
 	const tag = task_info.Tag
 
@@ -275,8 +295,16 @@ const function total(task_info: any): (QuestAction?, string?)
 			return { Type = "Fireflies", Toggle = "quest_fireflies" }
 		elseif kind == "Pollen" and tag[2] == "Colors" then
 			return { Type = "Farm", Toggle = "quest_pollen", Color = tag[3] }
-		elseif kind == "Stickers" and tag[2] == "ReceivedBySource" and tag[3] == "Puffshroom" then
-			return { Type = "Puffshrooms", Toggle = "quest_puffs" }
+		elseif kind == "Stickers" and tag[2] == "HiddenFound" then
+			--only these can be seen with the Sticker-Seeker
+			return {
+				Type = if tag[3] == "Sticker-Seeker" then "Seeker Sticker" else "Any Wall Sticker",
+				Toggle = "quest_stickers",
+			}
+		elseif kind == "Stickers" and tag[2] == "AnyReceived" then
+			return { Type = "Any Wall Sticker", Toggle = "quest_stickers" }
+		elseif kind == "Stickers" and tag[2] == "ReceivedBySource" then
+			return sticker_total(task_info, tag[3])
 		end
 	end
 
@@ -337,9 +365,10 @@ end
 
 const function sticker_action(
 	sticker: StickerSources.Sticker,
-	is_field: ((string) -> boolean)?
+	is_field: ((string) -> boolean)?,
+	has_bee: ((StickerSources.BeeNeed) -> boolean)?
 ): (QuestAction?, string?)
-	const source, reason = StickerSources.Resolve(sticker)
+	const source, reason = StickerSources.Resolve(sticker, has_bee)
 	if not source then
 		return nil, reason
 	end
@@ -358,24 +387,25 @@ const function sticker_action(
 
 	return {
 		Type = source.Type,
-		Toggle = "quest_stickers",
+		Toggle = if source.Type == "Bee Sticker" then "quest_stickers_bees" else "quest_stickers",
 		Sticker = sticker.Name,
 		Field = field,
 		Any = source.Any,
 	}
 end
 
---- `sticker`: what an "Obtain To Give" task wants. `is_field`: if a field can be farmed
+--- `sticker`: what an "Obtain To Give" task wants. `is_field`: if a field can be farmed. `has_bee`: if it is in the hive
 const function Resolve(
 	task_info: any,
 	description: string?,
 	sticker: StickerSources.Sticker?,
-	is_field: ((string) -> boolean)?
+	is_field: ((string) -> boolean)?,
+	has_bee: ((StickerSources.BeeNeed) -> boolean)?
 ): (QuestAction?, string?)
 	const kind = task_info.Type
 
 	if kind == "Obtain To Give" and sticker then
-		return sticker_action(sticker, is_field)
+		return sticker_action(sticker, is_field, has_bee)
 	elseif kind == "Collect Pollen" then
 		return pollen(task_info, "Farm", "quest_pollen")
 	elseif kind == "Collect Goo" then

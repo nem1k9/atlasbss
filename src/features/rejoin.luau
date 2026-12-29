@@ -12,10 +12,17 @@ const DEFAULT_URL = "https://github.com/Chris12089/atlasbss/releases/download/v1
 -- not saved in the config, importing the config of someone else must not be able to run their script
 const URL_PATH = "atlas/_rejoin_url.txt"
 
+-- a build in the workspace folder of the executor is used first, so rejoining doesn't go back to the release
+const LOCAL_FILE = "atlas.luau"
+
 -- does nothing if Atlas was already started by the autoexec folder
 const LOADER = [[
 for _ = 1, 5 do
-	local ok, code = pcall(function() return game:HttpGet(%q) end)
+	local ok, code = pcall(function()
+		local file, url = %q, %q
+		if url == "" and isfile(file) then return readfile(file) end
+		return game:HttpGet(url ~= "" and url or %q)
+	end)
 	if _G.atlas or _G.loading then return end
 
 	local run = ok and loadstring(code)
@@ -52,7 +59,7 @@ end
 const function SetUrl(value: string): (boolean, string?)
 	const url = value:match("https://[^%s\"']+")
 	if not url and value:find("%S") then
-		return false, "The script URL must start with https://"
+		return false, `The script URL must start with https://, or put {LOCAL_FILE} in the workspace folder`
 	end
 
 	const ok, err = pcall(writefile, URL_PATH, url or "")
@@ -62,8 +69,7 @@ end
 const function queue_script()
 	const queue = queue_on_teleport or queueonteleport
 	if queue then
-		const url = GetUrl()
-		queue(LOADER:format(if url ~= "" then url else DEFAULT_URL))
+		queue(LOADER:format(LOCAL_FILE, GetUrl(), DEFAULT_URL))
 	end
 end
 

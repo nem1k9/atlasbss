@@ -93,6 +93,45 @@ const function GetPath(
 	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked)
 end
 
+const SIDE_ANGLES = { 90, -90, 135, -135, 180, 45, -45 }
+const SIDE_SECONDS = 0.5
+local stuck_pos: Vector3?
+local stuck_times = 0
+
+--- Thin walls can be missed when the path is made, then every new path goes into the same wall.
+--- Walks to a side that is free so the next path starts somewhere else.
+const function step_aside(humanoid: Humanoid, root: BasePart, target: Vector3)
+	const start = root.Position
+	const direction = Vector3.new(target.X - start.X, 0, target.Z - start.Z)
+	if direction.Magnitude < 0.1 then
+		return
+	end
+
+	for i = 1, #SIDE_ANGLES do
+		--another side first every time, the first one could lead back to the same place
+		const angle = SIDE_ANGLES[(i + stuck_times - 2) % #SIDE_ANGLES + 1]
+		const side = CFrame.Angles(0, math.rad(angle), 0):VectorToWorldSpace(direction.Unit)
+		if not Walk.MoveTowardFor(humanoid, root, start + side * 100, SIDE_SECONDS) then
+			return
+		elseif DistanceSq(start, root.Position) > 25 then
+			return
+		end
+	end
+end
+
+--- Called when a path failed
+const function check_stuck(humanoid: Humanoid, root: BasePart, target: Vector3)
+	const pos = root.Position
+	if not stuck_pos or (pos - stuck_pos).Magnitude > 3 then
+		stuck_pos = pos
+		stuck_times = 0
+		return
+	end
+
+	stuck_times += 1
+	step_aside(humanoid, root, target)
+end
+
 const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
 	const character = State.Character
 	const humanoid = State.Humanoid
@@ -127,6 +166,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	const path = if StateConfig.glider then GetGliderRoute(root.Position, walk_path) else walk_path
 	const overlay = if draw_route then draw_route.Draw(root.Position, path) else nil
 	local success = true
+	local failed_target = waypoint
 
 	for i, point in path do
 		if Stopped(humanoid) then
@@ -171,11 +211,15 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			const next_point = path[i + 1]
 			if not WalkRoute(humanoid, root, target, next_point and next_point.Position, start_y) then
 				success = false
+				failed_target = target
 				break
 			end
 		end
 	end
 
+	if not success and not Stopped(humanoid) then
+		check_stuck(humanoid, root, failed_target)
+	end
 	humanoid:Move(Vector3.zero, false)
 
 	if draw_route then

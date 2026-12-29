@@ -119,7 +119,10 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 
 		UI.Folder("Sticker Quests", {
 			UI.Switch("Collect Stickers For Quests", "quest_stickers", false, {
-				Tooltip = "Walls, leaves and other places Atlas knows. Stickers found by bees never appear on walls",
+				Tooltip = "Walls, leaves and other places Atlas knows. Also does the Sticker-Seeker quest while that tool is equipped, turn it in at the Hive Hub",
+			}),
+			UI.Switch("Farm Fields For Bee Stickers", "quest_stickers_bees", false, {
+				Tooltip = "Farms where your bees can find the sticker when nothing else is left to do. This can take very long",
 			}),
 			UI.Switch("Clear Other Wall Stickers", "quest_stickers_clear", true, {
 				Tooltip = "Picks up and discards wall stickers that no quest needs so new ones can appear. Never discards stickers you already had",

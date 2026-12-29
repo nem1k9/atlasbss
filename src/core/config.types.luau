@@ -203,6 +203,7 @@ export type StateConfig = {
 	quest_honeybee: boolean,
 	quest_polarbear: boolean,
 	quest_stickers: boolean,
+	quest_stickers_bees: boolean,
 	quest_stickers_clear: boolean,
 	quest_stickers_keep_rare: boolean,
 	quest_feed_bees: boolean,

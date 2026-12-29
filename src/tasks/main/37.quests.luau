@@ -86,6 +86,7 @@ const TARGET_NAMES: { [string]: string? } = {
 	Lobs = "lobs",
 	Bubbles = "bubbles",
 	Flames = "flames",
+	["Bee Sticker"] = "stickers from bees",
 }
 
 const function get_target(quest: Types.QuestData): string
@@ -232,6 +233,7 @@ const settings = {
 	"quest_runes",
 	"quest_stickbug_challenge",
 	"quest_stickers",
+	"quest_stickers_bees",
 	"quest_fireflies",
 	"quest_rage_tokens",
 }

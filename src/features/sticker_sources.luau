@@ -9,11 +9,14 @@ export type Sticker = {
 }
 
 export type StickerSource = {
-	Type: "Wall Sticker" | "Leaves" | "Fireflies" | "Stick Bug" | "Sprout" | "Puffshrooms",
+	Type: "Wall Sticker" | "Leaves" | "Fireflies" | "Stick Bug" | "Sprout" | "Puffshrooms" | "Bee Sticker",
 	--- Any of these fields works
 	Fields: { string }?,
 	Any: boolean?,
 }
+
+--- Which bee can find it. `Name` is nil if any bee of that kind works
+export type BeeNeed = { Name: string?, Gifted: boolean, Mutated: boolean }
 
 const WALL = "^Hidden Sticker"
 
@@ -40,7 +43,45 @@ const function RareOnWalls(sticker: Sticker): boolean
 	return source ~= nil and string.find(source, "Rare", 1, true) ~= nil
 end
 
-const function Resolve(sticker: Sticker): (StickerSource?, string?)
+--- "Found by Gifted Diamond Bee on the Mountain Top Field (Rare)" -> the bee and where it has to gather
+const function ParseBee(source: string): (BeeNeed?, { string }?)
+	const text = string.match(source, "^Found by (.+)$")
+	if not text then
+		return nil, nil
+	end
+
+	local name = string.match(text, "^(.-)%s*Bees?%f[%A]") or ""
+	const gifted = string.find(name, "Gifted", 1, true) ~= nil
+	const mutated = string.find(name, "Mutated", 1, true) ~= nil or string.find(name, "Radioactive", 1, true) ~= nil
+	for _, prefix in { "Gifted", "Mutated", "Radioactive" } do
+		name = string.gsub(name, `^{prefix}%s*`, "")
+	end
+
+	const where = string.match(string.gsub(text, "%s*%b()$", ""), " [io]n the (.+)$")
+	local fields: { string }?
+	if where then
+		const list: { string } = {}
+		for _, field in string.split(where, " or ") do
+			const field_name = string.gsub(field, "^the ", "")
+			table.insert(list, field_name)
+		end
+		fields = list
+	end
+	return { Name = if name ~= "" then name else nil, Gifted = gifted, Mutated = mutated }, fields
+end
+
+--- `has_bee`: only sources of bees that are in the hive are used
+const function find_bee(sticker: Sticker, has_bee: (BeeNeed) -> boolean): StickerSource?
+	for _, source in sticker.DescSources or {} do
+		const bee, fields = ParseBee(source)
+		if bee and has_bee(bee) then
+			return { Type = "Bee Sticker", Fields = fields, Any = if fields then nil else true }
+		end
+	end
+	return nil
+end
+
+const function Resolve(sticker: Sticker, has_bee: ((BeeNeed) -> boolean)?): (StickerSource?, string?)
 	if OnWalls(sticker) then
 		return { Type = "Wall Sticker" }, nil
 	end
@@ -71,6 +112,11 @@ const function Resolve(sticker: Sticker): (StickerSource?, string?)
 		return { Type = "Puffshrooms" }, nil
 	end
 
+	const bee_source = if has_bee then find_bee(sticker, has_bee) else nil
+	if bee_source then
+		return bee_source, nil
+	end
+
 	const sources = sticker.DescSources
 	const first = if type(sources) == "table" then sources[1] else nil
 	return nil, `{sticker.Name} can't appear on walls{if first then `. Source: {first}` else ""}`
@@ -79,5 +125,6 @@ end
 return {
 	OnWalls = OnWalls,
 	RareOnWalls = RareOnWalls,
+	ParseBee = ParseBee,
 	Resolve = Resolve,
 }

@@ -13,6 +13,9 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Tooltip = "This hides names at hives and alerts (client side)",
 		}),
 		UI.Switch("Auto Rejoin", "auto_rejoin", false),
+		UI.Label("Without a URL this runs atlas.luau from the workspace folder, or the last release", nil, {
+			ShowIf = { Id = "auto_rejoin" },
+		}),
 		UI.TextBox("Script URL After Rejoining", "rejoin_url", nil, {
 			Indent = true,
 			Local = true, --it runs this script, so only the player can change it

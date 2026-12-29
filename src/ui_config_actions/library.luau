@@ -62,6 +62,10 @@ return function(library: Types.UI)
 		Modals.Lobs(library)
 	end)
 
+	OnChange("planters_rewards_open", function()
+		Modals.PlanterRewards(library)
+	end)
+
 	OnChange("memorymatch_bl_open", function()
 		Modals.MemoryMatch(library)
 	end)

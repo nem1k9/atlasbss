@@ -630,6 +630,7 @@ export type StateConfig = {
 	petals_merigold_prio: number,
 	petals_periwinkle: boolean,
 	petals_periwinkle_prio: number,
+	planters_rewards_other: { [string]: boolean? },
 	smiley_morph: boolean,
 	smiley_love: boolean,
 	smiley_scorching: boolean,

@@ -3,6 +3,7 @@ const GetUpdateEvent = require("@s/core/config").GetUpdateEvent
 
 const GetPlanters = require("@s/remotes").GetPlanters
 const GetPlanterText = require("@s/features/planters/timer")
+const TrackRewards = require("@s/features/planters/rewards").Track
 
 const updates = {
 	GetUpdateEvent("planter_timer1"),
@@ -19,6 +20,7 @@ Tasks.Add("planter_timers", function()
 			update(if planter then GetPlanterText(planter) else `Planter {index}: 0?`)
 		end
 
+		TrackRewards()
 		task.wait(1)
 	end
 end)

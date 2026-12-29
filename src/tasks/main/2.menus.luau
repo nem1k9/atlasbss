@@ -23,8 +23,10 @@ const Mask = Player.PlayerGui.Camera.Controllers.NPC
 
 const DIALOG_STALL_TIMEOUT = 10
 const STALL_COOLDOWN = 15
+const MAX_MATCH_BACKOFF = 120
 
 local next_dialog, next_match = 0, 0
+local match_failures = 0
 
 const function DoDialog(): boolean
 	const npc = Mask.ActiveNPC.Value
@@ -58,7 +60,8 @@ const function DoDialog(): boolean
 			local found_rbc = false
 
 			--go by the text, events like beesmas add other options before it
-			if rbc then
+			--starting costs a robo pass, so only when auto rbc is still on
+			if rbc and StateRBC.Starting and StateConfig.rbc_enabled then
 				for _, v in Options:GetChildren() do
 					if
 						v:IsA("TextButton")
@@ -177,10 +180,16 @@ Manager.Add("menus", function(context)
 						if os.clock() >= next_match then
 							const ok = MemoryMatch()
 
-							if not ok and not Context.Cancelled then
-								next_match = os.clock() + STALL_COOLDOWN
+							if not ok then
+								if not Context.Cancelled then
+									match_failures += 1
+									next_match = os.clock()
+										+ math.min(STALL_COOLDOWN * match_failures, MAX_MATCH_BACKOFF)
+								end
 								break
 							end
+
+							match_failures = 0
 
 							--in case there are other menus after like quests
 							return false
@@ -192,7 +201,11 @@ Manager.Add("menus", function(context)
 
 		if not has_match then
 			next_match = 0
+			match_failures = 0
 		end
+	else
+		next_match = 0
+		match_failures = 0
 	end
 
 	return true

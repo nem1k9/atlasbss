@@ -12,6 +12,15 @@ export type EquipData = {
 export type PurchaseData = {
 	Type: string,
 	Category: "Bundle",
+	Amount: number,
+}
+
+export type EggTypes = {
+	[string]: {
+		DisplayName: string,
+		PluralDisplayName: string,
+		DonatableToWindShrine: boolean?,
+	},
 }
 
 export type Events = {
@@ -20,6 +29,11 @@ export type Events = {
 	StickerPrinterActivate: (egg_name: string) -> (),
 	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
 	PlanterModelCollect: (actor_id: number) -> (),
+	WindShrineTrigger: () -> (),
+	StickerStackActivate: (sticker: { number } | "Tickets") -> (),
+	StickerDiscard: (sticker: { number }, inbox: boolean) -> (),
+	BeequipEvent: (action: "Discard", data: { BeequipIDs: { number } }) -> (),
+	NectarCondenser: (nectar: string) -> (),
 
 	RoboBearQuestSelect: (option: number) -> (),
 	RoboBearBeeSelect: (option: number) -> (),
@@ -31,5 +45,6 @@ export type Events = {
 	RoboBearClaimRewards: () -> (),
 
 	-- RemoteFunctions
+	WindShrineDonation: (item: string, amount: number) -> { unknown }?,
 	ItemPackageEvent: (action: string, data: EquipData | PurchaseData) -> boolean,
 }

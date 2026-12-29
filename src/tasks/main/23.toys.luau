@@ -11,17 +11,46 @@ const Shops = require("@s/movement/shops")
 
 const Remotes = require("@s/remotes")
 const Toys = require("@s/features/toys")
+const WindShrine = require("@s/features/wind_shrine")
+const FindSiege = require("@s/features/gummy_siege")
+const Field = require("@s/movement/field")
+const Boosts = require("@s/features/boosts")
+const Player = require("@s/services").LocalPlayer
 
 local next_wake, next_wealth_wake = 0, 0
 local gummy_platform: BasePart?
 
+-- A toy that could not be reached or used waits longer after each failure, so it cannot keep
+-- the account from farming.
 const failures: { [string]: number } = {}
 const retry_at: { [string]: number } = {}
 
 const function toy_failed(name: string)
 	const times = (failures[name] or 0) + 1
 	failures[name] = times
-	retry_at[name] = os.clock() + math.min(60 * 2 ^ (times - 1), 1800)
+	--a field boost is worth far more than the walk
+	const longest = if name:find("Field Booster", 1, true) then 240 else 1800
+	const wait = math.min(60 * 2 ^ (times - 1), longest)
+	retry_at[name] = os.clock() + wait
+	assert(State.Console).Warn(`Could not use {name}, next try in {wait} seconds`)
+end
+
+--a boost is wasted while a full bag is converted, so press a booster right after converting
+const booster_ready_at: { [string]: number? } = {}
+
+const function booster_waits(name: string): boolean
+	if not StateConfig.convert_after_boost or not StateConfig.convert_honey then
+		return false
+	end
+	const since = booster_ready_at[name] or os.clock()
+	booster_ready_at[name] = since
+	const stats = Player.CoreStats
+	return Boosts.WaitForConvert(stats.Pollen.Value, stats.Capacity.Value, os.clock() - since)
+end
+
+const function reset_failures()
+	table.clear(failures)
+	table.clear(retry_at)
 end
 
 type Route = {
@@ -59,12 +88,21 @@ const toy_configs: { [string]: string } = {
 	["Extreme Memory Match"] = "memorymatch_extreme",
 	["Winter Memory Match"] = "memorymatch_winter",
 	["Sticker Printer"] = "printer",
+	["Wind Shrine"] = "windshrine",
 
-	--["Gummy Beacon"] = "gummy_beacon_activate",
-	--["Sticker Stack"] = "stacker",
-	--["Wind Shrine"] = "windshrine",
-	--["Dapper Shop"] = "dapper",
+	["Field Booster"] = "boosters_enabled",
+	["Blue Field Booster"] = "boosters_enabled",
+	["Red Field Booster"] = "boosters_enabled",
+
+	["Gummy Beacon"] = "gummy_beacon_activate",
+	["Sticker Stack"] = "stacker",
+	["Dapper Shop"] = "dapper",
+	["Nectar Condenser"] = "condenser",
 }
+
+const function is_enabled(name: string, config_key: string): boolean
+	return Config.Values[config_key] == true or name == "Wind Shrine" and StateConfig.vials_donate
+end
 
 const wealth_config = {
 	["Wealth Clock"] = toy_configs["Wealth Clock"],
@@ -76,24 +114,33 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 	const configs = if wealth_only then wealth_config else toy_configs
 
 	for name, config_key in configs do
-		if not Config.Values[config_key] then
+		if not is_enabled(name, config_key) then
+			continue
+		elseif config_key == "boosters_enabled" and not StateConfig.boosters_allowed[name] then
 			continue
 		end
 
-		const toy = workspace.Toys:FindFirstChild(name)
+		--the shrine is an npc
+		const folder = if name == "Wind Shrine" then workspace.NPCs else workspace.Toys
+		const toy = folder:FindFirstChild(name)
 		const p = if toy then toy:FindFirstChild("Platform") else nil
 		const platform = if p and p:IsA("BasePart") then p else nil
 
 		if toy and platform then
-			const retry_cooldown = (retry_at[name] or 0) - os.clock()
-			const remaining = math.max(Toys.GetCooldown(name, toy, data), retry_cooldown)
-
+			const remaining = math.max(Toys.GetCooldown(name, toy, data), (retry_at[name] or 0) - os.clock())
+			const booster = config_key == "boosters_enabled"
 			if remaining > 0 then
 				cooldown = math.min(cooldown, remaining)
+				if booster then
+					booster_ready_at[name] = nil
+				end
+			elseif booster and booster_waits(name) then
+				cooldown = math.min(cooldown, 3)
 			else
 				ready[name] = {
 					Instance = toy,
-					Position = platform.Position,
+					--the toy is the door of the shop
+					Position = if name == "Dapper Shop" then Shops.DapperBeequipShop else platform.Position,
 				}
 			end
 		end
@@ -218,28 +265,72 @@ Manager.Add("toys", function(context, rbc)
 	return true
 end, nil, { "Passive" })
 
+Manager.Add("gummy_siege", function()
+	const field = FindSiege()
+	if not field then
+		return true
+	end
+
+	if field ~= State.FieldName then
+		Field.Set(field, true, true)
+	end
+
+	const console = assert(State.Console)
+	console.Status(true, `Farming {field} (Gummy Siege)`)
+	return "farm"
+end)
+
+const function refresh_siege()
+	Manager.Cancel("gummy_siege", StateConfig.gummy_beacon, State.Task1, "Cancelled", true)
+end
+
 const function refresh(value: Types.ConfigValue?, _old: Types.ConfigValue?, loaded: boolean?)
 	if value == true and not loaded then
 		Config.Set("toys_enabled", true, true)
 	end
 
-	table.clear(failures)
-	table.clear(retry_at)
-
+	reset_failures()
 	next_wake, next_wealth_wake = 0, 0
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
 end
 
 refresh()
+refresh_siege()
 Config.OnChange("toys_enabled", refresh)
 
 for _, key in toy_configs do
 	Config.OnChange(key, refresh)
 end
 
-Config.OnChange("printer_eggs", function()
+const function recheck()
 	next_wake, next_wealth_wake = 0, 0
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
+end
+
+const recheck_ids = {
+	"printer_eggs",
+	"boosters_allowed",
+	"windshrine_amount",
+	"vials_min",
+	"stacker_tickets",
+	"stacker_stickers",
+	"dapper_slots",
+	"buy_beequips",
+	"condenser_nectars",
+}
+for _, id in recheck_ids do
+	Config.OnChange(id, recheck)
+end
+
+Config.OnChange("vials_donate", refresh)
+Config.OnChange("gummy_beacon", refresh_siege)
+
+Config.OnChange("windshrine_item", function(value, _, loaded)
+	const notify = State.Notify
+	if not loaded and notify and not WindShrine.FindItem() then
+		notify("Wind Shrine", `"{value}" can't be donated`, { Type = "error" })
+	end
+	recheck()
 end)
 
 Config.OnChange("check_gingerbread_house", require("@s/features/gingerbread_house"))

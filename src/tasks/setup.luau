@@ -8,8 +8,10 @@ require("@s/tasks/tabs/9.settings")
 require("@s/tasks/tabs/10.config")
 
 -- main
+require("@s/tasks/main/1.items")
 require("@s/tasks/main/2.menus")
-require("@s/tasks/main/10.rbc")
+require("@s/tasks/main/3.boostfirst")
+require("@s/tasks/main/4.rbc")
 require("@s/tasks/main/13.sprouts")
 require("@s/tasks/main/15.passives")
 require("@s/tasks/main/16.windy")

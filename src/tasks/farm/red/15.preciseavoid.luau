@@ -33,7 +33,7 @@ Manager.Add("preciseavoid", function(context)
 	const convert = StateConfig.convert_precise_stand
 		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
 
-	if not StateConfig.precise and not convert then
+	if not StateConfig.precise and not convert and not context.MaintainPrecise then
 		return true
 	end
 

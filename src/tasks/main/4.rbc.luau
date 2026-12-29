@@ -16,21 +16,39 @@ const Move = require("@s/movement").Move
 const Shops = require("@s/movement/shops")
 const Field = require("@s/movement/field")
 const Equip = require("@s/features/equipment").Equip
+const Toys = require("@s/features/toys")
 
 const RBC = require("@s/features/rbc")
 const StateRBC = RBC.State
+const Wanted = require("@s/features/rbc_wants").Wanted
+const Materials = require("@s/features/rbc_materials")
+const Constants = require("@s/utils/constants/rbc")
+
+const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const HiveCombosModule = ReplicatedStorage.HiveCombos
+const HiveCombos = require(HiveCombosModule) :: any
+const RoboBearGui = require(ReplicatedStorage.Gui.RoboBearGui) :: any
 
 require("@s/listeners/events/rbc")
+require("@s/listeners/events/cog_amulet")
 
 --the game ignores clicks right after a menu opens
 const MENU_DELAY = 0.5
 const START_TIMEOUT = 15
 const MAX_START_ATTEMPTS = 4
-const GOLD_COG_TIME = 120
+const GOLD_COG_TIME = 150
+--it can belong to another player, then it never dies
+const GOLD_COG_MAX_CHASE = 60
 const UNKNOWN_MENU_TIME = 5
---rounds are 5 minutes
+const TOY_RETRY_TIME = 180
+--left over cogs are lost, but drives get more expensive with each one
+const DRIVE_HONEY_SHARE = 0.01
+
+const ROUND_TIME = 300
+const EQUIP_TIME = 60
 const CONVERT_LATE_TIME = 210
 const HONEY_LATE_TIME = 150
+const LAST_CHANCE_TIME = 250
 
 const ScreenGui = Player.PlayerGui.ScreenGui
 
@@ -59,9 +77,91 @@ const function status(message: string)
 	console.Status(true, message)
 end
 
-const function menu_open(): boolean
+const function get_prompt(): GuiObject?
 	const prompt = ScreenGui:FindFirstChild("RoboBearPrompt")
-	return prompt ~= nil and prompt:IsA("GuiObject") and prompt.Visible
+	return if prompt and prompt:IsA("GuiObject") and prompt.Visible then prompt else nil
+end
+
+const function menu_open(): boolean
+	return get_prompt() ~= nil
+end
+
+--- Seconds since the round started
+const function get_elapsed(): number
+	const start = StateRBC.RoundStart
+	if start then
+		return workspace.ServerTime.Value - start
+	end
+
+	--the script was started during the round
+	const box = ScreenGui:FindFirstChild("RBChallengeInfo", true)
+	const label = if box then box:FindFirstChild("TimeLabel", true) else nil
+	const left = if label and label:IsA("TextLabel") then RBC.ParseTimer(label.Text) else nil
+	return if left then ROUND_TIME - left else ROUND_TIME
+end
+
+--- Reads a menu that opened before the script started
+const function read_menu(challenge: Types.RBCChallenge?): boolean
+	const prompt = get_prompt()
+	if not prompt then
+		return false
+	end
+
+	const function showing(name: string): GuiObject?
+		const screen = prompt:FindFirstChild(name, true)
+		return if screen and screen:IsA("GuiObject") and screen.Visible then screen else nil
+	end
+
+	const now = os.clock()
+	if showing("EndScreen") then
+		RBC.SetPhase("end", nil, nil, now)
+		return true
+	elseif not challenge then
+		return false
+	end
+
+	if showing("UpgradeSelectScreen") and type(challenge.ActiveUpgradeOptions) == "table" then
+		RBC.SetPhase("upgrade", challenge.ActiveUpgradeOptions, nil, now)
+		return true
+	end
+
+	if showing("BeeSelectScreen") then
+		const options = debug.getupvalue(RoboBearGui.ShowBeeOptions, 2)
+		if type(options) == "table" then
+			RBC.SetPhase("bee", options, nil, now)
+			return true
+		end
+	end
+
+	const quests = showing("QuestSelectScreen")
+	if not quests then
+		return false
+	end
+
+	const options = {}
+	for i = 1, 2 do
+		const button = quests:FindFirstChild("Button" .. i, true)
+		const reward = if button then button:FindFirstChild("RewardLbl") else nil
+		if not button or not reward or not reward:IsA("TextLabel") then
+			return false
+		end
+
+		const tasks: { Types.RBCQuestTask } = {}
+		for n = 1, 3 do
+			const label = button:FindFirstChild("TaskLbl" .. n)
+			if label and label:IsA("TextLabel") and label.Visible then
+				const parsed = RBC.ParseTask(label.Text, Field.AllFields)
+				if parsed then
+					table.insert(tasks, parsed)
+				end
+			end
+		end
+		options[i] = { Tasks = tasks, Reward = tonumber(string.match(reward.Text, "%d+")) }
+	end
+
+	--the number of rerolls isn't known here, so it doesn't reroll
+	RBC.SetPhase("quest", options, nil, now)
+	return true
 end
 
 --- A new amulet can replace this one, so it has to be answered first
@@ -81,11 +181,8 @@ const function field_available(name: string): boolean
 end
 
 const function zone_color(name: string): string?
-	return if table.find(Field.ListBlue(), name)
-		then "Blue"
-		elseif table.find(Field.ListRed(), name) then "Red"
-		elseif table.find(Field.ListWhite(), name) then "White"
-		else nil
+	const color = Field.FieldColors[name]
+	return if color then RBC.NormalColor(color) else nil
 end
 
 const function has_boss(name: string): boolean
@@ -121,10 +218,59 @@ const MONSTER_MODELS: { [string]: string? } = {
 	["Golden Cogmower"] = "Gold Cogmower",
 }
 
+--- Field of the nearest one, only counts unlocked fields
+const function find_monster(name: string, ignored: { [Instance]: boolean? }?): (string?, Instance?)
+	const model_name = MONSTER_MODELS[name] or name
+	const pos = State.Root.Position
+	local best: string?
+	local best_model: Instance?
+	local best_distance = math.huge
+
+	for _, model in workspace:GetChildren() do
+		if model.Name ~= model_name or not model:IsA("Model") or ignored and ignored[model] then
+			continue
+		end
+
+		const part = model.PrimaryPart
+		const distance = if part then (part.Position - pos).Magnitude else math.huge
+		if part and distance < best_distance then
+			const field = Field.Find(part.Position)
+			if field and field_available(field) then
+				best, best_model, best_distance = field, model, distance
+			end
+		end
+	end
+	return best, best_model
+end
+
 const function monster_field(name: string): string?
-	const model = workspace:FindFirstChild(MONSTER_MODELS[name] or name)
-	const part = if model and model:IsA("Model") then model.PrimaryPart else nil
-	return if part then Field.Find(part.Position) else nil
+	const field = find_monster(name)
+	return field
+end
+
+const chase_times: { [Instance]: number? } = setmetatable({}, { __mode = "k" }) :: any
+const ignored_cogs: { [Instance]: boolean? } = setmetatable({}, { __mode = "k" }) :: any
+
+const function gold_cog_field(round: number, elapsed: number): string?
+	if
+		not Wanted.GoldCog and not (StateConfig.rbc_gold_cog and round <= StateConfig.rbc_gold_cog_max)
+		or elapsed > GOLD_COG_TIME
+	then
+		return nil
+	end
+
+	const field, model = find_monster("Golden Cogmower", ignored_cogs)
+	if not field or not model then
+		return nil
+	end
+
+	const first = chase_times[model] or os.clock()
+	chase_times[model] = first
+	if os.clock() - first > GOLD_COG_MAX_CHASE then
+		ignored_cogs[model] = true
+		return nil
+	end
+	return field
 end
 
 const field_options = {
@@ -135,8 +281,8 @@ const field_options = {
 
 const function choose_quest(challenge: Types.RBCChallenge)
 	const options = StateRBC.Options
-	const reroll = RBC.ShouldRerollQuest(options, StateConfig, challenge, StateRBC.MaxRerolls, zone_color)
-	const choice = RBC.ChooseQuest(options, StateConfig, challenge.Round, field_available, zone_color) or 1
+	const reroll = RBC.ShouldRerollQuest(options, StateConfig, challenge, StateRBC.MaxRerolls, zone_color, Wanted)
+	const choice = RBC.ChooseQuest(options, StateConfig, challenge.Round, field_available, zone_color, Wanted) or 1
 
 	RBC.Answered(os.clock())
 	if reroll then
@@ -144,6 +290,43 @@ const function choose_quest(challenge: Types.RBCChallenge)
 	else
 		Event.RoboBearQuestSelect(choice)
 	end
+end
+
+--- Slots of the combos that are in the hive
+const function get_combos(data: Types.ClientStatCache): { { { number } } }
+	const saved = data.HiveCombos
+	const combos = {}
+
+	--just a bonus, an update of the game shouldn't stop the challenge
+	const ok, err = pcall(function()
+		const list =
+			Remotes.SecureCall(HiveCombos.FromSaved, HiveCombosModule, if saved then saved.Active or {} else {})
+		for _, combo in list do
+			if type(combo.Slots) == "table" and #combo.Slots > 0 then
+				table.insert(combos, combo.Slots)
+			end
+		end
+	end)
+
+	if not ok then
+		const console = assert(State.Console)
+		console.Warn("Couldn't read the hive combos:", err)
+	end
+	return combos
+end
+
+const function number_setting(id: string, default: number): number
+	const value = ConfigValues[id]
+	return if type(value) == "number" then value else default
+end
+
+const function has_upgrade(challenge: Types.RBCChallenge, name: string): boolean
+	for _, upgrade in challenge.ActiveUpgrades or {} do
+		if upgrade[1] == name then
+			return true
+		end
+	end
+	return false
 end
 
 const function digital_inactive(data: Types.ClientStatCache, challenge: Types.RBCChallenge): boolean
@@ -163,11 +346,23 @@ const function digital_inactive(data: Types.ClientStatCache, challenge: Types.RB
 end
 
 const function choose_bee(data: Types.ClientStatCache, challenge: Types.RBCChallenge)
-	const choice, digital = RBC.ChooseBee(StateRBC.Options, StateConfig.rbc_preset, function(option)
-		const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
-		const info = if bee then Remotes.BeeTypes:Get(bee.Type) else nil
-		return bee, if info then info.ColorType else nil
-	end)
+	const active = challenge.ActiveBees or {}
+	const choice, digital = RBC.ChooseBee(StateRBC.Options, StateConfig.rbc_preset, {
+		get = function(option)
+			const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
+			const info = if bee then Remotes.BeeTypes:Get(bee.Type) else nil
+			return bee, if info then info.ColorType else nil
+		end,
+		priority = function(name)
+			return number_setting(Constants.BeeID(name), 0)
+		end,
+		combos = get_combos(data),
+		active = function(x, y)
+			const column = active["x" .. x]
+			return column ~= nil and column["y" .. y] ~= nil
+		end,
+		want_combos = Wanted.HiveCombos or has_upgrade(challenge, "Monetize") or has_upgrade(challenge, "Multi-Core"),
+	})
 
 	const rerolls = challenge.RoundBeeRerolls or 0
 	const reroll = StateConfig.rbc_reroll_bees
@@ -188,19 +383,42 @@ end
 const function choose_upgrade(data: Types.ClientStatCache, challenge: Types.RBCChallenge, skip: boolean)
 	const cogs = data.Eggs.Cog or 0
 	const rerolls = challenge.RoundUpgradeRerolls or 0
+	const options = StateRBC.Options
 	local choice: number?
+	local lock: number?
 	local reroll = false
 
 	--if the game ignored the last purchase just start the round
 	if not skip and StateRBC.Retries == 0 then
-		choice = RBC.ChooseUpgrade(StateRBC.Options, challenge, cogs, StateConfig, Remotes.RBCUpgrades.GetUpgrades())
+		choice, lock = RBC.ChooseUpgrade(options, challenge, cogs, StateConfig, {
+			upgrades = Remotes.RBCUpgrades.GetUpgrades(),
+			priority = function(name)
+				return number_setting(Constants.UpgradeID(name), 1)
+			end,
+			zone_color = zone_color,
+			wanted = Wanted.Upgrades,
+		})
+
+		local searching = false
+		for name in Wanted.Upgrades do
+			searching = searching or not has_upgrade(challenge, name)
+		end
+
 		reroll = StateConfig.rbc_reroll_upgrades
-			and StateRBC.Bought == true
+			and not lock
+			and (StateRBC.Bought == true or searching)
 			and rerolls < StateConfig.rbc_reroll_upgrades_max
 			and cogs >= RBC.RerollCost(rerolls, challenge.Round)
 	end
 
 	RBC.Answered(os.clock())
+	if lock and options[lock][3] ~= true then
+		--keeps it for the next round
+		options[lock][3] = true
+		Event.RoboBearUpgradeLock(lock, true)
+		task.wait(0.3)
+	end
+
 	if choice then
 		StateRBC.Bought = true
 		Event.RoboBearUpgradeSelect(choice)
@@ -221,6 +439,7 @@ const function buy_pass(data: Types.ClientStatCache): boolean
 	const toy = workspace.Toys:FindFirstChild("Robo Pass Dispenser")
 	const platform = if toy then toy:FindFirstChild("Platform") else nil
 	const cost = if toy then toy:FindFirstChild("CostAmount") else nil
+	const cost_type = if toy then toy:FindFirstChild("CostType") else nil
 
 	if
 		not toy
@@ -228,6 +447,9 @@ const function buy_pass(data: Types.ClientStatCache): boolean
 		or not platform:IsA("BasePart")
 		or not cost
 		or not cost:IsA("IntValue")
+		or not cost_type
+		or not cost_type:IsA("StringValue")
+		or cost_type.Value ~= "Ticket"
 		or (data.Eggs.Ticket or 0) < cost.Value
 	then
 		return false
@@ -252,15 +474,18 @@ const function buy_pass(data: Types.ClientStatCache): boolean
 end
 
 const drive_times: { [string]: number? } = {}
-const function buy_drive(data: Types.ClientStatCache): boolean
+--- Buys one of each, or as many as possible when the challenge is about to end
+const function buy_drive(data: Types.ClientStatCache, ending: boolean): boolean
 	const honey = Player.CoreStats.Honey.Value
+	const max_honey = if ending then honey * DRIVE_HONEY_SHARE else honey
+	const retry = if ending then 5 else 60
 
 	for _, name in { "Glitched", "Blue", "Red", "White" } do
 		const last = drive_times[name]
 		if
 			StateConfig.rbc_buy_drives[name]
-			and (not last or os.clock() - last > 60)
-			and RBC.CanBuyDrive(name, data, honey)
+			and (not last or os.clock() - last > retry)
+			and RBC.CanBuyDrive(name, data, max_honey, if ending then 5 else 1)
 		then
 			drive_times[name] = os.clock()
 			status(`Buying a {name} Drive`)
@@ -269,11 +494,49 @@ const function buy_drive(data: Types.ClientStatCache): boolean
 				const purchase: Types.PurchaseData = {
 					Type = `Robo Bear {name} Drive`,
 					Category = "Bundle",
+					Amount = 1,
 				}
 				Event.ItemPackageEvent("Purchase", purchase)
 			end
 
 			wait_for(1)
+			return true
+		end
+	end
+	return false
+end
+
+const BOOSTERS: { [string]: string } = {
+	Blue = "Blue Field Booster",
+	Red = "Red Field Booster",
+	White = "Field Booster",
+}
+const toy_times: { [string]: number? } = {}
+
+--- Uses the booster and the sticker stack before the round, so it doesn't cost any of its time
+const function use_toy(data: Types.ClientStatCache, round: number): boolean
+	const wanted = {}
+	if StateConfig.rbc_boosters and round >= StateConfig.rbc_boosters_round then
+		table.insert(wanted, BOOSTERS[StateConfig.rbc_preset])
+	end
+	if StateConfig.rbc_stacker and round >= StateConfig.rbc_stacker_round then
+		table.insert(wanted, "Sticker Stack")
+	end
+
+	for _, name in wanted do
+		const last = toy_times[name]
+		const toy = workspace.Toys:FindFirstChild(name)
+		const platform = if toy then toy:FindFirstChild("Platform") else nil
+
+		if
+			toy
+			and platform
+			and platform:IsA("BasePart")
+			and (not last or os.clock() - last > TOY_RETRY_TIME)
+			and Toys.GetCooldown(name, toy, data) <= 0
+		then
+			toy_times[name] = os.clock()
+			Toys.DoToy(name, { Instance = toy, Position = platform.Position })
 			return true
 		end
 	end
@@ -346,10 +609,10 @@ const function equip(round: number): boolean
 	return true
 end
 
-const function run_convert(context: Types.Context): boolean
+const function run_convert(context: Types.Context, continue_convert: () -> boolean): boolean
 	for _, task in Manager.Fallback do
 		if task.Name == "convert" then
-			return task.FN(context, true) == true
+			return task.FN(context, continue_convert) == true
 		end
 	end
 	return true
@@ -359,36 +622,47 @@ end
 const function convert_for_round(
 	context: Types.Context,
 	quest: Types.RBCQuest,
-	progress: { [number]: { number } }
+	progress: { [number]: { number } },
+	elapsed: number
 ): boolean
 	const stats = Player.CoreStats
 	const pollen = stats.Pollen.Value
+	const capacity = stats.Capacity.Value
 	const convert, honey, only = RBC.ConvertLeft(quest, progress)
+	const left = convert + honey
 
-	if convert + honey > 0 and pollen > 0 then
-		--no start time means the script was started during the round
-		const started = StateRBC.RoundStartedAt
-		const elapsed = if started then os.clock() - started else math.huge
-
-		local go
-		if convert > 0 then
-			go = pollen >= convert or pollen >= stats.Capacity.Value * 0.98 or only and elapsed > CONVERT_LATE_TIME
-		else
-			--honey tokens count too, so only go when they're too slow
-			go = only and elapsed > HONEY_LATE_TIME
-		end
-
-		if go then
-			run_convert(context)
-			return false
-		end
+	--the bag is full, nothing more can be collected
+	if pollen >= capacity * 0.98 then
+		run_convert(context, function()
+			return stats.Pollen.Value > 0
+		end)
+		return false
 	end
 
-	--auto convert already does this when it's on
-	if StateConfig.convert_honey or pollen < stats.Capacity.Value * 0.98 then
+	if left <= 0 or pollen <= 0 then
 		return true
 	end
-	return run_convert(context)
+
+	--walking back for a bit of pollen is only worth it at the end
+	const enough = pollen >= math.min(left, capacity * 0.1) or elapsed > LAST_CHANCE_TIME
+	local go
+	if convert > 0 then
+		go = pollen >= convert or only and enough and elapsed > CONVERT_LATE_TIME
+	else
+		--honey tokens count too, so only go when they're too slow
+		go = only and (pollen >= honey or enough and elapsed > HONEY_LATE_TIME)
+	end
+
+	if not go then
+		return true
+	end
+
+	run_convert(context, function()
+		const now = Remotes.QuestProgress(quest.Tasks, Remotes.Cache())
+		const convert2, honey2 = RBC.ConvertLeft(quest, now)
+		return stats.Pollen.Value > 0 and convert2 + honey2 > 0
+	end)
+	return false
 end
 
 const function play_round(
@@ -409,13 +683,8 @@ const function play_round(
 		return false
 	end
 
-	const started = StateRBC.RoundStartedAt
-	const gold_field = if StateConfig.rbc_gold_cog
-			and round <= StateConfig.rbc_gold_cog_max
-			and started
-			and os.clock() - started < GOLD_COG_TIME
-		then monster_field("Golden Cogmower")
-		else nil
+	const elapsed = get_elapsed()
+	const gold_field = gold_cog_field(round, elapsed)
 
 	const progress = Remotes.QuestProgress(quest.Tasks, data)
 	if not gold_field and RBC.QuestDone(quest, progress) then
@@ -425,18 +694,33 @@ const function play_round(
 		return false
 	end
 
-	if not equip(round) or not convert_for_round(context, quest, progress) then
+	if elapsed < EQUIP_TIME and not equip(round) then
+		return false
+	end
+
+	if StateConfig.rbc_materials then
+		Materials.Run(data, round, elapsed)
+	end
+
+	if not gold_field and not convert_for_round(context, quest, progress, elapsed) then
 		return false
 	end
 
 	const field = gold_field or RBC.ChooseField(quest, progress, StateConfig.rbc_preset, field_options)
 	if not field then
 		notify("No unlocked field works for this quest")
-		return false
+		return true
 	end
 
 	if field ~= State.FieldName then
 		Field.Set(field, true, true)
+	end
+
+	--done above, the normal one also converts the balloon
+	context.IgnoreConvert = true
+
+	if StateConfig.rbc_precise and round >= StateConfig.rbc_precise_min then
+		context.MaintainPrecise = true
 	end
 
 	if StateConfig.rbc_mask and round >= StateConfig.rbc_mask_min_round then
@@ -479,6 +763,11 @@ Manager.Add("rbc", function(context)
 		return others_can_run
 	end
 
+	--somebody answered the menu while auto rbc was off
+	if StateRBC.Phase and now - StateRBC.PhaseAt > UNKNOWN_MENU_TIME and not menu_open() then
+		RBC.ClearMenu()
+	end
+
 	if StateRBC.Phase == "end" then
 		if now - StateRBC.PhaseAt < MENU_DELAY then
 			return false
@@ -518,7 +807,9 @@ Manager.Add("rbc", function(context)
 
 			--the prompt can stay for a moment after a menu closes
 			const wait = if StateRBC.Sent then UNKNOWN_MENU_TIME * 6 else UNKNOWN_MENU_TIME
-			if now - since > wait then
+			if not StateRBC.Sent and now - since > 1 and read_menu(challenge) then
+				unknown_since = nil
+			elseif now - since > wait then
 				notify("Pick this one yourself, Auto RBC continues from the next menu")
 			end
 			return false
@@ -557,9 +848,14 @@ Manager.Add("rbc", function(context)
 	end
 
 	if challenge then
-		return if buy_drive(data)
-			then false
-			else talk_to_robo_bear(`RBC round {challenge.Round} is over, starting the next one`)
+		const next_round = RBC.NextRound(challenge)
+		if
+			buy_drive(data, reached and StateConfig.rbc_quit_at_round)
+			or not reached and (not equip(next_round) or use_toy(data, next_round))
+		then
+			return false
+		end
+		return talk_to_robo_bear(`RBC round {challenge.Round} is over, starting the next one`)
 	end
 
 	if amulet_waiting() then

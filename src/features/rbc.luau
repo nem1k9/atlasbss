@@ -110,6 +110,11 @@ const function Running(challenge: Types.RBCChallenge): boolean
 	return state ~= nil and state ~= false and state ~= "Complete" and state ~= "Lost"
 end
 
+--- The round being played, or the one that starts next
+const function NextRound(challenge: Types.RBCChallenge): number
+	return if challenge.RoundState == "Complete" then challenge.Round + 1 else challenge.Round
+end
+
 --- Round is the finished round until the next one's menus open
 const function Completed(challenge: Types.RBCChallenge, in_menu: boolean): number
 	return if challenge.RoundState == "Complete" and not in_menu then challenge.Round else challenge.Round - 1
@@ -606,11 +611,7 @@ const function CanBuyDrive(name: string, data: Types.ClientStatCache, max_honey:
 	const drive = DRIVES[name]
 	const eggs = data.Eggs
 
-	if
-		not drive
-		or (eggs[drive.Item] or 0) >= math.min(target, DRIVE_LIMIT)
-		or (eggs.Cog or 0) < drive.Cogs
-	then
+	if not drive or (eggs[drive.Item] or 0) >= math.min(target, DRIVE_LIMIT) or (eggs.Cog or 0) < drive.Cogs then
 		return false
 	end
 
@@ -687,6 +688,7 @@ return {
 
 	Active = Active,
 	Running = Running,
+	NextRound = NextRound,
 	Completed = Completed,
 	NormalColor = normal_color,
 

@@ -50,6 +50,8 @@ export type Context = {
 	Priority: number?,
 
 	Gumdrops: boolean?,
+	--farm precise targets even when that is turned off
+	MaintainPrecise: boolean?,
 	IgnoreHeight: boolean?,
 	OneSprinkler: boolean?,
 	XFlame: boolean?,

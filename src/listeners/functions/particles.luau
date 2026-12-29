@@ -248,6 +248,7 @@ const function on_event(name: string, t: unknown): ...unknown
 				data.Player == Player
 				and (
 					StateConfig.precise
+					or StateConfig.rbc_precise
 					or StateConfig.precise_mark
 					or StateConfig.convert_precise_stand
 					or StateConfig.xflame

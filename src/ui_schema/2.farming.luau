@@ -290,7 +290,9 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		UI.Folder("Puffshrooms", {
 			UI.Switch("Farm Puffshrooms", "puffs_enabled", false),
 			UI.Switch("High Level Priority", "puffs_high_lvl_priority", false),
-			UI.Switch("Maintain 100x Blessing", "puffs_maintain", false),
+			UI.Switch("Maintain 100x Blessing", "puffs_maintain", false, {
+				Tooltip = "Pops low levels first until it has 100 stacks. Rarity and minimum level are ignored when it's about to run out",
+			}),
 			UI.Slider("Minimum Level", "puffs_min_lvl", 1, 35, 1),
 			UI.Slider("Maximum Level", "puffs_max_lvl", 1, 35, 15),
 			UI.Slider("Minimum Time (seconds)", "puffs_min_time", 1, 60, 30),
@@ -301,30 +303,6 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				"Epic",
 			}, "Common"),
 
-			UI.Dropdown("Field Priority", "puffs_field_prio", {
-				"None",
-				"Blue",
-				"Red",
-				"White",
-				"Custom",
-			}, "None"),
-
-			UI.Dropdown("Priority Fields", "puffs_priority_fields", Field.AllFields, nil, {
-				Field = true,
-				Multiple = true,
-				Indent = true,
-				ShowIf = { Id = "puffs_field_prio", Value = "Custom" },
-			}),
-
-			UI.Dropdown("Rare Hunt Rarity", "puffs_hunt_rarity", {
-				"Rare",
-				"Epic",
-				"Legendary",
-				"Mythic",
-			}, "Epic"),
-
-			UI.Slider("Hunt Rare After (breaks)", "puffs_hunt_after", 0, 30, 0),
-
 			UI.Dropdown(
 				"Allowed Fields",
 				"puffs_fields_bl",
@@ -332,6 +310,22 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				nil,
 				{ Field = true, Multiple = true, Blacklist = true }
 			),
+			UI.Dropdown(
+				"Priority Fields",
+				"puffs_priority_fields",
+				Field.AllFields,
+				nil,
+				{ Field = true, Multiple = true }
+			),
+			UI.Dropdown("Priority Color", "puffs_field_prio", { "None", "Blue", "Red", "White" }, "None"),
+
+			UI.Dropdown("Rare Hunt Rarity", "puffs_hunt_rarity", {
+				"Rare",
+				"Epic",
+				"Legendary",
+				"Mythic",
+			}, "Epic"),
+			UI.Slider("Hunt Rare After (breaks)", "puffs_hunt_after", 0, 30, 0),
 		}, { Right = true, Enabled_D = true }),
 	}),
 })

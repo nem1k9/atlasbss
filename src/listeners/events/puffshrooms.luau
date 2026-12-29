@@ -8,31 +8,13 @@ const FindField = require("@s/movement/field").Find
 const Manager = require("@s/core/manager")
 const EnabledTasks = Manager.EnabledTasks
 
+const Core = require("@s/features/puffshrooms_core")
+const Puffs = require("@s/features/puffshrooms")
+
 const Items = require("@s/listeners/state").Items
 const Puffshrooms = Items.Puffshroom
 
-const RARITIES: { read [string]: number? } = {
-	PuffballMushroomModelCommon = 1,
-	PuffballMushroomModelRare = 2,
-	PuffballMushroomModelEpic = 3,
-	PuffballMushroomModelLegendary = 4,
-	PuffballMushroomModelMythic = 5,
-}
-
-const RARITY_NAMES: { read string } = {
-	"Common",
-	"Rare",
-	"Epic",
-	"Legendary",
-	"Mythic",
-}
-
-const HUNT_RARITIES: { read [string]: number? } = {
-	Rare = 2,
-	Epic = 3,
-	Legendary = 4,
-	Mythic = 5,
-}
+const MODEL_PREFIX = "^PuffballMushroomModel(%a+)$"
 
 const function get_gui(instance: Instance): Instance?
 	const top = instance:FindFirstChild("Puffball Top")
@@ -53,7 +35,8 @@ const function find_gui_info(instance: Instance): (number, TextLabel?)
 
 		const text = child.Text
 
-		const lvl = string.match(text, "Lvl%s*(%d+)")
+		--"Lvl" or "Level"
+		const lvl = string.match(text, "L[ev]+l%.?%s*(%d+)")
 		if lvl then
 			level = tonumber(lvl) or level
 		end
@@ -70,9 +53,10 @@ const function find_gui_info(instance: Instance): (number, TextLabel?)
 	return level, time_label
 end
 
-const function should_interrupt(rarity: number): boolean
+const function should_interrupt(instance: Instance): boolean
 	const t1 = State.Task1
-	if not t1 then
+	const data = Puffshrooms[instance]
+	if not t1 or not data or not Puffs.IsAllowed(instance, data) then
 		return false
 	end
 
@@ -82,37 +66,38 @@ const function should_interrupt(rarity: number): boolean
 	end
 
 	const current_prio = Items.PuffshroomCurrentPrio
-	const hunt_rarity = HUNT_RARITIES[StateConfig.puffs_hunt_rarity] or 3
+	const hunt_rarity = Core.RARITIES[StateConfig.puffs_hunt_rarity] or 3
 
-	return current_prio ~= nil and rarity >= hunt_rarity and 4 + rarity > current_prio
+	return current_prio ~= nil and data.Rarity >= hunt_rarity and Core.HUNT_PRIORITY + data.Rarity > current_prio
 end
 
 const function added(instance: Instance)
-	const rarity = RARITIES[instance.Name]
-	if not rarity then
+	const rarity_name = string.match(instance.Name, MODEL_PREFIX)
+	const rarity = if rarity_name then Core.RARITIES[rarity_name] else nil
+	if not rarity_name or not rarity then
 		return
 	end
 
 	const stem = instance:WaitForChild("Puffball Stem", 2)
-	if not stem or not stem:IsA("BasePart") or not instance.Parent or not State.Active then
+	if not stem or not stem:IsA("BasePart") then
 		return
+	end
+
+	--the text can come after the model
+	local level, time_label = find_gui_info(instance)
+	for _ = 1, 10 do
+		if time_label or not instance.Parent then
+			break
+		end
+
+		task.wait(0.1)
+		level, time_label = find_gui_info(instance)
 	end
 
 	const pos = stem.Position
 	const field = FindField(pos)
-	if not field then
+	if not field or not instance.Parent or not State.Active or not Puffs.Enabled() then
 		return
-	end
-
-	local level, time_label = find_gui_info(instance)
-	if not time_label then
-		task.wait()
-
-		if not instance.Parent or not State.Active then
-			return
-		end
-
-		level, time_label = find_gui_info(instance)
 	end
 
 	Puffshrooms[instance] = {
@@ -120,7 +105,7 @@ const function added(instance: Instance)
 		Field = field,
 
 		Rarity = rarity,
-		RarityName = RARITY_NAMES[rarity],
+		RarityName = rarity_name,
 		Level = level,
 
 		TimeLabel = time_label,
@@ -128,7 +113,7 @@ const function added(instance: Instance)
 
 	EnabledTasks.puffshrooms = true
 
-	if should_interrupt(rarity) then
+	if should_interrupt(instance) then
 		Items.PuffshroomCurrentPrio = nil
 		Context.Cancelled = true
 	end
@@ -139,7 +124,7 @@ const function removed(instance: Instance)
 end
 
 return function()
-	const enabled = StateConfig.puffs_enabled or StateConfig.quest_enabled and StateConfig.quest_puffs
+	const enabled = Puffs.Enabled()
 
 	if enabled and not Listeners.Get("puffs1") then
 		const happenings = workspace:FindFirstChild("Happenings")
@@ -162,10 +147,9 @@ return function()
 		Listeners.Disconnect("puffs2")
 	end
 
+	--picks again with the new settings
 	const t1 = State.Task1
-	Manager.Cancel("puffshrooms", EnabledTasks.puffshrooms, t1, "Cancelled")
-
-	if not enabled and t1 and t1.Name == "puffshrooms" then
+	if t1 and t1.Name == "puffshrooms" then
 		Context.Cancelled = true
 	end
 end

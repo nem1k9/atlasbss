@@ -27,12 +27,14 @@ const BUG_RADIUS = 20
 const NYMPH_RADIUS = 9
 --it hops to another field when it levels up
 const GONE_SECONDS = 15
-const DIED_SECONDS = 60
+const DIED_SECONDS = 20
+--mobs that are too far away are kept up here
+const HIDDEN_HEIGHT = 900
 
 local next_start = 0
 local retry_fight = 0
 
-type Target = { Root: BasePart, Field: string }
+type Target = { Field: string }
 
 const function is_nymph(mob: Instance): boolean
 	return string.find(mob.Name, "Nymph", 1, true) ~= nil
@@ -62,7 +64,7 @@ const function find_target(): Target?
 		end
 
 		if distance < best_distance then
-			best = { Root = root, Field = field }
+			best = { Field = field }
 			best_distance = distance
 		end
 	end
@@ -70,11 +72,24 @@ const function find_target(): Target?
 	return best
 end
 
+--- The bug is only sent to players near it, "Lvl 6 at Strawberry Field" is always shown
+const function find_announced(): Target?
+	const infos = Player.PlayerGui.ScreenGui:FindFirstChild("ChallengeInfo")
+	const box = if infos then infos:FindFirstChild("SBChallengeInfo") else nil
+	const label = if box then box:FindFirstChild("TargetValue") else nil
+	if not box or not box:IsA("GuiObject") or not box.Visible or not label or not label:IsA("TextLabel") then
+		return nil
+	end
+
+	const field = string.match(label.Text, " at (.+)$")
+	return if field and FieldAvailable(field) then { Field = field } else nil
+end
+
 const function get_circles(): Types.AvoidMap
 	const circles: Types.AvoidMap = {}
 	for mob in Bugs do
 		const root = get_root(mob)
-		if root then
+		if root and root.Position.Y < HIDDEN_HEIGHT then
 			circles[root] = if is_nymph(mob) then NYMPH_RADIUS else BUG_RADIUS
 		end
 	end
@@ -99,7 +114,7 @@ const function fight()
 			return
 		end
 
-		const target = find_target()
+		const target = find_target() or find_announced()
 		if target then
 			last_seen = os.clock()
 
@@ -149,7 +164,7 @@ Manager.Add("stickbug", function(context)
 	end
 
 	const now = os.clock()
-	if now >= retry_fight and find_target() then
+	if now >= retry_fight and (find_target() or find_announced()) then
 		fight()
 		return false
 	end

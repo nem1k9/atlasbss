@@ -6,6 +6,7 @@ const FieldNames = require("@s/movement/field").FieldNames
 const Items = require("@s/listeners/state").Items
 const QuestNpcs = require("@s/utils/constants/quest_npcs")
 const QuestTasks = require("@s/features/quest_tasks")
+const FieldAvailable = require("@s/features/field_available")
 
 const SecureCall = require("@s/remotes/secure_call")
 const ReplicatedStorage = require("@s/services").ReplicatedStorage
@@ -38,6 +39,7 @@ export type QuestData = {
 	Rarity: string?,
 	MonsterTypes: { string }?,
 	Rune: string?,
+	Sticker: string?,
 	Rbc: { Kind: string, Name: string }?,
 }
 
@@ -75,6 +77,10 @@ export type StateQuests = {
 		Sprouts: boolean?,
 		Windy: boolean?,
 		StickBug: boolean?,
+		--- Every sticker a quest wants and how many are missing in the sticker book
+		Stickers: { [string]: number? },
+		--- At least one of the stickers can be on a wall
+		WallStickers: boolean?,
 		Runes: { [string]: boolean? },
 		Rbc: { { Kind: string, Name: string } },
 	},
@@ -90,7 +96,7 @@ const StateQuests: StateQuests = {
 	Planters = {},
 	Puffshrooms = {},
 	Tasks = {},
-	Wanted = { Runes = {}, Rbc = {} },
+	Wanted = { Runes = {}, Rbc = {}, Stickers = {} },
 }
 
 const function is_xmas(quest_data: any): boolean
@@ -156,6 +162,11 @@ const function get_score(quest: QuestData): number
 		score -= 5
 	end
 
+	--takes long, so everything else first
+	if quest.Sticker then
+		score -= 20
+	end
+
 	if StateConfig.quest_xmas_prio and quest.Theme == "Xmas" then
 		score += 10
 	end
@@ -184,7 +195,14 @@ const function add_action(quest: QuestData, action: QuestTasks.QuestAction, task
 	const kind = action.Type
 	const wanted = StateQuests.Wanted
 
-	if kind == "Runes" then
+	const sticker = action.Sticker
+	if sticker then
+		wanted.Stickers[sticker] = (wanted.Stickers[sticker] or 0) + (quest.Amount or 1)
+	end
+
+	if kind == "Wall Sticker" then
+		wanted.WallStickers = true
+	elseif kind == "Runes" then
 		wanted.Runes[action.Rune or "Any"] = true
 	elseif kind == "Fireflies" then
 		wanted.Fireflies = true
@@ -288,6 +306,55 @@ const function for_each_task(
 	end
 end
 
+const function is_field(name: string): boolean
+	return FieldNames[name] ~= nil and FieldAvailable(name)
+end
+
+const function resolve(
+	task_info: any,
+	description: string,
+	data: Types.ClientStatCache
+): (QuestTasks.QuestAction?, string?)
+	local sticker
+	if task_info.Type == "Obtain To Give" then
+		const pack = Remotes.GetGivePack(task_info, data)
+		if pack and pack.Category == "Sticker" and pack.Type then
+			sticker = (Remotes.StickerTypes :: any)[pack.Type]
+		end
+	end
+	return QuestTasks.Resolve(task_info, description, sticker, is_field)
+end
+
+--- Stickers of every active quest, also the disabled and finished ones. These should never be discarded
+const function QuestStickers(): { [string]: boolean? }
+	const names: { [string]: boolean? } = {}
+	const data = Cache()
+
+	for _, active in data.Quests.Active do
+		const quest_data = Remotes.QuestData[active.Name] :: any
+		local tasks = if quest_data then quest_data.Tasks else nil
+		if type(tasks) == "function" then
+			const ok, result = pcall(SecureCall, tasks, ReplicatedStorage.Quests, data)
+			tasks = if ok then result else nil
+		end
+
+		if type(tasks) ~= "table" then
+			continue
+		end
+
+		for _, task_info in tasks do
+			const pack = task_info.Pack or task_info.Item
+			if task_info.Type == "Obtain To Give" and type(pack) == "table" and pack.Category == "Sticker" then
+				for _, name in if type(pack.Type) == "table" then pack.Type else { pack.Type } do
+					names[name] = true
+				end
+			end
+		end
+	end
+
+	return names
+end
+
 const function Refresh()
 	if os.clock() - last_refresh < REFRESH_INTERVAL then
 		return
@@ -307,6 +374,8 @@ const function Refresh()
 	wanted.Sprouts = nil
 	wanted.Windy = nil
 	wanted.StickBug = nil
+	table.clear(wanted.Stickers)
+	wanted.WallStickers = nil
 
 	last_refresh = os.clock()
 	if not StateConfig.quest_enabled then
@@ -318,12 +387,14 @@ const function Refresh()
 	for_each_task(data, function(quest_data)
 		return npc_enabled(quest_data.NPC, quest_data.Repeatable, is_xmas(quest_data))
 	end, function(quest_data, task_info, progress, title, description)
-		const action = QuestTasks.Resolve(task_info, description)
+		const action = resolve(task_info, description, data)
 		if not action or not toggle_enabled(action) then
 			return
 		end
 
-		const amount = get_amount(task_info, data)
+		const amount = if action.Sticker
+			then assert(Remotes.GetGivePack(task_info, data)).Amount
+			else get_amount(task_info, data)
 		add_action({
 			Type = action.Type,
 			Title = title,
@@ -347,6 +418,7 @@ const function Refresh()
 			MonsterType = action.MonsterType,
 			MonsterTypes = action.MonsterTypes,
 			Rune = action.Rune,
+			Sticker = action.Sticker,
 			Rbc = action.Rbc,
 		}, action, task_info, progress)
 	end)
@@ -362,10 +434,11 @@ end
 --- Every unfinished task and if Atlas is able to do it
 const function Report(): { QuestReport }
 	const reports: { QuestReport } = {}
+	const data = Cache()
 
-	for_each_task(Cache(), nil, function(quest_data, task_info, progress, title, description)
+	for_each_task(data, nil, function(quest_data, task_info, progress, title, description)
 		const xmas = is_xmas(quest_data)
-		const action, reason = QuestTasks.Resolve(task_info, description)
+		const action, reason = resolve(task_info, description, data)
 
 		local status: "Doing" | "Disabled" | "Manual" = "Manual"
 		local why = reason
@@ -407,5 +480,6 @@ return {
 	State = StateQuests,
 	Refresh = Refresh,
 	Report = Report,
+	QuestStickers = QuestStickers,
 	Reset = Reset,
 }

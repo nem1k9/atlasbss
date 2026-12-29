@@ -117,6 +117,18 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			UI.Switch("Auto Polar Bear", "quest_polarbear", false),
 		}),
 
+		UI.Folder("Sticker Quests", {
+			UI.Switch("Collect Stickers For Quests", "quest_stickers", false, {
+				Tooltip = "Walls, leaves and other places Atlas knows. Stickers found by bees never appear on walls",
+			}),
+			UI.Switch("Clear Other Wall Stickers", "quest_stickers_clear", true, {
+				Tooltip = "Picks up and discards wall stickers that no quest needs so new ones can appear. Never discards stickers you already had",
+			}),
+			UI.Switch("Keep Rare Stickers", "quest_stickers_keep_rare", true, {
+				Tooltip = "Rare wall stickers are picked up but not discarded",
+			}),
+		}, { Right = true }),
+
 		UI.Folder("Feed Settings", {
 			UI.Switch("Feed Bees", "quest_feed_bees", false),
 			UI.Switch("Level Up Bees", "quest_level_bees", false),

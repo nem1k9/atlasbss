@@ -213,6 +213,7 @@ const settings = {
 	"quest_mobs",
 	"quest_runes",
 	"quest_stickbug_challenge",
+	"quest_stickers",
 	"quest_fireflies",
 	"quest_rage_tokens",
 }

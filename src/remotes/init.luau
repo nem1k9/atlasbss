@@ -24,6 +24,16 @@ const Quests = require(ReplicatedStorage.Quests)
 const NPCs = require(ReplicatedStorage.NPCs)
 const GateReqs = {}
 
+const give_task: any = (Quests :: any):GetTaskTypes()["Obtain To Give"]
+
+--- What a "Obtain To Give" task wants. Some tasks have a different sticker for every player
+const function GetGivePack(
+	task_info: any,
+	data: Types.ClientStatCache
+): { Category: string, Type: string?, Amount: number? }?
+	return SecureCall(give_task.GetGivePack, ReplicatedStorage.Quests, task_info, data)
+end
+
 const activatables_fns = {
 	Hives = require(Activatables.Hives),
 	NPCs = require(Activatables.NPCs),
@@ -201,6 +211,10 @@ return {
 	--for stickers
 	StickerTypes = debug.getupvalue(require(ReplicatedStorage.Stickers.StickerTypes).GetTypes, 1) :: Types.Stickers,
 
+	--every sticker on the walls: { Type, ID, Part }
+	WallStickers = debug.getupvalue(require(ReplicatedStorage.Stickers.HiddenStickers).ShowSeekerStickers, 1) :: { { Type: string, ID: number, Part: BasePart } },
+	StickerTools = require(ReplicatedStorage.Stickers) :: any,
+
 	--for IsAnimating upvalue
 	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
 
@@ -215,6 +229,7 @@ return {
 	GetNextEventPhase = GetNextEventPhase,
 	ResolveOverrideEvent = ResolveOverrideEvent,
 	QuestProgress = QuestProgress,
+	GetGivePack = GetGivePack,
 
 	--for antilag
 	LocalBees = (require(LocalAnimation.LocalBees) :: any).UpdateAppearance,

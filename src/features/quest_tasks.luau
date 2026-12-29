@@ -3,6 +3,8 @@
 	Returns nil and a reason if it can't be done automatically.
 ]]
 
+const StickerSources = require("@s/features/sticker_sources")
+
 export type QuestAction = {
 	Type: string,
 	--- Setting that has to be enabled
@@ -23,6 +25,8 @@ export type QuestAction = {
 	MonsterTypes: { string }?,
 	--- Which rune anomaly
 	Rune: string?,
+	--- The sticker that has to be given to the npc
+	Sticker: string?,
 	--- What to pick in the robo bear challenge
 	Rbc: { Kind: string, Name: string }?,
 }
@@ -320,10 +324,48 @@ const function collect_item(task_info: any): (QuestAction?, string?)
 	return nil, `No known way to get {item or "this item"}`
 end
 
-const function Resolve(task_info: any, description: string?): (QuestAction?, string?)
+const function sticker_action(
+	sticker: StickerSources.Sticker,
+	is_field: ((string) -> boolean)?
+): (QuestAction?, string?)
+	const source, reason = StickerSources.Resolve(sticker)
+	if not source then
+		return nil, reason
+	end
+
+	local field: string?
+	for _, name in source.Fields or {} do
+		if not is_field or is_field(name) then
+			field = name
+			break
+		end
+	end
+
+	if source.Fields and not field then
+		return nil, `No available field for {sticker.Name}`
+	end
+
+	return {
+		Type = source.Type,
+		Toggle = "quest_stickers",
+		Sticker = sticker.Name,
+		Field = field,
+		Any = source.Any,
+	}
+end
+
+--- `sticker`: what an "Obtain To Give" task wants. `is_field`: if a field can be farmed
+const function Resolve(
+	task_info: any,
+	description: string?,
+	sticker: StickerSources.Sticker?,
+	is_field: ((string) -> boolean)?
+): (QuestAction?, string?)
 	const kind = task_info.Type
 
-	if kind == "Collect Pollen" then
+	if kind == "Obtain To Give" and sticker then
+		return sticker_action(sticker, is_field)
+	elseif kind == "Collect Pollen" then
 		return pollen(task_info, "Farm", "quest_pollen")
 	elseif kind == "Collect Goo" then
 		return pollen(task_info, "Goo", "quest_goo")

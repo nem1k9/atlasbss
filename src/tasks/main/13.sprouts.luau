@@ -28,6 +28,7 @@ const Pathfind = require("@s/movement/pathfinding").Pathfind
 
 const Farm = require("@s/tasks").Farm
 const Config = require("@s/core/config")
+const QuestWanted = require("@s/features/quests").State.Wanted
 
 local plant_amount_left = 0
 local current_sprout: Instance?
@@ -241,7 +242,8 @@ Manager.Add("sprouts", function(context)
 			if
 				(
 					field == StateConfig.field
-					or StateConfig.sprouts_enabled and not StateConfig.sprouts_rarity_bl[data.RarityName]
+					or (StateConfig.sprouts_enabled or QuestWanted.Sprouts)
+						and not StateConfig.sprouts_rarity_bl[data.RarityName]
 				)
 				and not (
 					field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field]

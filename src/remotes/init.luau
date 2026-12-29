@@ -140,8 +140,9 @@ const function GetNextEventPhase(name: string, data: Types.ClientStatCache): (nu
 	return SecureCall(NPCs.GetNextEventPhase, ReplicatedStorage.NPCs, name, data)
 end
 
-const function ResolveOverrideEvent(name: string): (Types.NpcOverrideEvent?, string?)
-	return SecureCall(NPCs.ResolveOverrideEvent, ReplicatedStorage.NPCs, name)
+--- `ignore`: skip this event and return the next one
+const function ResolveOverrideEvent(name: string, ignore: Types.NpcOverrideEvent?): (Types.NpcOverrideEvent?, string?)
+	return SecureCall(NPCs.ResolveOverrideEvent, ReplicatedStorage.NPCs, name, ignore)
 end
 
 const function GetPlanters(): { Types.Planter }

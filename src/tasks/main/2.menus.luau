@@ -24,6 +24,21 @@ const DIALOG_STALL_TIMEOUT = 10
 const STALL_COOLDOWN = 15
 
 local next_dialog, next_match = 0, 0
+local give_present = false
+
+--- The next dialog gives the npc a present instead of talking to it
+const function GivePresent()
+	give_present = true
+end
+
+const function find_present_option(): TextButton?
+	for _, option in Options:GetChildren() do
+		if option:IsA("TextButton") and option.Visible and string.find(option.Text, "Give Present", 1, true) then
+			return option
+		end
+	end
+	return nil
+end
 
 const function DoDialog(): boolean
 	const rbc = false --todo rbc:  quests.rbc and os.clock() - quests.rbc < 0.1
@@ -66,7 +81,12 @@ const function DoDialog(): boolean
 			local option = Options.Option1
 			local found_cancel = false
 
-			if cancel then
+			const present = if give_present then find_present_option() else nil
+			if present then
+				option = present
+				found_cancel = true
+				give_present = false
+			elseif cancel then
 				for _, v in Options:GetChildren() do
 					if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then
 						found_cancel = true
@@ -130,6 +150,7 @@ Manager.Add("menus", function(context)
 		if os.clock() >= next_dialog then
 			Quests.Reset()
 			const ok = DoDialog()
+			give_present = false
 
 			if Context.Cancelled then
 				return false
@@ -195,4 +216,5 @@ Manager.EnabledTasks.menus = true
 return {
 	Dialog = Dialog,
 	DoDialog = DoDialog,
+	GivePresent = GivePresent,
 }

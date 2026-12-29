@@ -13,10 +13,15 @@ const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
 const Move = require("@s/movement").Move
-const Dialog = require("@s/tasks/main/2.menus").Dialog
+const Menus = require("@s/tasks/main/2.menus")
+const Dialog = Menus.Dialog
+
+const Quests = require("@s/features/quests")
+const QuestNpcs = require("@s/utils/constants/quest_npcs")
 
 const CHECK_INTERVAL = 1
 const RETRY_COOLDOWN = 60
+const REOPEN_COOLDOWN = 5
 
 local next_check = 0
 const retry_at: { [string]: number? } = {}
@@ -46,56 +51,96 @@ const function is_unlocked(name: string, data: Types.ClientStatCache): boolean
 	return not reqs.Gate or Remotes.IsGateOpen(reqs.Gate, data)
 end
 
-const function find_npc(name: string): Types.Npc?
-	if name ~= "Bee Bear" then
-		return Remotes.NPCData[name :: Types.NpcName]
+type ReadyQuest = {
+	Phase: string,
+	Title: string?,
+	Xmas: boolean,
+}
+
+--- Event npcs can have a few versions ("Bee Bear 2025", "Bee Bear 2026"), only the ones in the map have a model
+const function find_npcs(name: string): { Types.Npc }
+	const found = {}
+	for _, npc in Remotes.NPCData do
+		const info = QuestNpcs.Find(npc.Name)
+		if info and info.Name == name and npc.Model and npc.Model.Parent then
+			table.insert(found, npc)
+		end
+	end
+	return found
+end
+
+const function make_ready(phase: string, name: string): ReadyQuest
+	const quest = Remotes.QuestData[name]
+	const display_name = if quest then quest.DisplayName else nil
+
+	return {
+		Phase = phase,
+		Title = if type(display_name) == "string" then display_name else name,
+		Xmas = quest ~= nil and quest.Theme == "Xmas",
+	}
+end
+
+--- Skips menus like "Give Present", the quest is behind them
+const function get_ready_quest(npc: Types.Npc, data: Types.ClientStatCache): ReadyQuest?
+	local override, override_phase = Remotes.ResolveOverrideEvent(npc.Name)
+	if override and override.Type ~= "Single Quest" then
+		override, override_phase = Remotes.ResolveOverrideEvent(npc.Name, override)
 	end
 
-	for _, npc in Remotes.NPCData do
-		if npc.DisplayName == "Bee Bear" and npc.Model then
-			return npc
+	if override and override.Type == "Single Quest" and (override_phase == "Start" or override_phase == "Finish") then
+		return make_ready(override_phase, override.Quest)
+	end
+
+	const index, phase = Remotes.GetNextEventPhase(npc.Name, data)
+	const event = if index then npc.Events[index] else nil
+
+	if event and (phase == "Start" or phase == "Finish") then
+		if event.Type == "Single Quest" then
+			return make_ready(phase, event.Quest)
+		elseif event.Type == "Repeat Quest" then
+			return { Phase = phase, Title = nil, Xmas = false }
 		end
 	end
 
 	return nil
 end
 
-const function get_quest_title(name: string): string
-	const quest = Remotes.QuestData[name]
-	const display_name = if quest then quest.DisplayName else nil
-	return if type(display_name) == "string" then display_name else name
-end
+const function can_give_present(npc: Types.Npc, data: Types.ClientStatCache): boolean
+	const override: any = Remotes.ResolveOverrideEvent(npc.Name)
+	if not override or override.Type ~= "Options" or type(override.Options) ~= "table" then
+		return false
+	end
 
-const function get_ready_quest(npc: Types.Npc, data: Types.ClientStatCache): (string?, string?)
-	const index, phase = Remotes.GetNextEventPhase(npc.Name, data)
-	const event = if index then npc.Events[index] else nil
-
-	if event and (phase == "Start" or phase == "Finish") then
-		if event.Type == "Single Quest" then
-			return phase, get_quest_title(event.Quest)
-		elseif event.Type == "Repeat Quest" then
-			return phase, nil
+	for _, option in override.Options do
+		const tag = option.ActionTag
+		if type(tag) == "string" and string.sub(tag, 1, 11) == "GivePresent" then
+			return Remotes.StatTools.CheckReqs(data, option.Requirements)
 		end
 	end
-
-	const override, override_phase = Remotes.ResolveOverrideEvent(npc.Name)
-	if override and override.Type == "Single Quest" and (override_phase == "Start" or override_phase == "Finish") then
-		return override_phase, get_quest_title(override.Quest)
-	end
-
-	return nil, nil
+	return false
 end
 
-const function claim(name: string, npc: Types.Npc, phase: string, title: string?): boolean
+const function wants_presents(): boolean
+	if not StateConfig.quest_enabled or not StateConfig.quest_presents then
+		return false
+	end
+
+	Quests.Refresh()
+	for _, quest in Quests.State.Priority do
+		if quest.Type == "Present" then
+			return true
+		end
+	end
+	return false
+end
+
+const function open_dialog(name: string, npc: Types.Npc): boolean
 	const model = npc.Model
 	const platform = if model then model:FindFirstChild("Platform") else nil
 
 	if not model or not platform or not platform:IsA("BasePart") then
 		return false
 	end
-
-	const console = assert(State.Console)
-	console.Status(nil, if phase == "Start" then "Starting" else "Claiming", title or "quest", "from", name)
 
 	if not Move(platform.Position, name) then
 		return false
@@ -111,10 +156,36 @@ const function claim(name: string, npc: Types.Npc, phase: string, title: string?
 	end
 
 	if not Dialog.Visible then
+		const console = assert(State.Console)
 		console.Error("Failed to open", name, "dialog")
 		return false
 	end
 
+	return true
+end
+
+const function claim(name: string, npc: Types.Npc, quest: ReadyQuest): boolean
+	const console = assert(State.Console)
+	const action = if quest.Phase == "Start" then "Starting" else "Claiming"
+	console.Status(nil, action, quest.Title or "quest", "from", name)
+
+	if not open_dialog(name, npc) then
+		return false
+	end
+
+	task.wait(0.2)
+	return true
+end
+
+const function give_present(name: string, npc: Types.Npc): boolean
+	const console = assert(State.Console)
+	console.Status(nil, "Giving a present to", name)
+
+	if not open_dialog(name, npc) then
+		return false
+	end
+
+	Menus.GivePresent()
 	task.wait(0.2)
 	return true
 end
@@ -126,24 +197,42 @@ Manager.Add("claim_quests", function(context)
 
 	const data = Remotes.Cache()
 
-	for name in StateConfig.quest_claim do
-		if os.clock() < (retry_at[name] or 0) or not is_unlocked(name, data) then
+	const presents = wants_presents()
+
+	for _, info in QuestNpcs.List do
+		const name = info.Name
+		const normal = StateConfig.quest_claim[name]
+		const xmas = StateConfig.quest_xmas_claim[name]
+
+		if
+			not normal and not xmas and not presents
+			or os.clock() < (retry_at[name] or 0)
+			or not is_unlocked(name, data)
+		then
 			continue
 		end
 
-		const npc = find_npc(name)
-		if not npc then
-			continue
-		end
+		for _, npc in find_npcs(name) do
+			local ok: boolean?
 
-		const phase, title = get_ready_quest(npc, data)
-		if phase then
-			if not claim(name, npc, phase, title) and not Context.Cancelled then
-				retry_at[name] = os.clock() + RETRY_COOLDOWN
+			if presents and can_give_present(npc, data) then
+				ok = give_present(name, npc)
+			else
+				const quest = get_ready_quest(npc, data)
+				if quest and (if quest.Xmas then xmas else normal) then
+					ok = claim(name, npc, quest)
+				end
 			end
 
-			-- menus task will handle it
-			return false
+			if ok ~= nil then
+				--also when it opened, so an npc that keeps the same state can't block everything
+				if not Context.Cancelled then
+					retry_at[name] = os.clock() + (if ok then REOPEN_COOLDOWN else RETRY_COOLDOWN)
+				end
+
+				-- menus task will handle it
+				return false
+			end
 		end
 	end
 
@@ -154,10 +243,17 @@ end, nil, { "Passive" })
 const function refresh()
 	table.clear(retry_at)
 	next_check = 0
-	Manager.Cancel("claim_quests", next(StateConfig.quest_claim) ~= nil, State.Task1, "Cancelled", true)
+
+	const enabled = next(StateConfig.quest_claim) ~= nil
+		or next(StateConfig.quest_xmas_claim) ~= nil
+		or StateConfig.quest_enabled and StateConfig.quest_presents
+	Manager.Cancel("claim_quests", enabled, State.Task1, "Cancelled", true)
 end
 
 refresh()
 Config.OnChange("quest_claim", refresh)
+Config.OnChange("quest_xmas_claim", refresh)
+Config.OnChange("quest_presents", refresh)
+Config.Subscribe("quest_enabled", refresh)
 
 return nil

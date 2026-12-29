@@ -4,6 +4,7 @@ const Context = State.Context
 const StateConfig = require("@s/core/config").State
 const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
+const QuestWanted = require("@s/features/quests").State.Wanted
 
 const Manager = require("@s/core/manager")
 const EnabledTasks = Manager.EnabledTasks
@@ -78,7 +79,7 @@ const function removed(instance: Instance)
 end
 
 return function()
-	const enabled = StateConfig.sprouts_enabled or StateConfig.sprouts_plant
+	const enabled = StateConfig.sprouts_enabled or StateConfig.sprouts_plant or QuestWanted.Sprouts == true
 
 	if enabled and not Listeners.Get("sprouts1") then
 		const sprouts = workspace:FindFirstChild("Sprouts")

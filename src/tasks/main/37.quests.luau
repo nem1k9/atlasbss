@@ -11,10 +11,12 @@ const QuestTasks = StateQuests.Tasks
 
 const Field = require("@s/movement/field")
 const FieldNames = Field.FieldNames
+const WindyMobs = require("@s/listeners/state").Items.WindyMob
 
 const FieldAvailable = require("@s/features/field_available")
 const FindWinds = require("@s/features/winds")
 const PetalFields = require("@s/utils/constants/petal_fields")
+const QuestNpcs = require("@s/utils/constants/quest_npcs")
 
 const field_fallbacks: { [string]: { string }? } = {
 	["Stump Field"] = { "Pine Tree Forest", "Bamboo Field" },
@@ -66,7 +68,8 @@ const function get_quest_field(quest: Types.QuestData): string?
 
 	const color = quest.Color
 	if not color then
-		return nil
+		const selected = StateConfig.field
+		return if quest.Any and FieldAvailable(selected) then selected else nil
 	end
 
 	if quest.Type ~= "Petals" then
@@ -76,15 +79,49 @@ const function get_quest_field(quest: Types.QuestData): string?
 	return if color == "Any" then StateConfig.field else find_available(PetalFields[color])
 end
 
+const TARGET_NAMES: { [string]: string? } = {
+	Tokens = "tokens",
+	Rage = "rage tokens",
+	Leaves = "leaves",
+	Lobs = "lobs",
+	Bubbles = "bubbles",
+	Flames = "flames",
+}
+
 const function get_target(quest: Types.QuestData): string
 	if quest.Type == "Duped" then
 		return "duped tokens"
 	elseif quest.Type == "Goo" then
 		return "goo"
+	elseif TARGET_NAMES[quest.Type] then
+		return TARGET_NAMES[quest.Type] :: string
 	end
 
 	const name = if quest.Type == "Petals" then "petals" else "pollen"
 	return if quest.Color then `{string.lower(quest.Color)} {name}` else name
+end
+
+const FlowersToggle = require("@s/listeners/events/flowers")
+const SproutsToggle = require("@s/listeners/events/sprouts")
+local had_leaves: boolean?
+local had_sprouts: boolean?
+
+--these listeners are only connected when something needs them
+const function update_listeners()
+	if had_leaves ~= QuestTasks.Leaves then
+		had_leaves = QuestTasks.Leaves
+		FlowersToggle()
+	end
+
+	const sprouts = StateQuests.Wanted.Sprouts
+	if had_sprouts ~= sprouts then
+		had_sprouts = sprouts
+		SproutsToggle()
+	end
+
+	if StateQuests.Wanted.Windy and next(WindyMobs) then
+		Manager.EnabledTasks.windy = true
+	end
 end
 
 Manager.Add("quests", function(context)
@@ -114,7 +151,20 @@ Manager.Add("quests", function(context)
 		elseif quest.Type == "Goo" and StateConfig.quest_goo_method == "Gumdrops" then
 			context.Gumdrops = true
 			Manager.EnabledTasks.materials = true
+		elseif quest.Type == "Tokens" or quest.Type == "Rage" then
+			--also collects honey and treat tokens
+			context.Loot2 = true
+			QuestTasks.Tokens = true
+		elseif quest.Type == "Leaves" then
+			QuestTasks.Leaves = true
+		elseif quest.Type == "Lobs" then
+			QuestTasks.Lobs = true
+		elseif quest.Type == "Bubbles" then
+			QuestTasks.Bubbles = true
+		elseif quest.Type == "Flames" then
+			QuestTasks.Flames = true
 		end
+		update_listeners()
 
 		StateQuests.Current = quest
 		const console = assert(State.Console)
@@ -123,10 +173,10 @@ Manager.Add("quests", function(context)
 	end
 
 	StateQuests.Current = nil
+	update_listeners()
 	return true
 end)
 
-const FlowersToggle = require("@s/listeners/events/flowers")
 Config.OnChange("quest_ants", FlowersToggle)
 FlowersToggle()
 
@@ -136,24 +186,39 @@ BloomsToggle()
 
 const function refresh()
 	Quests.Reset()
+	Quests.Refresh()
+	update_listeners()
 	Manager.Cancel("quests", StateConfig.quest_enabled, State.Task1, "Cancelled", true)
 end
 
-for _, name in
-	{
-		"quest_enabled",
-		"quest_best_blue_field",
-		"quest_best_red_field",
-		"quest_best_white_field",
-		"quest_goo_method",
-		"quest_xmas",
-		"quest_xmas_prio",
-		"quest_pollen",
-		"quest_goo",
-		"quest_petals",
-	}
-do
-	Config.OnChange(name, refresh)
+const settings = {
+	"quest_enabled",
+	"quest_best_blue_field",
+	"quest_best_red_field",
+	"quest_best_white_field",
+	"quest_goo_method",
+	"quest_xmas",
+	"quest_xmas_prio",
+	"quest_pollen",
+	"quest_goo",
+	"quest_petals",
+	"quest_tokens",
+	"quest_lobs",
+	"quest_flames",
+	"quest_sprouts",
+	"quest_mobs",
+	"quest_runes",
+	"quest_fireflies",
+	"quest_rage_tokens",
+}
+for _, npc in QuestNpcs.List do
+	table.insert(settings, `quest_xmas_{npc.Key}`)
+	if npc.Setting then
+		table.insert(settings, npc.Setting)
+	end
+end
+for _, name in settings do
+	Config.Subscribe(name, refresh)
 end
 
 refresh()

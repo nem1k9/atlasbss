@@ -17,6 +17,7 @@ const FieldAvailable = require("@s/features/field_available")
 const Loot = require("@s/features/loot")
 const Farm = require("@s/tasks").Farm
 const Windy = require("@s/features/windy")
+const QuestWanted = require("@s/features/quests").State.Wanted
 
 const FIGHT_RANGE = 30
 const LOOT_SECONDS = 20
@@ -203,7 +204,7 @@ const function fight(bee: Instance, target: Target)
 end
 
 Manager.Add("windy", function()
-	if not next(WindyMobs) then
+	if not next(WindyMobs) or not StateConfig.windy and not QuestWanted.Windy then
 		Manager.EnabledTasks.windy = nil
 		return true
 	end
@@ -218,7 +219,8 @@ Manager.Add("windy", function()
 end, nil, { "Passive" })
 
 const function refresh()
-	Manager.Cancel("windy", StateConfig.windy and next(WindyMobs) ~= nil, State.Task1, "Cancelled", true)
+	const enabled = StateConfig.windy or QuestWanted.Windy == true
+	Manager.Cancel("windy", enabled and next(WindyMobs) ~= nil, State.Task1, "Cancelled", true)
 end
 
 refresh()

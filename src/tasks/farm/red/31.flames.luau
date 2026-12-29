@@ -7,6 +7,7 @@ const StateConfig = require("@s/core/config").State
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
+const QuestTasks = require("@s/features/quests").State.Tasks
 
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 const FarmParticle = require("@s/movement").FarmParticle
@@ -28,7 +29,7 @@ Manager.Add("flames", function(context)
 		return false
 	end
 
-	const flame = if StateConfig.flames then GetBuffInfo("Flame Heat") else nil
+	const flame = if StateConfig.flames or QuestTasks.Flames then GetBuffInfo("Flame Heat") else nil
 	local _, scorching
 
 	if StateConfig.scorching then

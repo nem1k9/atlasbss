@@ -35,7 +35,12 @@ local MoveToGlueDispenser: (Vector3) -> boolean
 --todo use glider for movement
 
 const function Move(waypoint: Vector3, name: string?, waypoints: { Types.Waypoint }?, skip_cave_exit: boolean?): boolean
-	if name == "Glue Dispenser" or name == "Gummy Mask" or name == "Gummyballer" then
+	if
+		name == "Glue Dispenser"
+		or name == "Gummy Mask"
+		or name == "Gummyballer"
+		or name == "Gummy Bear" and not skip_cave_exit
+	then
 		return MoveToGlueDispenser(waypoint)
 	end
 

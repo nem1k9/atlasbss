@@ -2,6 +2,7 @@ const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
 const Bucket = require("@s/listeners/state").Items.Bubble
+const QuestTasks = require("@s/features/quests").State.Tasks
 const StateConfig = require("@s/core/config").State
 
 const FarmParticle = require("@s/movement").FarmParticle
@@ -26,6 +27,7 @@ Manager.Add("bubbles", function(context)
 
 	if
 		not StateConfig.bubbles
+		and not QuestTasks.Bubbles
 		and not (StateConfig.pop_star and (GetBuffInfo("Pop Star Aura") or GetBuffInfo("Tidal Surge")))
 	then
 		return true

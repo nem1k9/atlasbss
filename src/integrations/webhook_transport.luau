@@ -5,23 +5,35 @@ local allowed_hosts = {
 	["ptb.discord.com"] = true,
 }
 
-local function ValidateUrl(url)
+local INVALID_URL = "Enter a valid Discord webhook URL."
+
+--- Returns the URL without spaces around it, or nil if it isn't a Discord webhook
+local function CleanUrl(url)
 	if type(url) ~= "string" then
-		return false
+		return nil
 	end
 
+	url = url:match("^%s*(.-)%s*$")
 	local host, path = url:match("^https://([^/]+)(/.*)$")
 	if not host or not allowed_hosts[host] then
-		return false
+		return nil
 	end
 
-	return path:match("^/api/webhooks/%d+/[%w_-]+$") ~= nil
-		or path:match("^/api/v%d+/webhooks/%d+/[%w_-]+$") ~= nil
+	--messages can go to a thread
+	local api = path:match("^(.-)%?thread_id=%d+$") or path
+	local valid = api:match("^/api/webhooks/%d+/[%w_-]+$") or api:match("^/api/v%d+/webhooks/%d+/[%w_-]+$")
+	return if valid then url else nil
 end
 
-local function Send(request_fn, url, body)
-	if not ValidateUrl(url) then
-		return false, "Enter a valid Discord webhook URL."
+local function ValidateUrl(url)
+	return CleanUrl(url) ~= nil
+end
+
+--- Returns if it worked, the error and the HTTP status
+local function Send(request_fn, url, body, content_type)
+	local clean = CleanUrl(url)
+	if not clean then
+		return false, INVALID_URL
 	end
 
 	if type(request_fn) ~= "function" then
@@ -29,9 +41,9 @@ local function Send(request_fn, url, body)
 	end
 
 	local ok, response = pcall(request_fn, {
-		Url = url,
+		Url = clean,
 		Method = "POST",
-		Headers = { ["Content-Type"] = "application/json" },
+		Headers = { ["Content-Type"] = content_type or "application/json" },
 		Body = body,
 	})
 
@@ -49,13 +61,42 @@ local function Send(request_fn, url, body)
 	end
 
 	if status >= 200 and status < 300 then
-		return true, nil
+		return true, nil, status
 	end
 
-	return false, string.format("Discord returned HTTP %d.", status)
+	return false, string.format("Discord returned HTTP %d.", status), status
+end
+
+--- Body and content type for a message with an image
+local function WithImage(payload_json, name, image)
+	local boundary = "atlas-webhook-boundary"
+	local body = table.concat({
+		"--" .. boundary,
+		'Content-Disposition: form-data; name="payload_json"',
+		"Content-Type: application/json",
+		"",
+		payload_json,
+		"--" .. boundary,
+		'Content-Disposition: form-data; name="files[0]"; filename="' .. name .. '"',
+		"Content-Type: image/png",
+		"",
+		image,
+		"--" .. boundary .. "--",
+		"",
+	}, "\r\n")
+
+	return body, "multipart/form-data; boundary=" .. boundary
+end
+
+--- The webhook was deleted or the URL is wrong, so it can't work later either
+local function IsPermanent(status)
+	return status == 401 or status == 403 or status == 404
 end
 
 return {
+	INVALID_URL = INVALID_URL,
 	ValidateUrl = ValidateUrl,
 	Send = Send,
+	WithImage = WithImage,
+	IsPermanent = IsPermanent,
 }

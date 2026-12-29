@@ -63,14 +63,32 @@ assert(#test.fields == 4)
 assert(test.fields[3].value == "Unavailable")
 assert(test.fields[4].value == "Unavailable")
 
+assert(#Payload.Gains({ Glue = 2 }, { Glue = 2, Gumdrops = 0 }) == 0)
+assert(table.concat(Payload.Gains({ Glue = 2 }, { Glue = 3, Oil = 5, Stinger = 1 }), ",") == "+5 Oil,+1 Glue,+1 Stinger")
 
-assert(Payload.Completed(nil, { "Old" }) == nil)
-assert(Payload.Completed({ "Old" }, { "Old" }) == nil)
-assert(Payload.Completed({ "Old" }, { "Other", "New" }) == nil)
-assert(Payload.Completed({ "Old" }, { "Old", "New" }) == "New")
-assert(Payload.Completed({}, { "A", "B", "C", "D", "E", "F" }) == "A\nB\nC\nD\nE\n+1 more")
+local lines = {}
+for i = 1, 500 do
+	lines[i] = "line " .. i
+end
+local list = Payload.List(lines)
+assert(#list <= 1024 and string.find(list, "more", 1, true))
+
+local bye = Payload.Disconnect("TestPlayer", "Lost connection", "123456", data.Icon, data.Timestamp)
+assert(bye.content == "<@123456>" and bye.allowed_mentions.users[1] == "123456")
+assert(Payload.Disconnect("TestPlayer", "", "@everyone", data.Icon, data.Timestamp).content == nil)
+
 data.Extra = { { name = "Session Honey", value = "125M", inline = true } }
 local extended = Payload.Build(data).embeds[1]
 assert(extended.fields[7].value == "125M")
 assert(extended.fields[7].name == "Session Honey")
+data.Extra = {}
+for i = 1, 40 do
+	data.Extra[i] = { name = "Field " .. i, value = string.rep("text\n", 300), inline = false }
+end
+local big, total = Payload.Build(data).embeds[1], 0
+for _, field in big.fields do
+	assert(#field.value <= 1024)
+	total += #field.name + #field.value
+end
+assert(#big.fields <= 25 and total < 6000)
 print("Webhook payload tests passed")

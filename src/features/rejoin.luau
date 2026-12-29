@@ -31,13 +31,14 @@ const IGNORED: { [number]: boolean? } = {
 	[273] = true, -- joined with the same account on another device
 }
 
-const function is_disconnected(): boolean
+--- `any`: Also counts the ones that rejoining would not help with
+const function IsDisconnected(any: boolean?): boolean
 	const ok, code = pcall(function()
 		return (GuiService :: any):GetErrorCode().Value
 	end)
 
 	-- 256 to 511 are disconnects, the other ones can happen while still being in the game
-	return ok and code >= 256 and code < 512 and not IGNORED[code]
+	return ok and code >= 256 and code < 512 and (any == true or not IGNORED[code])
 end
 
 const function GetUrl(): string
@@ -49,7 +50,7 @@ end
 
 --- Also accepts a full `loadstring(game:HttpGet("url"))()` line
 const function SetUrl(value: string): (boolean, string?)
-	const url = value:match("https?://[^%s\"']+")
+	const url = value:match("https://[^%s\"']+")
 	if not url and value:find("%S") then
 		return false, "The script URL must start with https://"
 	end
@@ -83,7 +84,7 @@ const function rejoin()
 end
 
 const function check()
-	if is_disconnected() and not Tasks.Get("rejoin") then
+	if IsDisconnected() and not Tasks.Get("rejoin") then
 		Tasks.Add("rejoin", rejoin)
 	end
 end
@@ -99,6 +100,7 @@ const function Toggle(enabled: boolean)
 end
 
 return {
+	IsDisconnected = IsDisconnected,
 	GetUrl = GetUrl,
 	SetUrl = SetUrl,
 	Toggle = Toggle,

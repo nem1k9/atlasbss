@@ -2,7 +2,6 @@ const UI = require("@s/ui_schema/builder")
 
 return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	UI.Folder("Webhook", {
-		UI.Label("Periodic embeds: player, uptime, honey and pollen."),
 		UI.Switch("Enable Webhook", "webhook", false),
 		UI.TextBox("Webhook URL", "webhook_url", "", { Local = true }), --todo add guide with images on how to get webhook url
 		UI.Slider("Webhook Interval (minutes)", "webhook_interval", 1, 60, 5),
@@ -10,24 +9,28 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	}, { Enabled = true }),
 
 	UI.Folder("Webhook Settings", {
-		UI.Label("Balloon, nectars and completed quests are available."),
 		UI.Switch("Send Balloon Pollen", "webhook_balloon", true),
 		UI.Switch("Send Nectars", "webhook_nectars", true),
 		UI.Switch("Send Planters", "webhook_planters", true),
 		UI.Switch("Send Items", "webhook_items", true),
 		UI.Switch("Send Console", "webhook_console", false),
-		UI.Switch("Include Completed Quests", "webhook_quest_done", false),
+		UI.Switch("Send Quest Done", "webhook_quest_done", false),
 		UI.Switch("Send Stickers", "webhook_stickers", false),
 		UI.Switch("Send Beequips", "webhook_beequips", false),
 		UI.Switch("Send Digital Bee Drives", "webhook_drives", true),
 		UI.Switch("Send Dapper Bear Shop", "webhook_dappershop", true),
 		UI.Switch("Send Disconnect", "webhook_disconnect", false),
-		UI.TextBox("Disconnect Ping ID", "webhook_disconnect_id", ""),
+		UI.TextBox("Disconnect Ping ID", "webhook_disconnect_id", "", {
+			Indent = true,
+			Local = true,
+			ShowIf = { Id = "webhook_disconnect" },
+		}),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Graph Settings", {
 		UI.Switch("Enabled", "webhook_graph", false),
 		UI.TextBox("Webhook URL", "webhook_graph_url", "", { Local = true }),
+		UI.Label("Uses the URL above if this is empty"),
 		UI.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
 

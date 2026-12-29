@@ -3,6 +3,11 @@ local Transport = require("../src/integrations/webhook_transport")
 local url = "https://discord.com/api/webhooks/123/fake_token-123"
 assert(Transport.ValidateUrl(url))
 assert(Transport.ValidateUrl("https://discordapp.com/api/v10/webhooks/123/abc"))
+assert(Transport.ValidateUrl(" https://discord.com/api/webhooks/123/abc?thread_id=456 "))
+
+local multipart, content_type = Transport.WithImage("{}", "honey.png", "\0PNG")
+assert(string.find(multipart, "\r\n\r\n\0PNG\r\n--", 1, true))
+assert(string.sub(content_type, 1, 30) == "multipart/form-data; boundary=")
 
 for _, invalid in ipairs({
 	"",

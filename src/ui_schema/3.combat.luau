@@ -45,20 +45,22 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Enabled = true }),
 
 	UI.Folder("Boss Timers", {
-		UI.Label("Commando Chick: 0?"),
-		UI.Label("Coconut Crab: 0?"),
-		UI.Label("Tunnel Bear: 0?"),
-		UI.Label("King Beetle: 0?"),
-		UI.Label("Stump Snail: 0?"),
+		UI.Label("Commando Chick: ...", "timer_commando"),
+		UI.Label("Coconut Crab: ...", "timer_crab"),
+		UI.Label("Tunnel Bear: ...", "timer_tunnel"),
+		UI.Label("King Beetle: ...", "timer_beetle"),
+		UI.Label("Stump Snail: ...", "timer_snail"),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Bosses", {
-		UI.Switch("Wait For Baby Love", "baby_love", false),
+		UI.Switch("Wait For Baby Love", "baby_love", false, {
+			Tooltip = "Tunnel Bear and King Beetle are only started while the buff is active",
+		}),
 		UI.Switch("Farm Baby Love", "baby_love_farm", false, { Indent = true }),
 		UI.Switch("Auto Kill Tunnel Bear", "tunnel_bear", false),
 		UI.Switch("Auto Kill King Beetle", "king_beetle", false),
 		UI.Switch("Auto King Beetle Amulet", "amulet_kb", false),
-		UI.Switch("Auto Keep Old", "amulet_kb_old", false),
+		UI.Switch("Auto Keep Old", "amulet_kb_old", false, { Tooltip = "Never takes a new amulet" }),
 		UI.Button("Configure Amulet", "amulet_kb_open"),
 	}),
 
@@ -75,7 +77,12 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 	UI.Folder("Vicious Bee", {
 		UI.Switch("Auto Kill Vicious Bee", "vicious", false),
-		UI.Switch("Daily Reward Only", "vicious_daily", false, { Indent = true }),
+		UI.Switch(
+			"Daily Reward Only",
+			"vicious_daily",
+			false,
+			{ Indent = true, Tooltip = "Uses kills recorded by Atlas on this device since midnight UTC" }
+		),
 		UI.Switch("Gifted Vicious Only", "vicious_gifted", false, { Indent = true }),
 		UI.Switch("Ignore Daily If Gifted", "vicious_ignore", false, { Indent = true }),
 		UI.Slider("Min Level", "vicious_min", 1, 12, 1),
@@ -111,22 +118,28 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Auto Kill Mondo Chick", "mondo", false),
 		UI.Switch("Collect Mondo Chick Loot", "mondo_loot", false),
 		UI.Slider("Time To Kill Mondo Chick At (minutes)", "mondo_time", 1, 15, 15),
-		UI.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false),
+		UI.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false, {
+			Tooltip = "Only works when the time to kill is set to 15 minutes",
+		}),
 		UI.Slider("Time Before Spawning (seconds)", "mondo_prep_time", 1, 60, 20),
 	}),
 
 	UI.Folder("Stump Snail", {
-		UI.Switch("Train Stump Snail", "snail", false),
+		UI.Switch("Train Stump Snail", "snail", false, {
+			Tooltip = "Farms in Stump Field until the snail is dead, before quests and your own field",
+		}),
 		UI.Switch("Auto Shell Amulet", "amulet_snail", false),
-		UI.Switch("Auto Keep Old", "amulet_snail_old", false),
+		UI.Switch("Auto Keep Old", "amulet_snail_old", false, { Tooltip = "Never takes a new amulet" }),
 		UI.Button("Configure Amulet", "amulet_snail_open"),
 	}, { Right = true }),
 
 	UI.Folder("Ant Challenge", {
 		UI.Switch("Auto Ant Challenge", "ant", false),
-		UI.Switch("Auto Buy Ant Pass", "ant_buy_pass", false),
+		UI.Switch("Auto Buy Ant Pass", "ant_buy_pass", false, {
+			Tooltip = "Buys one pass with tickets when none is left",
+		}),
 		UI.Switch("Auto Ant Amulet", "amulet_ant", false),
-		UI.Switch("Auto Keep Old", "amulet_ant_old", false),
+		UI.Switch("Auto Keep Old", "amulet_ant_old", false, { Tooltip = "Never takes a new amulet" }),
 		UI.Button("Configure Amulet", "amulet_ant_open"),
 	}, { Right = true }),
 

@@ -2,6 +2,7 @@ return {
 	--no ui schema
 	Changelogs = require("@s/ui_modals/changelogs"),
 
+	Amulets = require("@s/ui_modals/amulets"),
 	DupedTokens = require("@s/ui_modals/duped_tokens"),
 	MemoryMatch = require("@s/ui_modals/memory_match"),
 	Materials = require("@s/ui_modals/materials"),
@@ -14,6 +15,7 @@ return {
 	RBC = require("@s/ui_modals/rbc"),
 
 	Schemas = {
+		require("@s/ui_modals/schema/amulets"),
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/memory_match"),
 		require("@s/ui_modals/schema/materials"),

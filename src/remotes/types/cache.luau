@@ -14,9 +14,26 @@ export type AbilityData = {
 	TriggerValues: { number },
 }
 
+export type BeequipFile = {
+	T: string,
+	Q: number,
+	IDs: { number },
+	W: { any }?,
+	UC: number?,
+	RC: number?,
+	OS: number?,
+}
+
 export type ClientStatCache = {
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
+	Beequips: {
+		Case: { { IDs: { number }? } },
+		CaseSize: number?,
+		Storage: { BeequipFile },
+		StorageSize: number?,
+		Inbox: { BeequipFile },
+	},
 	Collectors: { string },
 	Eggs: CacheNumberMap,
 	EquippedParachute: string,
@@ -65,4 +82,5 @@ export type ClientStatCache = {
 	SystemTimes: CacheNumberMap,
 	ToyTimes: CacheNumberMap,
 	ToyPlaytimes: CacheNumberMap?,
+	WindShrine: { Donations: CacheNumberMap }?,
 }

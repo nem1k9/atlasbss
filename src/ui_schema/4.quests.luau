@@ -56,6 +56,9 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			UI.Switch("Farm Sprouts", "quest_sprouts", true),
 			UI.Switch("Farm Lobs", "quest_lobs", true),
 			UI.Switch("Farm Flames", "quest_flames", true),
+			UI.Switch("Do Stick Bug Challenge", "quest_stickbug_challenge", true, {
+				Tooltip = "Uses the free entry and joins other challenges. Never pays with tickets",
+			}),
 			UI.Switch("Chase Fireflies", "quest_fireflies", true),
 			UI.Switch("Do Rune Anomalies", "quest_runes", true),
 

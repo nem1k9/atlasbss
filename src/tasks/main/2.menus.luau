@@ -24,17 +24,19 @@ const DIALOG_STALL_TIMEOUT = 10
 const STALL_COOLDOWN = 15
 
 local next_dialog, next_match = 0, 0
-local give_present = false
+local wanted_option: string?
 
---- The next dialog gives the npc a present instead of talking to it
-const function GivePresent()
-	give_present = true
+--- The next dialog picks the option that contains `text` instead of cancelling
+const function ChooseOption(text: string)
+	wanted_option = text
 end
 
-const function find_present_option(): TextButton?
-	for _, option in Options:GetChildren() do
-		if option:IsA("TextButton") and option.Visible and string.find(option.Text, "Give Present", 1, true) then
-			return option
+const function find_wanted_option(): TextButton?
+	if wanted_option then
+		for _, option in Options:GetChildren() do
+			if option:IsA("TextButton") and option.Visible and string.find(option.Text, wanted_option, 1, true) then
+				return option
+			end
 		end
 	end
 	return nil
@@ -81,11 +83,11 @@ const function DoDialog(): boolean
 			local option = Options.Option1
 			local found_cancel = false
 
-			const present = if give_present then find_present_option() else nil
-			if present then
-				option = present
+			const wanted = find_wanted_option()
+			if wanted then
+				option = wanted
 				found_cancel = true
-				give_present = false
+				wanted_option = nil
 			elseif cancel then
 				for _, v in Options:GetChildren() do
 					if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then
@@ -150,7 +152,7 @@ Manager.Add("menus", function(context)
 		if os.clock() >= next_dialog then
 			Quests.Reset()
 			const ok = DoDialog()
-			give_present = false
+			wanted_option = nil
 
 			if Context.Cancelled then
 				return false
@@ -216,5 +218,5 @@ Manager.EnabledTasks.menus = true
 return {
 	Dialog = Dialog,
 	DoDialog = DoDialog,
-	GivePresent = GivePresent,
+	ChooseOption = ChooseOption,
 }

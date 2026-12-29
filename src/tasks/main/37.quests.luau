@@ -119,6 +119,10 @@ const function update_listeners()
 		SproutsToggle()
 	end
 
+	if StateQuests.Wanted.StickBug then
+		Manager.EnabledTasks.stickbug = true
+	end
+
 	if StateQuests.Wanted.Windy and next(WindyMobs) then
 		Manager.EnabledTasks.windy = true
 	end
@@ -208,6 +212,7 @@ const settings = {
 	"quest_sprouts",
 	"quest_mobs",
 	"quest_runes",
+	"quest_stickbug_challenge",
 	"quest_fireflies",
 	"quest_rage_tokens",
 }

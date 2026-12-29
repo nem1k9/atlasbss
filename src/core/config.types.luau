@@ -158,6 +158,7 @@ export type StateConfig = {
 	quest_sprouts: boolean,
 	quest_lobs: boolean,
 	quest_flames: boolean,
+	quest_stickbug_challenge: boolean,
 	quest_fireflies: boolean,
 	quest_runes: boolean,
 	quest_petals: boolean,

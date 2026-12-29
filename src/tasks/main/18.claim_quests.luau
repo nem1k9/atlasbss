@@ -7,14 +7,9 @@ const Context = State.Context
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
-const Services = require("@s/services")
-const Player = Services.LocalPlayer
-const WaitWhile = Services.WaitWhile
-
 const Remotes = require("@s/remotes")
-const Move = require("@s/movement").Move
 const Menus = require("@s/tasks/main/2.menus")
-const Dialog = Menus.Dialog
+const OpenDialog = require("@s/features/npc_dialog")
 
 const Quests = require("@s/features/quests")
 const QuestNpcs = require("@s/utils/constants/quest_npcs")
@@ -134,42 +129,12 @@ const function wants_presents(): boolean
 	return false
 end
 
-const function open_dialog(name: string, npc: Types.Npc): boolean
-	const model = npc.Model
-	const platform = if model then model:FindFirstChild("Platform") else nil
-
-	if not model or not platform or not platform:IsA("BasePart") then
-		return false
-	end
-
-	if not Move(platform.Position, name) then
-		return false
-	end
-
-	Remotes.Button("NPCs", nil, Player, model)
-	WaitWhile(function()
-		return not Context.Cancelled and not Dialog.Visible
-	end, 4)
-
-	if Context.Cancelled then
-		return false
-	end
-
-	if not Dialog.Visible then
-		const console = assert(State.Console)
-		console.Error("Failed to open", name, "dialog")
-		return false
-	end
-
-	return true
-end
-
 const function claim(name: string, npc: Types.Npc, quest: ReadyQuest): boolean
 	const console = assert(State.Console)
 	const action = if quest.Phase == "Start" then "Starting" else "Claiming"
 	console.Status(nil, action, quest.Title or "quest", "from", name)
 
-	if not open_dialog(name, npc) then
+	if not OpenDialog(name, npc) then
 		return false
 	end
 
@@ -181,11 +146,11 @@ const function give_present(name: string, npc: Types.Npc): boolean
 	const console = assert(State.Console)
 	console.Status(nil, "Giving a present to", name)
 
-	if not open_dialog(name, npc) then
+	if not OpenDialog(name, npc) then
 		return false
 	end
 
-	Menus.GivePresent()
+	Menus.ChooseOption("Give Present")
 	task.wait(0.2)
 	return true
 end

@@ -74,6 +74,7 @@ export type StateQuests = {
 		Fireflies: boolean?,
 		Sprouts: boolean?,
 		Windy: boolean?,
+		StickBug: boolean?,
 		Runes: { [string]: boolean? },
 		Rbc: { { Kind: string, Name: string } },
 	},
@@ -189,6 +190,8 @@ const function add_action(quest: QuestData, action: QuestTasks.QuestAction, task
 		wanted.Fireflies = true
 	elseif kind == "Sprout" then
 		wanted.Sprouts = true
+	elseif kind == "Stick Bug" then
+		wanted.StickBug = true
 	elseif kind == "RBC" then
 		table.insert(wanted.Rbc, assert(action.Rbc))
 	elseif kind == "Mob" and action.MonsterType == "Windy Bee" then
@@ -303,6 +306,7 @@ const function Refresh()
 	wanted.Fireflies = nil
 	wanted.Sprouts = nil
 	wanted.Windy = nil
+	wanted.StickBug = nil
 
 	last_refresh = os.clock()
 	if not StateConfig.quest_enabled then

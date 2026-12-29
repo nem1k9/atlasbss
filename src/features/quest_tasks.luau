@@ -54,7 +54,6 @@ const ANY_TOKENS: { [string]: boolean? } = {
 	Bomb = true,
 	Boost = true,
 	["Cub Buddy"] = true,
-	["Defense Totem"] = true,
 	["Event Bee Ability"] = true,
 	["Festive Gift"] = true,
 	Focus = true,
@@ -193,6 +192,10 @@ const function token(task_info: any, tag: string): (QuestAction?, string?)
 		return { Type = "Fireflies", Toggle = "quest_fireflies" }
 	elseif string.find(tag, "Lob", 1, true) then
 		return { Type = "Lobs", Toggle = "quest_lobs", Any = true }
+	end
+
+	if tag == "Stick Bug" or tag == "Stick Nymph" or tag == "Festive Nymph" or tag == "Defense Totem" then
+		return { Type = "Stick Bug", Toggle = "quest_stickbug_challenge" }
 	end
 
 	const zone = string.match(tag, "In (.+)$")

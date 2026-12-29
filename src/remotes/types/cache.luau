@@ -35,20 +35,23 @@ export type RBCChallenge = {
 	RoundUpgradeRerolls: number?,
 	ActiveQuest: RBCQuest?,
 	ActiveUpgrades: { { any } }?,
+	--set by the game's menu, { name, cost, locked } or "None"
+	ActiveUpgradeOptions: { any }?,
 	ActiveBees: { [string | number]: { [string | number]: any } }?,
+}
+
+export type RBCUpgradeMod = {
+	read Type: string,
+	read Op: string?,
+	read Value: number?,
+	read MinValue: number?,
+	read MaxValue: number?,
+	read Params: { read Color: string?, read Tag: string?, read Zone: string? }?,
 }
 
 export type RBCUpgrade = {
 	read MaxStacks: number?,
-	read BuffMods: {
-		{
-			read Type: string,
-			read Op: string?,
-			read Value: number?,
-			read MinValue: number?,
-			read Params: { read Color: string?, read Tag: string? }?,
-		}
-	}?,
+	read BuffMods: { RBCUpgradeMod }?,
 }
 
 export type BeeFile = {
@@ -57,7 +60,8 @@ export type BeeFile = {
 }
 
 export type ClientStatCache = {
-	RoboChallenges: { ActiveChallenge: RBCChallenge? }?,
+	RoboChallenges: { ActiveChallenge: RBCChallenge?, HighestRound: number? }?,
+	HiveCombos: { Active: { any }? }?,
 	Totals: { Bundles: CacheNumberMap? }?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },

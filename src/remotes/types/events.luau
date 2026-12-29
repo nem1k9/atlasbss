@@ -24,6 +24,7 @@ export type Events = {
 	RoboBearQuestSelect: (option: number) -> (),
 	RoboBearBeeSelect: (option: number) -> (),
 	RoboBearUpgradeSelect: (option: number) -> (),
+	RoboBearUpgradeLock: (option: number, locked: boolean) -> (),
 	RoboBearReroll: () -> (),
 	RoboBearRoundStart: () -> (),
 	RoboBearRoundEnd: (quit: boolean) -> (),

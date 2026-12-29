@@ -25,6 +25,7 @@ const CHECK_INTERVAL = 1
 --the game allows clicks from 50 studs
 const CLICK_RANGE = 45
 const RETRY_SECONDS = 300
+const SPOT_OFFSETS = { 5, 12, 25, -5, -12, -25 }
 --the game starts to delete old stickers when the inbox has 200
 const INBOX_LIMIT = 190
 
@@ -43,6 +44,8 @@ end
 
 const params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
+--flowers
+params.RespectCanCollide = true
 
 local next_check = 0
 local warned_full = false
@@ -135,18 +138,24 @@ const function find_sticker(): WallSticker?
 	return best
 end
 
---- The ground in front of the sticker
-const function get_ground(part: BasePart): Vector3
+--- Ground near the sticker that can be walked to, in front of it if possible
+const function find_spot(part: BasePart): Vector3?
 	params.FilterDescendantsInstances = { workspace.HiddenStickers, State.Character }
 
-	for _, offset in { 5, 2, 9, -5 } do
+	for _, offset in SPOT_OFFSETS do
 		const start = part.Position + part.CFrame.LookVector * offset
 		const hit = workspace:Raycast(start, Vector3.new(0, -80, 0), params)
-		if hit and hit.Instance.CanCollide then
-			return hit.Position + Vector3.new(0, 3, 0)
+		const spot = if hit then hit.Position + Vector3.new(0, 3, 0) else nil
+
+		if
+			spot
+			and (spot - part.Position).Magnitude < CLICK_RANGE
+			and GetPath(State.Root.Position, spot, StateConfig.cannon, StateConfig.jump_shortcuts)
+		then
+			return spot
 		end
 	end
-	return part.Position
+	return nil
 end
 
 --- Only discards the sticker that was just picked up, never one that was already there
@@ -185,16 +194,15 @@ const function collect(sticker: WallSticker)
 	retry_at[part] = os.clock() + RETRY_SECONDS
 
 	if (State.Root.Position - part.Position).Magnitude > CLICK_RANGE then
-		const ground = get_ground(part)
-
 		--moving without a path resets the character
-		if not GetPath(State.Root.Position, ground, StateConfig.cannon, StateConfig.jump_shortcuts) then
+		const spot = find_spot(part)
+		if not spot then
 			console.Warn(`No path to the "{def.Name}" sticker`)
 			return
 		end
 
 		console.Status(nil, if wanted then "Collecting quest sticker" else "Clearing sticker", def.Name)
-		if not Move(ground, `{def.Name} sticker`) or Context.Cancelled then
+		if not Move(spot, `{def.Name} sticker`) or Context.Cancelled then
 			if Context.Cancelled then
 				retry_at[part] = nil
 			end

@@ -132,12 +132,12 @@ const ITEM_TOYS: { [string]: string? } = {
 }
 
 const RUNE_STATS: { [string]: string } = {
-	BambooShootsGrown = "Bamboo Shoot",
-	SunflowerBeamsLevelUps = "Sunflower Beam",
-	SunflowerBeamsReachedLevel = "Sunflower Beam",
+	BambooShootsGrown = "Bamboo Shoots",
+	SunflowerBeamsLevelUps = "Sunflower Beams",
+	SunflowerBeamsReachedLevel = "Sunflower Beams",
 	BramblesDefeated = "Bramble",
 	TenaciousBramblesDefeated = "Bramble",
-	RosebudReachedLevel = "Rosebud",
+	RosebudReachedLevel = "Bramble",
 	Activated = "Any",
 }
 
@@ -288,7 +288,11 @@ const function collect_item(task_info: any): (QuestAction?, string?)
 		elseif source == "Memory Match" then
 			return { Type = "Match", Toggle = "quest_memory_match" }
 		elseif source == "Bamboo Shoot" or source == "Rosebud" then
-			return { Type = "Runes", Toggle = "quest_runes", Rune = source }
+			return {
+				Type = "Runes",
+				Toggle = "quest_runes",
+				Rune = if source == "Rosebud" then "Bramble" else "Bamboo Shoots",
+			}
 		elseif source == "Meteor" then
 			return { Type = "Toy", Toggle = "quest_toys", Toy = "Mythic Meteor Shower" }
 		elseif TOKEN_TOYS[source] then

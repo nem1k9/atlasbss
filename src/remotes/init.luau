@@ -268,7 +268,6 @@ return {
 
 	BeequipTypes = (require(ReplicatedStorage.Beequips.BeequipTypes) :: any).GetTypes(),
 
-	--for showing the real potential
 	SetBeequipFile = (require(ReplicatedStorage.Gui.BeequipMenus.BeequipInspector) :: any).SetBeequipFile,
 
 	--for antilag

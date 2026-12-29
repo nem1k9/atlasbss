@@ -41,11 +41,10 @@ return function(mobs: { BasePart }, radius: number): boolean
 
 		--changing the goal every frame would keep a slow character on the spot
 		const seen = points(LOOK_AHEAD)
-		local target = goal
-		if not target or not Core.Good(me, target, seen, radius) then
-			target = Core.Escape(me, seen, field_pos, field_size, radius + EXTRA)
-			goal = target
-		end
+		const target = if goal and Core.Good(me, goal, seen, radius)
+			then goal
+			else Core.Escape(me, seen, field_pos, field_size, radius + EXTRA)
+		goal = target
 
 		const direction = Vector3.new(target.X - me.X, 0, target.Z - me.Z)
 		if direction.Magnitude < 2 then

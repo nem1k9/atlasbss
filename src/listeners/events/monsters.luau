@@ -11,6 +11,7 @@ const EnabledTasks = Manager.EnabledTasks
 const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
+const QuestMobs = require("@s/features/quest_mobs")
 
 const Mobs = Items.Mob
 const tracked_bosses: { [Instance]: BossKey? } = {}
@@ -63,8 +64,9 @@ const function added(instance: Instance)
 		Items.Mondo = instance
 		EnabledTasks.avoidmondo = true
 
-		if State.Task1 and EnabledTasks.mondo then
-			Context.Cancelled = true
+		if EnabledTasks.mondo then
+			--a boss fight or the ant challenge is not worth breaking off
+			Manager.CancelTask1("mondo")
 		elseif State.Task2 then
 			Context.Cancelled2 = true
 		end
@@ -102,7 +104,7 @@ const function added(instance: Instance)
 	const aphid = not vicious and string.find(name, "Aphid", 1, true) ~= nil
 
 	if vicious or aphid then
-		if aphid and not StateConfig.aphid then
+		if aphid and not StateConfig.aphid and not QuestMobs.Wanted("Aphid") then
 			return
 		end
 

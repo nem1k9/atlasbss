@@ -9,12 +9,17 @@ const Daily = require("@s/features/vicious_daily")
 const Listeners = require("@s/core/listeners")
 const Events = require("@s/remotes").Events
 const Types = require("@s/types")
+const QuestMobs = require("@s/features/quest_mobs")
+
+const MAX_DEATHS = 3
 
 type Target = { part: BasePart, field: string, dormant: boolean }
 local last: Target?
 local lootUntil = 0
 local seeking: BasePart?
 local started = 0
+local fighting: { bee: BasePart, humanoid: Humanoid }?
+const deaths = setmetatable({} :: { [BasePart]: number? }, { __mode = "k" })
 const retryAt = setmetatable({} :: { [BasePart]: number? }, { __mode = "k" })
 
 Listeners.Add(
@@ -51,9 +56,17 @@ end
 const function choose(): Target?
 	const daily = Settings.vicious_daily and Daily.Claimed()
 	const v = Items.Vicious
+	const quest = QuestMobs.Wanted("Vicious Bee")
 	if v then
+		if not v.Instance.Parent or (deaths[v.Root] or 0) >= MAX_DEATHS then
+			return nil
+		end
+		-- A quest counts every bee, so the filters only apply without one.
+		if quest or v.Gifted and QuestMobs.Wanted("Gifted Vicious Bee") then
+			return target(v.Root, false)
+		end
 		if
-			not v.Instance.Parent
+			not Settings.vicious
 			or v.Lvl < Settings.vicious_min
 			or v.Lvl > Settings.vicious_max
 			or (Settings.vicious_gifted and not v.Gifted)
@@ -64,7 +77,11 @@ const function choose(): Target?
 		return target(v.Root, false)
 	end
 	-- Thorns do not expose level or gifted status until activation.
-	if daily and not Settings.vicious_ignore then
+	if
+		not quest
+		and not QuestMobs.Wanted("Gifted Vicious Bee")
+		and (not Settings.vicious or daily and not Settings.vicious_ignore)
+	then
 		return nil
 	end
 	const particles = workspace:FindFirstChild("Particles")
@@ -85,6 +102,16 @@ Manager.Add("huntvicious", function(context)
 		return "farm"
 	end
 	lootUntil = 0
+	-- The respawn brings a new humanoid, so we died during the last fight.
+	const fight = fighting
+	if fight and fight.humanoid ~= State.Humanoid then
+		const times = (deaths[fight.bee] or 0) + 1
+		deaths[fight.bee] = times
+		if times == MAX_DEATHS then
+			assert(State.Console).Warn("Died to Vicious Bee too many times, ignoring it")
+		end
+	end
+	fighting = nil
 	const bee = choose()
 	last = bee
 	if not bee then
@@ -103,6 +130,9 @@ Manager.Add("huntvicious", function(context)
 		seeking = nil
 	end
 
+	if not bee.dormant then
+		fighting = { bee = bee.part, humanoid = State.Humanoid }
+	end
 	Field.Set(bee.field)
 	const console = assert(State.Console)
 	console.Status(true, if bee.dormant then "Waking" else "Fighting", "Vicious Bee in", bee.field)
@@ -117,15 +147,17 @@ Manager.Add("huntvicious", function(context)
 		return false
 	end
 	return "farm"
-end)
+end, nil, { "Passive" })
 
 const function refresh()
-	if not Settings.vicious then
+	const enabled = Settings.vicious or QuestMobs.Possible()
+	if not enabled then
 		last, seeking, lootUntil = nil, nil, 0
 	end
-	Manager.Cancel("huntvicious", Settings.vicious, State.Task1, "Cancelled", true)
+	Manager.Cancel("huntvicious", enabled, State.Task1, "Cancelled", true)
 end
 
 Config.Subscribe("vicious", refresh)
+QuestMobs.OnToggle(refresh)
 refresh()
 return nil

@@ -46,7 +46,7 @@ const function Possible(): boolean
 	return StateConfig.quest_enabled and StateConfig.quest_mobs
 end
 
-const function OnToggle(fn: () -> ())
+const function OnToggle(fn: (any?) -> ())
 	for _, id in { "quest_enabled", "quest_mobs" } do
 		Config.Subscribe(id, fn)
 	end

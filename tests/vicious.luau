@@ -4,55 +4,123 @@ local luau = require("@lune/luau")
 local vec = require("@lune/roblox").Vector3
 local now, saved = 100, nil
 local function node(name, x)
-	local n = { Name = name, Parent = true, AssemblyLinearVelocity = vec.zero, Size = vec.new(2,2,2), Position = vec.new(x or 0, 0, 0) }
-	function n:IsA(class) return class == "BasePart" end
-	function n:FindFirstChild(key) return self[key] end
+	local n = {
+		Name = name,
+		Parent = true,
+		AssemblyLinearVelocity = vec.zero,
+		Size = vec.new(2, 2, 2),
+		Position = vec.new(x or 0, 0, 0),
+	}
+	function n:IsA(class)
+		return class == "BasePart"
+	end
+	function n:FindFirstChild(key)
+		return self[key]
+	end
 	return n
 end
 local world = node("workspace")
-function world:GetServerTimeNow() return now end
+function world:GetServerTimeNow()
+	return now
+end
 local config = { vicious_min = 1, vicious_max = 12 }
 local items = { Avoid = {} }
-local state = { Root = node("Player", 100), Console = { Status = function() end } }
+local state = { Root = node("Player", 100), Console = { Status = function() end, Warn = function() end } }
 state.Humanoid = { Health = 100, FloorMaterial = "Grass" }
-local run, event, refresh, enabled, moved
+local run, event, refresh, enabled, moved, wanted
 local modules = {
 	["@s/services"] = {
 		LocalPlayer = { UserId = 42 },
 	},
 	["@s/core/manager"] = {
-		Add = function(_, fn) run = fn end,
-		Cancel = function(_, value) enabled = value end,
+		Add = function(_, fn)
+			run = fn
+		end,
+		Cancel = function(_, value)
+			enabled = value
+		end,
 	},
-	["@s/core/config"] = { State = config, Subscribe = function(_, fn) refresh = fn end },
+	["@s/core/config"] = {
+		State = config,
+		Subscribe = function(_, fn)
+			refresh = fn
+		end,
+	},
 	["@s/state"] = state,
 	["@s/movement/field"] = {
-		Find = function(pos) return if pos.X < 0 then nil elseif pos.X < 50 then "A" else "B" end,
-		Set = function(field) state.FieldName = field end,
+		Find = function(pos)
+			return if pos.X < 0 then nil elseif pos.X < 50 then "A" else "B"
+		end,
+		Set = function(field)
+			state.FieldName = field
+		end,
 	},
 	["@s/listeners/state"] = { Items = items },
-	["@s/movement"] = { FarmParticle = function(pos) moved = pos return true end },
+	["@s/movement"] = {
+		FarmParticle = function(pos)
+			moved = pos
+			return true
+		end,
+	},
 	["@s/core/listeners"] = { Add = function() end },
-	["@s/remotes"] = { Events = { ServerMonsterEvent = { OnClientEvent = {
-		Connect = function(_, fn) event = fn end,
-	} } } },
+	["@s/remotes"] = {
+		Events = { ServerMonsterEvent = { OnClientEvent = {
+			Connect = function(_, fn)
+				event = fn
+			end,
+		} } },
+	},
 	["@s/types"] = {},
+	["@s/features/quest_mobs"] = {
+		Wanted = function(name)
+			return wanted == name
+		end,
+		Possible = function()
+			return true
+		end,
+		OnToggle = function() end,
+	},
 }
 local delayed = {}
 local function loadModule(path)
-	return luau.load(fs.readFile(path), { environment = {
-		require = function(key) return assert(modules[key], key) end,
-		task = { delay = function(_, fn) table.insert(delayed, fn) end }, Vector3 = vec, workspace = world, Enum = { Material = { Air = "Air" } }, os = { clock = function() return now end },
-		isfile = function() return saved ~= nil end,
-		readfile = function() return saved end,
-		writefile = function(_, text) saved = text end,
-	} })()
+	return luau.load(
+		fs.readFile(path),
+		{
+			environment = {
+				require = function(key)
+					return assert(modules[key], key)
+				end,
+				task = {
+					delay = function(_, fn)
+						table.insert(delayed, fn)
+					end,
+				},
+				Vector3 = vec,
+				workspace = world,
+				Enum = { Material = { Air = "Air" } },
+				os = {
+					clock = function()
+						return now
+					end,
+				},
+				isfile = function()
+					return saved ~= nil
+				end,
+				readfile = function()
+					return saved
+				end,
+				writefile = function(_, text)
+					saved = text
+				end,
+			},
+		}
+	)()
 end
 local dailyPath = "src/features/vicious_daily.luau"
 modules["@s/features/vicious_daily"] = loadModule(dailyPath)
 modules["@s/features/bee_escape"] = loadModule("src/features/bee_escape.luau")
 loadModule("src/tasks/main/12.vicious.luau")
-assert(not enabled)
+assert(enabled)
 config.vicious = true
 refresh()
 assert(enabled and run({}) == true)
@@ -88,23 +156,38 @@ config.vicious_ignore = false
 assert(run({}) == "farm")
 config.vicious = false
 refresh()
-assert(not enabled)
+assert(run({}) == true)
+wanted = "Vicious Bee"
+config.vicious_min = 12
+assert(run({}) == "farm")
+-- three deaths in a row and it is left alone
+for i = 1, 3 do
+	state.Humanoid = { Health = 100, FloorMaterial = "Grass" }
+	assert(run({}) == if i < 3 then "farm" else true)
+end
+wanted = nil
 local dodge
-function state.Humanoid:Move(direction) dodge = direction end
+function state.Humanoid:Move(direction)
+	dodge = direction
+end
 local plane = node("Other obstacle", 22)
 modules["@s/core/manager"].EnabledTasks = { avoidvicious = true }
 local step, added, removed
-modules["@s/services"].RunService = { PreSimulation = { Connect = function(_, fn) step = fn end } }
+modules["@s/services"].RunService = { PreSimulation = {
+	Connect = function(_, fn)
+		step = fn
+	end,
+} }
 state.Active, config.autofarm, state.Context = true, true, {}
 loadModule("src/tasks/farm/avoid/6.vicious.luau")
 state.FieldName = "A"
-state.Root.Position = vec.new(25,0,0)
+state.Root.Position = vec.new(25, 0, 0)
 local vicious = items.Vicious.Root
-vicious.Position = vec.new(20,0,0)
+vicious.Position = vec.new(20, 0, 0)
 dodge = nil
 assert(not config.vicious and run({}) == false and dodge.X > 0)
-vicious.Position = vec.new(45,0,0)
-local warning = vec.new(28,0,0)
+vicious.Position = vec.new(45, 0, 0)
+local warning = vec.new(28, 0, 0)
 items.Avoid[warning] = 8
 dodge = nil
 assert(run({}) == false and dodge.X < 0)
@@ -113,9 +196,19 @@ local safe = { Avoid = { [plane] = 1 } }
 assert(run(safe) == true and safe.Avoid[plane] and safe.Avoid[vicious] and not safe.Origin)
 local disk = node("WarningDisk", 36)
 disk.Size = vec.new(20, 0.4, 20)
-world.Particles.GetChildren = function() return { disk } end
-world.Particles.ChildAdded = { Connect = function(_, fn) added = fn end }
-world.Particles.ChildRemoved = { Connect = function(_, fn) removed = fn end }
+world.Particles.GetChildren = function()
+	return { disk }
+end
+world.Particles.ChildAdded = {
+	Connect = function(_, fn)
+		added = fn
+	end,
+}
+world.Particles.ChildRemoved = {
+	Connect = function(_, fn)
+		removed = fn
+	end,
+}
 loadModule("src/listeners/events/particles.luau")
 assert(items.Avoid[disk.Position] == 14)
 state.Task2 = { Name = "token" }
@@ -126,7 +219,7 @@ state.Root.Position = vec.new(20, 0, 0)
 dodge = nil
 step()
 assert(not dodge)
-state.Root.Position = vec.new(25,0,0)
+state.Root.Position = vec.new(25, 0, 0)
 removed(disk)
 added(disk)
 delayed[1]()
@@ -138,7 +231,7 @@ config.autofarm = true
 removed(disk)
 delayed[2]()
 assert(not items.Avoid[disk.Position])
-vicious.Position = vec.new(90,0,0)
+vicious.Position = vec.new(90, 0, 0)
 local other = {}
 assert(run(other) == true and not other.Avoid)
 items.Vicious = nil

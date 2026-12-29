@@ -47,6 +47,12 @@ const function set_boss(key: BossKey, model: Model?)
 	end
 end
 
+const function windy_added()
+	if StateConfig.windy then
+		Manager.Cancel("windy", true, State.Task1, "Cancelled", true)
+	end
+end
+
 const function added(instance: Instance)
 	if not instance:IsA("Model") then
 		return
@@ -84,6 +90,11 @@ const function added(instance: Instance)
 	const bucket = find_bucket(name)
 	if bucket then
 		bucket[instance] = true
+
+		if bucket == Items.WindyMob then
+			windy_added()
+		end
+
 		return
 	end
 
@@ -187,6 +198,29 @@ Listeners.Add("monsters2", monsters.ChildRemoved:Connect(removed))
 
 for _, instance in monsters:GetChildren() do
 	task.spawn(added, instance)
+end
+
+--wild windy bee is only here until someone gets close to it
+const npc_bees = workspace:FindFirstChild("NPCBees")
+if npc_bees then
+	const function bee_added(instance: Instance)
+		if instance.Name == "Windy" then
+			Items.WindyMob[instance] = true
+			windy_added()
+		end
+	end
+
+	Listeners.Add("npcbees1", npc_bees.ChildAdded:Connect(bee_added))
+	Listeners.Add(
+		"npcbees2",
+		npc_bees.ChildRemoved:Connect(function(instance)
+			Items.WindyMob[instance] = nil
+		end)
+	)
+
+	for _, instance in npc_bees:GetChildren() do
+		bee_added(instance)
+	end
 end
 
 return true

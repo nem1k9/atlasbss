@@ -83,12 +83,13 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}),
 
 	UI.Folder("Windy Bee", {
-		UI.Label("This is not done yet"),
 		UI.Switch("Auto Kill Windy Bee", "windy", false),
 		UI.Slider("Min Level", "windy_min", 1, 25, 1),
 		UI.Slider("Max Level", "windy_max", 1, 25, 25),
-		UI.Switch("Stop Farming Degraded Loot", "windy_degrade", false),
-		UI.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5),
+		UI.Switch("Stop Farming Degraded Loot", "windy_degrade", false, {
+			Tooltip = "Stops after the max daily kills. Only kills seen by Atlas since midnight UTC are counted",
+		}),
+		UI.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5, { Indent = true, ShowIf = { Id = "windy_degrade" } }),
 		UI.Switch("Auto Donate Cloud Vials", "vials_donate", false, { Tooltip = "Auto toys also needs to be enabled" }),
 		UI.Slider("Min Amount To Donate", "vials_min", 1, 10, 5),
 	}, { Right = true }),

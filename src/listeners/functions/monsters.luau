@@ -4,6 +4,7 @@ const StateConfig = require("@s/core/config").State
 const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
 const KillTimes = StateHooks.Items.KillTime
+const RecordWindyKill = require("@s/features/windy").RecordKill
 
 const Events = require("@s/remotes").Events
 const func = getconnections(Events.ServerMonsterEvent.OnClientEvent)[1].Function
@@ -27,6 +28,10 @@ const function on_event(data: Types.MonsterEventData, ...: unknown): ...unknown
 				webhook.stats["Total Vicious Kills"] += amount
 			end
 		end ]]
+
+		if data.MonsterType == "Windy Bee" then
+			RecordWindyKill(data.Amount or 1)
+		end
 
 		const spawner = data.Spawner
 		const kill_time = data.KillTime

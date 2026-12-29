@@ -118,7 +118,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Items", {
 		UI.Folder("Stickers", {
 			UI.Switch("Auto Sticker Stacker", "stacker", false),
-			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true),
+			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", false),
 			UI.Button("Configure Stickers", "sticker_stacker_open"),
 
 			UI.Switch("Auto Discard Stickers", "stacker_discard", false, {
@@ -215,9 +215,9 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.Folder("Hive", {
 		UI.Button("Select Position (Bee)", "hive_bee_open"),
 		UI.Switch("Auto Gifted Basic Bee", "hive_gifted_basic", false, { Bee = true }),
-		UI.Switch("Purchase Basic Eggs", "hive_buy_eggs", true),
+		UI.Switch("Purchase Basic Eggs", "hive_buy_eggs", false),
 		UI.Slider("Amount To Purchase (Eggs)", "hive_eggs_amount", 5, 100, 10, { Step = 5 }),
-		UI.Switch("Purchase Royal Jelly", "hive_buy_rj", true),
+		UI.Switch("Purchase Royal Jelly", "hive_buy_rj", false),
 		UI.Slider("Amount To Purchase (RJ)", "hive_rj_amount", 10, 100, 100, { Step = 10 }),
 		UI.Switch("Buy All At Once", "hive_buy_all", false),
 
@@ -238,7 +238,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Space(10),
 
 		UI.Switch("Auto Mutations", "hive_mutations", false, { Bee = true }),
-		UI.Switch("Use Neonberry", "hive_neonberry", true),
+		UI.Switch("Use Neonberry", "hive_neonberry", false),
 		UI.Dropdown("Feed Type", "hive_feed_type", { "Bitterberry", "Royal Jelly" }, "Bitterberry"),
 		UI.Slider("Feed Amount", "hive_feed_amount", 1, 200, 50),
 		UI.Dropdown("Bee Types", "hive_mutations_bee_types", nil, nil, { Multiple = true }),

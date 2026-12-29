@@ -202,7 +202,7 @@ const function discard_new(before: { [string]: any }, def: StickerDef)
 		console.Warn(`Could not find the new "{def.Name}" sticker, it was not discarded`)
 	elseif def.CosmeticType ~= "Sticker" or Quests.QuestStickers()[def.Name] then
 		return
-	elseif StateConfig.quest_stickers_keep_rare and Sources.RareOnWalls(def) then
+	elseif not StateConfig.quest_stickers_discard_rare and Sources.RareOnWalls(def) then
 		console.Log(`Kept "{def.Name}" because it's rare`)
 	else
 		console.Log(`Discarded "{def.Name}", no quest needs it`)

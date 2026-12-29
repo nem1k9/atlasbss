@@ -117,7 +117,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 	}),
 	UI.NavBar("Tokens", {
 		UI.Folder("Tokens", {
-			UI.Switch("Farm Digital Smiley", "smiley", true, { Settings = "smiley_open" }),
+			UI.Switch("Farm Digital Smiley", "smiley", false, { Settings = "smiley_open" }),
 			UI.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 			UI.Switch("Farm Honey Tokens", "honey_tokens", false),
@@ -129,22 +129,22 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		}, { Enabled = true }),
 
 		UI.Folder("Farm Settings", {
-			UI.Switch("Auto Gummy Star", "gummy_star", true),
+			UI.Switch("Auto Gummy Star", "gummy_star", false),
 
 			UI.Switch("Farm Blooms", "blooms", false, { Settings = "blooms_open" }),
-			UI.Switch("Farm Petals", "petals", true, { Settings = "petals_open" }),
-			UI.Switch("Farm Lobs", "lobs", true, { Settings = "lobs_open" }),
+			UI.Switch("Farm Petals", "petals", false, { Settings = "petals_open" }),
+			UI.Switch("Farm Lobs", "lobs", false, { Settings = "lobs_open" }),
 
 			UI.Switch("Farm Fuzz Bombs", "fuzzbombs", false),
 			UI.Switch("Farm Leaves", "leaves", false),
 			UI.Switch("Farm Marks", "marks", false),
 
-			UI.Switch("Farm Under Clouds", "clouds", true),
+			UI.Switch("Farm Under Clouds", "clouds", false),
 			UI.Switch("Farm Under Balloons", "balloons", false),
 		}, { Right = true, Enabled_D = true }),
 
 		UI.Folder("Red", {
-			UI.Switch("Auto Scorching Star (0 = no limit)", "scorching", true),
+			UI.Switch("Auto Scorching Star (0 = no limit)", "scorching", false),
 			UI.Slider("Maximum Scorching Score", "scorching_score", 0, 250, 250, {
 				Indent = true,
 				ShowIf = { Id = "scorching" },
@@ -157,9 +157,9 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			}),
 
 			UI.Switch("Farm Fires", "flames", false),
-			UI.Switch("Farm Precise", "precise", true),
+			UI.Switch("Farm Precise", "precise", false),
 
-			UI.Switch("Farm Precise Mark", "precise_mark", true, {
+			UI.Switch("Farm Precise Mark", "precise_mark", false, {
 				Indent = true,
 				ShowIf = { Id = "precise" },
 			}),
@@ -170,25 +170,25 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		}, { Enabled_D = true }),
 
 		UI.Folder("Blue", {
-			UI.Switch("Auto Pop Star", "pop_star", true),
+			UI.Switch("Auto Pop Star", "pop_star", false),
 			UI.Switch("Farm Bubbles", "bubbles", false),
 			UI.Switch("Prioritise Golden Bubbles", "bubbles_gold", false, { Indent = true }),
 		}, { Enabled_D = true }),
 
 		UI.Folder("Coconuts & Showers", {
-			UI.Switch("Farm Combo Coconuts", "combo", true),
+			UI.Switch("Farm Combo Coconuts", "combo", false),
 			UI.Switch("Change Field (Alt)", "combo_field", false, { Indent = true }),
 			UI.Slider("Maximum Combo Amount", "combo_amount", 1, 100, 100),
 			UI.Label("Set this to 100 to always farm"),
 
-			UI.Switch("Farm Coconuts", "coconuts", true),
-			UI.Switch("Farm Showers", "showers", true),
+			UI.Switch("Farm Coconuts", "coconuts", false),
+			UI.Switch("Farm Showers", "showers", false),
 		}, { Right = true, Enabled_D = true }),
 	}),
 
 	UI.NavBar("Convert", {
 		UI.Folder("Convert Settings", {
-			UI.Switch("Convert Honey", "convert_honey", true),
+			UI.Switch("Convert Honey", "convert_honey", false),
 			UI.Slider("Convert Honey At", "convert_honey_at", 1, 100, 100, {
 				Indent = true,
 				ShowIf = { Id = "convert_honey" },
@@ -200,7 +200,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				ShowIf = { Id = "convert_wait" },
 			}),
 
-			UI.Switch("Stand In Precise Crosshair", "convert_precise_stand", true),
+			UI.Switch("Stand In Precise Crosshair", "convert_precise_stand", false),
 			UI.Slider("Stand In Precise Crosshair At", "convert_precise_stand_at", 1, 100, 75, {
 				Indent = true,
 				ShowIf = { Id = "convert_precise_stand" },
@@ -293,7 +293,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Auto Plant Sprouts", "sprouts_plant", false),
 			UI.Switch("Day Only", "sprouts_plant_day", false, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
 			UI.Switch("Night Only", "sprouts_plant_night", false, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
-			UI.Switch("Collect Tokens", "sprouts_collect", true, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
+			UI.Switch("Collect Tokens", "sprouts_collect", false, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
 			UI.TextBox("Amount To Plant", "sprouts_amount", nil, {
 				Number = true,
 				Clear = true,

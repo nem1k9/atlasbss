@@ -44,7 +44,7 @@ const function manual_planter(index: number)
 		)
 	end
 
-	table.insert(children, UI.Switch("Harvest At Percentage", prefix .. "harvest_at_percentage", true))
+	table.insert(children, UI.Switch("Harvest At Percentage", prefix .. "harvest_at_percentage", false))
 	table.insert(children, UI.Slider("Harvest At", prefix .. "harvest_at", 1, 100, 100))
 	table.insert(children, UI.Switch("Harvest After Time", prefix .. "harvest_after_time", false))
 	table.insert(children, UI.Slider("Time To Harvest (hours)", prefix .. "time_to_harvest", 1, 16, 4))
@@ -57,7 +57,7 @@ end
 const function cycle(index: number)
 	local prefix = `planters_cycles_cycle{index}_`
 	local children: { Types.SchemaItem? } = {
-		UI.Switch("Harvest At Percentage", prefix .. "harvest_at_percentage", true),
+		UI.Switch("Harvest At Percentage", prefix .. "harvest_at_percentage", false),
 		UI.Slider("Harvest At", prefix .. "harvest_at", 1, 100, 100),
 		UI.Switch("Harvest After Time", prefix .. "harvest_after_time", false),
 		UI.Slider("Time To Harvest (hours)", prefix .. "time_to_harvest", 1, 6, 2),
@@ -100,7 +100,7 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 			local children: { Types.SchemaItem? } = {
 				UI.Switch("Farm In Field", "planters_nectar_farm_field", false),
 				UI.Switch("Don't Harvest Smoking", "planters_nectar_ignore_smoking", false),
-				UI.Switch("Ignore Field Degradation", "planters_nectar_ignore_field_degradation", true),
+				UI.Switch("Ignore Field Degradation", "planters_nectar_ignore_field_degradation", false),
 				UI.Dropdown("Preset", "planters_nectar_preset", { "Blue", "Red", "White", "Custom" }, "Custom", {
 					Width = 250,
 				}),
@@ -116,7 +116,7 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 				}),
 				UI.Switch("Harvest At Percentage", "planters_nectar_harvest_at_percentage", false),
 				UI.Slider("Harvest At", "planters_nectar_harvest_at", 1, 100, 100),
-				UI.Switch("Harvest After Time", "planters_nectar_harvest_after_time", true),
+				UI.Switch("Harvest After Time", "planters_nectar_harvest_after_time", false),
 				UI.Slider("Time To Harvest (hours)", "planters_nectar_time_to_harvest", 1, 6, 2),
 			}
 

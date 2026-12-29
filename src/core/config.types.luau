@@ -205,7 +205,7 @@ export type StateConfig = {
 	quest_stickers: boolean,
 	quest_stickers_bees: boolean,
 	quest_stickers_clear: boolean,
-	quest_stickers_keep_rare: boolean,
+	quest_stickers_discard_rare: boolean,
 	quest_feed_bees: boolean,
 	quest_level_bees: boolean,
 	quest_treats: boolean,

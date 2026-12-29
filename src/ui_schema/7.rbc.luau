@@ -31,7 +31,7 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 		UI.Slider("Minimum Round (Precision)", "rbc_precise_min", 1, 15, 5),
 		UI.Switch("Reroll Bees For Digital", "rbc_reroll_bees", false),
 		UI.Slider("Maximum Rerolls (Bees)", "rbc_reroll_bees_max", 0, 5, 2),
-		UI.Switch("Kill Gold Cogmowers", "rbc_gold_cog", true),
+		UI.Switch("Kill Gold Cogmowers", "rbc_gold_cog", false),
 		UI.Slider("Maximum Round (Gold Cog)", "rbc_gold_cog_max", 1, 22, 6),
 		UI.Switch("Auto Use Materials", "rbc_materials", false),
 		UI.Button("Configure Materials (RBC)", "rbc_materials_open"),
@@ -91,7 +91,7 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Upgrade Settings", {
-		UI.Switch("Buy Cog Upgrades", "rbc_cog_upgrades", true),
+		UI.Switch("Buy Cog Upgrades", "rbc_cog_upgrades", false),
 		UI.Switch("Reroll After Buying", "rbc_reroll_upgrades", false),
 		UI.Slider("Maximum Rerolls (Upgrades)", "rbc_reroll_upgrades_max", 0, 5, 2),
 		UI.Switch("Buy Custom Upgrades", "rbc_upgrades", false),

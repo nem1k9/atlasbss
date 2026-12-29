@@ -5,7 +5,7 @@ const QuestNpcs = require("@s/utils/constants/quest_npcs")
 
 const xmas_toggles = {}
 for i, npc in QuestNpcs.List do
-	xmas_toggles[i] = UI.Switch(`Do {npc.Name}`, `quest_xmas_{npc.Key}`, true)
+	xmas_toggles[i] = UI.Switch(`Do {npc.Name}`, `quest_xmas_{npc.Key}`, false)
 end
 
 return UI.Tab("Quests", "rbxassetid://10709781824", {
@@ -41,26 +41,26 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 				"Gumdrops",
 			}, "Gumdrops"),
 
-			UI.Switch("Farm Pollen And Honey", "quest_pollen", true),
-			UI.Switch("Farm Goo", "quest_goo", true),
-			UI.Switch("Farm Mobs", "quest_mobs", true),
+			UI.Switch("Farm Pollen And Honey", "quest_pollen", false),
+			UI.Switch("Farm Goo", "quest_goo", false),
+			UI.Switch("Farm Mobs", "quest_mobs", false),
 			UI.Switch(
 				"Farm Ants",
 				"quest_ants",
 				false,
 				{ Tooltip = "This uses the settings in Combat > Ant Challenge" }
 			),
-			UI.Switch("Farm Tokens And Items", "quest_tokens", true),
-			UI.Switch("Farm Rage Tokens", "quest_rage_tokens", true),
-			UI.Switch("Farm Puffshrooms", "quest_puffs", true),
-			UI.Switch("Farm Sprouts", "quest_sprouts", true),
-			UI.Switch("Farm Lobs", "quest_lobs", true),
-			UI.Switch("Farm Flames", "quest_flames", true),
-			UI.Switch("Do Stick Bug Challenge", "quest_stickbug_challenge", true, {
+			UI.Switch("Farm Tokens And Items", "quest_tokens", false),
+			UI.Switch("Farm Rage Tokens", "quest_rage_tokens", false),
+			UI.Switch("Farm Puffshrooms", "quest_puffs", false),
+			UI.Switch("Farm Sprouts", "quest_sprouts", false),
+			UI.Switch("Farm Lobs", "quest_lobs", false),
+			UI.Switch("Farm Flames", "quest_flames", false),
+			UI.Switch("Do Stick Bug Challenge", "quest_stickbug_challenge", false, {
 				Tooltip = "Uses the free entry and joins other challenges. Never pays with tickets",
 			}),
-			UI.Switch("Chase Fireflies", "quest_fireflies", true),
-			UI.Switch("Do Rune Anomalies", "quest_runes", true),
+			UI.Switch("Chase Fireflies", "quest_fireflies", false),
+			UI.Switch("Do Rune Anomalies", "quest_runes", false),
 
 			UI.Switch("Farm Petals", "quest_petals", false),
 			UI.Switch(
@@ -124,11 +124,11 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			UI.Switch("Farm Fields For Bee Stickers", "quest_stickers_bees", false, {
 				Tooltip = "Farms where your bees can find the sticker when nothing else is left to do. This can take very long",
 			}),
-			UI.Switch("Clear Other Wall Stickers", "quest_stickers_clear", true, {
+			UI.Switch("Clear Other Wall Stickers", "quest_stickers_clear", false, {
 				Tooltip = "Picks up and discards wall stickers that no quest needs so new ones can appear. Never discards stickers you already had",
 			}),
-			UI.Switch("Keep Rare Stickers", "quest_stickers_keep_rare", true, {
-				Tooltip = "Rare wall stickers are picked up but not discarded",
+			UI.Switch("Discard Rare Stickers", "quest_stickers_discard_rare", false, {
+				Tooltip = "Rare wall stickers are kept while this is off",
 			}),
 		}, { Right = true }),
 
@@ -167,8 +167,8 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			UI.Switch("Give Presents", "quest_presents", false, {
 				Tooltip = "Uses the presents you have to get ornaments from the bears",
 			}),
-			UI.Switch("Defeat Snowbear", "quest_snowbear", true),
-			UI.Switch("Do Robo Bear Challenge Tasks", "quest_rbc", true, {
+			UI.Switch("Defeat Snowbear", "quest_snowbear", false),
+			UI.Switch("Do Robo Bear Challenge Tasks", "quest_rbc", false, {
 				Tooltip = "Picks what quests need during RBC. Auto RBC also needs to be enabled",
 			}),
 			UI.Label("The other tasks use the settings in Quests > Quest Settings"),

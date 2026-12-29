@@ -65,8 +65,8 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}),
 
 	UI.Folder("Monsters", {
-		UI.Switch("Auto Avoid Mobs", "avoid_mobs", true),
-		UI.Switch("Auto Kill Aphid", "aphid", true),
+		UI.Switch("Auto Avoid Mobs", "avoid_mobs", false),
+		UI.Switch("Auto Kill Aphid", "aphid", false),
 		UI.Switch("Auto Kill Ladybug", "ladybug", false),
 		UI.Switch("Auto Kill Rhino Beetle", "beetle", false),
 		UI.Switch("Auto Kill Spider", "spider", false),
@@ -109,7 +109,7 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	--todo pathfinding commando chick
 	--[[ UI.Folder("Commando Chick", {
 		UI.Switch("Auto Kill Commando Chick", "commando", false),
-		UI.Switch("Respawn When Shell", "commando_shell", true),
+		UI.Switch("Respawn When Shell", "commando_shell", false),
 		UI.Switch("Help Alt", "commando_help", false),
 		--todo alt whitelist
 	}), ]]

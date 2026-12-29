@@ -27,6 +27,7 @@ const GateReqs = {}
 const activatables_fns = {
 	Hives = require(Activatables.Hives),
 	NPCs = require(Activatables.NPCs),
+	Runes = require(Activatables.Runes),
 	Shops = require(Activatables.Shops),
 	Toys = require(Activatables.Toys),
 }
@@ -178,6 +179,11 @@ return {
 	LocalAnimation = LocalAnimation,
 	CreateLocalFlyingEntity = CreateLocalFlyingEntity,
 	FlyingEntitiesByID = debug.getupvalue(require(ReplicatedStorage.LocalFlyingEntity).new, 1),
+
+	--for rune anomalies
+	Runes = require(ReplicatedStorage.Runes),
+	LocalRunes = require(ReplicatedStorage.LocalRunes),
+	LocalRunesScript = ReplicatedStorage.LocalRunes,
 
 	--for planters
 	GetPlanters = GetPlanters,

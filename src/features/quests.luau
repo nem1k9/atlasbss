@@ -83,7 +83,8 @@ export type StateQuests = {
 		WallStickers: boolean?,
 		Runes: { [string]: boolean? },
 		Tenacious: boolean?,
-		Rbc: { { Kind: string, Name: string } },
+		--- The tasks as they are in the game, rbc_wants reads them
+		Rbc: { any },
 	},
 }
 
@@ -213,7 +214,7 @@ const function add_action(quest: QuestData, action: QuestTasks.QuestAction, task
 	elseif kind == "Stick Bug" then
 		wanted.StickBug = true
 	elseif kind == "RBC" then
-		table.insert(wanted.Rbc, assert(action.Rbc))
+		table.insert(wanted.Rbc, task_info)
 	elseif kind == "Mob" and action.MonsterType == "Windy Bee" then
 		wanted.Windy = true
 	elseif kind == "Puffshrooms" then

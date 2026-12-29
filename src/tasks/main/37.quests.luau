@@ -102,6 +102,7 @@ const function get_target(quest: Types.QuestData): string
 end
 
 const Happenings = require("@s/features/happenings")
+const RbcWants = require("@s/features/rbc_wants")
 const FlowersToggle = require("@s/listeners/events/flowers")
 const SproutsToggle = require("@s/listeners/events/sprouts")
 local had_leaves: boolean?
@@ -128,6 +129,11 @@ const function update_listeners()
 		["Bamboo Shoots"] = any_rune or runes["Bamboo Shoots"],
 	})
 	Happenings.Wanted.Tenacious = StateQuests.Wanted.Tenacious
+
+	RbcWants.Clear()
+	for _, task_info in StateQuests.Wanted.Rbc do
+		RbcWants.Add(task_info)
+	end
 
 	if StateQuests.Wanted.StickBug then
 		Manager.EnabledTasks.stickbug = true

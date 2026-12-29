@@ -15,6 +15,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Auto Rejoin", "auto_rejoin", false),
 		UI.TextBox("Script URL After Rejoining", "rejoin_url", nil, {
 			Indent = true,
+			Local = true, --it runs this script, so only the player can change it
 			ShowIf = { Id = "auto_rejoin" },
 		}),
 		UI.Switch("Stuck Recovery", "stuck_recovery", false, {
@@ -24,7 +25,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",
 		}),
-		UI.Button("Open Changelogs", "changelogs_open"),
+		UI.Button("Open Changelogs", "changelogs_open", { Local = true }),
 	}, { Enabled_D = true }),
 
 	UI.Folder("User Interface", {

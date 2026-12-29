@@ -8,7 +8,7 @@ export type MonthlyReward = {
 }
 
 --the server doesn't share these, they are from the wiki and the times are estimates
-const Rewards: { readMonthlyReward } = {}
+const Rewards: { MonthlyReward } = {}
 
 const function add(id: string, planter: string, name: string, fields: { string }, days: number)
 	table.insert(Rewards, { ID = id, Planter = planter, Name = name, Fields = fields, Days = days })

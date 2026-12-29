@@ -53,7 +53,7 @@ end
 
 --- Call this after a fully grown planter was harvested. Returns the names of the collected rewards
 const function Harvested(
-	rewards: { readReward },
+	rewards: { Reward },
 	state: RewardState,
 	planter: string,
 	field: string,
@@ -93,7 +93,7 @@ const function Harvested(
 end
 
 --- Rewards that can be collected, the ones that are started already come first
-const function Ready(rewards: { readReward }, state: RewardState, now: number): { Reward }
+const function Ready(rewards: { Reward }, state: RewardState, now: number): { Reward }
 	const started, rest = {}, {}
 	for _, reward in rewards do
 		if TimeLeft(reward, state, now) == 0 then

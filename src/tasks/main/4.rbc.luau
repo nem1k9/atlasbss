@@ -40,6 +40,7 @@ const GOLD_COG_TIME = 150
 --it can belong to another player, then it never dies
 const GOLD_COG_MAX_CHASE = 60
 const UNKNOWN_MENU_TIME = 5
+const NO_ROUND_TIME = 10
 const TOY_RETRY_TIME = 180
 --left over cogs are lost, but drives get more expensive with each one
 const DRIVE_HONEY_SHARE = 0.01
@@ -57,6 +58,8 @@ local others_can_run = false
 local next_pass = 0
 local notified: string?
 local unknown_since: number?
+local no_round_since: number?
+local quitting = false
 
 const function wait_for(seconds: number, let_others_run: boolean?)
 	next_action = os.clock() + seconds
@@ -86,6 +89,23 @@ const function menu_open(): boolean
 	return get_prompt() ~= nil
 end
 
+const function get_round_box(): GuiObject?
+	const box = ScreenGui:FindFirstChild("RBChallengeInfo", true)
+	return if box and box:IsA("GuiObject") and box.Visible then box else nil
+end
+
+--- After rejoining between two rounds the data can still say that one is running
+const function round_missing(now: number): boolean
+	if StateRBC.RoundStart or get_round_box() then
+		no_round_since = nil
+		return false
+	end
+
+	const since = no_round_since or now
+	no_round_since = since
+	return now - since > NO_ROUND_TIME
+end
+
 --- Seconds since the round started
 const function get_elapsed(): number
 	const start = StateRBC.RoundStart
@@ -94,7 +114,7 @@ const function get_elapsed(): number
 	end
 
 	--the script was started during the round
-	const box = ScreenGui:FindFirstChild("RBChallengeInfo", true)
+	const box = get_round_box()
 	const label = if box then box:FindFirstChild("TimeLabel", true) else nil
 	const left = if label and label:IsA("TextLabel") then RBC.ParseTimer(label.Text) else nil
 	return if left then ROUND_TIME - left else ROUND_TIME
@@ -346,7 +366,7 @@ const function digital_inactive(data: Types.ClientStatCache, challenge: Types.RB
 end
 
 const function choose_bee(data: Types.ClientStatCache, challenge: Types.RBCChallenge)
-	const active = challenge.ActiveBees or {}
+	const active = (challenge.ActiveBees or {}) :: any
 	const choice, digital = RBC.ChooseBee(StateRBC.Options, StateConfig.rbc_preset, {
 		get = function(option)
 			const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
@@ -478,13 +498,12 @@ const drive_times: { [string]: number? } = {}
 const function buy_drive(data: Types.ClientStatCache, ending: boolean): boolean
 	const honey = Player.CoreStats.Honey.Value
 	const max_honey = if ending then honey * DRIVE_HONEY_SHARE else honey
-	const retry = if ending then 5 else 60
 
 	for _, name in { "Glitched", "Blue", "Red", "White" } do
 		const last = drive_times[name]
 		if
 			StateConfig.rbc_buy_drives[name]
-			and (not last or os.clock() - last > retry)
+			and (not last or os.clock() - last > 60)
 			and RBC.CanBuyDrive(name, data, max_honey, if ending then 5 else 1)
 		then
 			drive_times[name] = os.clock()
@@ -496,7 +515,10 @@ const function buy_drive(data: Types.ClientStatCache, ending: boolean): boolean
 					Category = "Bundle",
 					Amount = 1,
 				}
-				Event.ItemPackageEvent("Purchase", purchase)
+				--the next one doesn't have to wait
+				if Event.ItemPackageEvent("Purchase", purchase) and ending then
+					drive_times[name] = nil
+				end
 			end
 
 			wait_for(1)
@@ -679,6 +701,7 @@ const function play_round(
 	if StateConfig.rbc_quit_at_round and RBC.Completed(challenge, false) >= StateConfig.rbc_disable_at_round_min then
 		status("Quitting RBC")
 		Event.RoboBearRoundEnd(true)
+		quitting = true
 		wait_for(3)
 		return false
 	end
@@ -775,9 +798,16 @@ Manager.Add("rbc", function(context)
 
 		RBC.ClearMenu()
 		status("RBC is over, claiming the rewards")
+		no_round_since = nil
 		Event.RoboBearClaimRewards()
 		Remotes.CloseRBCPrompt()
 		wait_for(3)
+
+		if quitting and StateConfig.rbc_disable_at_round then
+			notify("Quit the challenge, turned Auto RBC off")
+			Config.Set("rbc_enabled", false)
+		end
+		quitting = false
 		return false
 	end
 
@@ -843,7 +873,7 @@ Manager.Add("rbc", function(context)
 		return false
 	end
 
-	if challenge and running then
+	if challenge and running and not round_missing(now) then
 		return play_round(context, data, challenge)
 	end
 

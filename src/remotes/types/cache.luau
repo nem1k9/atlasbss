@@ -72,7 +72,6 @@ export type BeequipFile = {
 export type ClientStatCache = {
 	RoboChallenges: { ActiveChallenge: RBCChallenge?, HighestRound: number? }?,
 	HiveCombos: { Active: { any }? }?,
-	Totals: { Bundles: CacheNumberMap? }?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Beequips: {
@@ -126,7 +125,7 @@ export type ClientStatCache = {
 			LastActivateTime: number,
 		},
 	},
-	Totals: { GBCRem: number? },
+	Totals: { GBCRem: number?, Bundles: CacheNumberMap? },
 	SystemTimes: CacheNumberMap,
 	ToyTimes: CacheNumberMap,
 	ToyPlaytimes: CacheNumberMap?,

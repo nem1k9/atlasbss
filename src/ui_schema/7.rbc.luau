@@ -23,7 +23,9 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 			{ Tooltip = "This is useful for when you want to do the next round manually" }
 		),
 		UI.Slider("Minimum Round", "rbc_disable_at_round_min", 4, 25, 15),
-		UI.Switch("Auto Buy Robo Pass", "rbc_buy_pass", false),
+		UI.Switch("Auto Buy Robo Pass", "rbc_buy_pass", false, {
+			Tooltip = "Costs tickets, only when you have no passes left",
+		}),
 		UI.Slider("Purchase Cooldown (mins)", "rbc_pass_cooldown", 0, 120, 0),
 		UI.Switch("Maintain 10x Precision", "rbc_precise", false, { Remote = true }),
 		UI.Slider("Minimum Round (Precision)", "rbc_precise_min", 1, 15, 5),
@@ -37,11 +39,21 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 	}, { Enabled = true }),
 
 	UI.Folder("Toys", {
-		UI.Switch("Auto Boosters", "rbc_boosters", false),
-		UI.Switch("Only Use Boosters During RBC", "rbc_booster_srbc", false, { Indent = true }), --todo check what this was
+		UI.Switch("Auto Boosters", "rbc_boosters", false, {
+			Tooltip = "Uses the field booster of the preset between rounds",
+		}),
+		UI.Switch("Only Use Boosters During RBC", "rbc_booster_srbc", false, {
+			Indent = true,
+			Tooltip = "The boosters in the Toys tab wait for the round below",
+		}),
 		UI.Slider("Minimum Round (Boosters)", "rbc_boosters_round", 1, 25, 20),
-		UI.Switch("Auto Sticker Stacker", "rbc_stacker", false),
-		UI.Switch("Only Use Stacker During RBC", "rbc_stacker_rbc", false, { Indent = true }), --todo check what this was
+		UI.Switch("Auto Sticker Stacker", "rbc_stacker", false, {
+			Tooltip = "Uses up the stickers or tickets chosen in the Toys tab",
+		}),
+		UI.Switch("Only Use Stacker During RBC", "rbc_stacker_rbc", false, {
+			Indent = true,
+			Tooltip = "The sticker stacker in the Toys tab waits for the round below",
+		}),
 		UI.Slider("Minimum Round (Stacker)", "rbc_stacker_round", 1, 25, 20),
 	}, { Enabled_D = true }),
 

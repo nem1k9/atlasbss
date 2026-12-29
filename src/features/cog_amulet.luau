@@ -24,14 +24,14 @@ export type AmuletStat = {
 	read AnyColor: boolean?,
 }
 
-const function stat(
-	name: string,
-	id: string,
-	type: string,
-	max: number,
-	extra: { Color: string?, Tag: string?, AnyColor: boolean? }?
-): AmuletStat
-	const options = extra or {}
+type StatOptions = {
+	Color: string?,
+	Tag: string?,
+	AnyColor: boolean?,
+}
+
+const function stat(name: string, id: string, type: string, max: number, extra: StatOptions?): AmuletStat
+	const options: StatOptions = extra or {}
 	return {
 		Name = name,
 		ID = "amulet_cog_" .. id,

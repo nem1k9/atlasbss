@@ -19,7 +19,7 @@ const function find_cog(rewards: unknown): CogAmulet.Amulet?
 		return nil
 	end
 
-	for _, reward in rewards do
+	for _, reward: any in rewards :: { any } do
 		if
 			type(reward) == "table"
 			and reward.Category == "Amulet"
@@ -27,7 +27,7 @@ const function find_cog(rewards: unknown): CogAmulet.Amulet?
 			and type(reward.Mods) == "table"
 			and CogAmulet.IsCog(reward.Type)
 		then
-			return reward :: any
+			return reward
 		end
 	end
 	return nil
@@ -51,8 +51,8 @@ const function on_offer(rewards: unknown, amulets: unknown)
 		return
 	end
 
-	const old = if type(amulets) == "table" then amulets.Cog else nil
-	const accept = CogAmulet.Decide(new, old :: any, {
+	const old = if type(amulets) == "table" then (amulets :: any).Cog else nil
+	const accept = CogAmulet.Decide(new, old, {
 		keep_old = Config.State.amulet_cog_old,
 		weights = get_weights(),
 	})

@@ -7,7 +7,7 @@ const GuiService = Services.GuiService
 const TeleportService = Services.TeleportService :: any
 
 const MAX_DELAY = 60
-const DEFAULT_URL = "https://github.com/Chris12089/atlasbss/releases/latest/download/script.luau"
+const DEFAULT_URL = "https://github.com/Chris12089/atlasbss/releases/download/v1.3.0/script.luau"
 
 -- not saved in the config, importing the config of someone else must not be able to run their script
 const URL_PATH = "atlas/_rejoin_url.txt"

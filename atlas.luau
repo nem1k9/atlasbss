@@ -49307,7 +49307,7 @@ ab.Folder("Badges", {
 	}),
 	ab.NavBar("Tokens", {
 		ab.Folder("Tokens", {
-			ab.Switch("Farm Digital Smiley", "smiley", true, { Settings = "smiley_open" }),
+			ab.Switch("Farm Digital Smiley", "smiley", false, { Settings = "smiley_open" }),
 			ab.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 ab.Switch("Farm Honey Tokens", "honey_tokens", false),
@@ -49319,22 +49319,22 @@ ab.Switch("Farm Honey Tokens", "honey_tokens", false),
 		}, { Enabled = true }),
 
 ab.Folder("Farm Settings", {
-			ab.Switch("Auto Gummy Star", "gummy_star", true),
+			ab.Switch("Auto Gummy Star", "gummy_star", false),
 
 ab.Switch("Farm Blooms", "blooms", false, { Settings = "blooms_open" }),
-			ab.Switch("Farm Petals", "petals", true, { Settings = "petals_open" }),
-			ab.Switch("Farm Lobs", "lobs", true, { Settings = "lobs_open" }),
+			ab.Switch("Farm Petals", "petals", false, { Settings = "petals_open" }),
+			ab.Switch("Farm Lobs", "lobs", false, { Settings = "lobs_open" }),
 
 ab.Switch("Farm Fuzz Bombs", "fuzzbombs", false),
 			ab.Switch("Farm Leaves", "leaves", false),
 			ab.Switch("Farm Marks", "marks", false),
 
-ab.Switch("Farm Under Clouds", "clouds", true),
+ab.Switch("Farm Under Clouds", "clouds", false),
 			ab.Switch("Farm Under Balloons", "balloons", false),
 		}, { Right = true, Enabled_D = true }),
 
 ab.Folder("Red", {
-			ab.Switch("Auto Scorching Star (0 = no limit)", "scorching", true),
+			ab.Switch("Auto Scorching Star (0 = no limit)", "scorching", false),
 			ab.Slider("Maximum Scorching Score", "scorching_score", 0, 250, 250, {
 				Indent = true,
 				ShowIf = { Id = "scorching" },
@@ -49347,9 +49347,9 @@ ab.Switch("Auto Line Up X-Flame (When >= 18)", "xflame", false),
 			}),
 
 ab.Switch("Farm Fires", "flames", false),
-			ab.Switch("Farm Precise", "precise", true),
+			ab.Switch("Farm Precise", "precise", false),
 
-ab.Switch("Farm Precise Mark", "precise_mark", true, {
+ab.Switch("Farm Precise Mark", "precise_mark", false, {
 				Indent = true,
 				ShowIf = { Id = "precise" },
 			}),
@@ -49360,25 +49360,25 @@ ab.Switch("Farm Precise Mark", "precise_mark", true, {
 		}, { Enabled_D = true }),
 
 ab.Folder("Blue", {
-			ab.Switch("Auto Pop Star", "pop_star", true),
+			ab.Switch("Auto Pop Star", "pop_star", false),
 			ab.Switch("Farm Bubbles", "bubbles", false),
 			ab.Switch("Prioritise Golden Bubbles", "bubbles_gold", false, { Indent = true }),
 		}, { Enabled_D = true }),
 
 ab.Folder("Coconuts & Showers", {
-			ab.Switch("Farm Combo Coconuts", "combo", true),
+			ab.Switch("Farm Combo Coconuts", "combo", false),
 			ab.Switch("Change Field (Alt)", "combo_field", false, { Indent = true }),
 			ab.Slider("Maximum Combo Amount", "combo_amount", 1, 100, 100),
 			ab.Label"Set this to 100 to always farm",
 
-ab.Switch("Farm Coconuts", "coconuts", true),
-			ab.Switch("Farm Showers", "showers", true),
+ab.Switch("Farm Coconuts", "coconuts", false),
+			ab.Switch("Farm Showers", "showers", false),
 		}, { Right = true, Enabled_D = true }),
 	}),
 
 ab.NavBar("Convert", {
 		ab.Folder("Convert Settings", {
-			ab.Switch("Convert Honey", "convert_honey", true),
+			ab.Switch("Convert Honey", "convert_honey", false),
 			ab.Slider("Convert Honey At", "convert_honey_at", 1, 100, 100, {
 				Indent = true,
 				ShowIf = { Id = "convert_honey" },
@@ -49390,7 +49390,7 @@ ab.Switch("Wait Before Converting", "convert_wait", false),
 				ShowIf = { Id = "convert_wait" },
 			}),
 
-ab.Switch("Stand In Precise Crosshair", "convert_precise_stand", true),
+ab.Switch("Stand In Precise Crosshair", "convert_precise_stand", false),
 			ab.Slider("Stand In Precise Crosshair At", "convert_precise_stand_at", 1, 100, 75, {
 				Indent = true,
 				ShowIf = { Id = "convert_precise_stand" },
@@ -49481,7 +49481,7 @@ ab.NavBar("Sprouts & Puffs", {
 ab.Switch("Auto Plant Sprouts", "sprouts_plant", false),
 			ab.Switch("Day Only", "sprouts_plant_day", false, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
 			ab.Switch("Night Only", "sprouts_plant_night", false, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
-			ab.Switch("Collect Tokens", "sprouts_collect", true, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
+			ab.Switch("Collect Tokens", "sprouts_collect", false, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
 			ab.TextBox("Amount To Plant", "sprouts_amount", nil, {
 				Number = true,
 				Clear = true,
@@ -49588,8 +49588,8 @@ ab.Folder("Bosses", {
 	}),
 
 ab.Folder("Monsters", {
-		ab.Switch("Auto Avoid Mobs", "avoid_mobs", true),
-		ab.Switch("Auto Kill Aphid", "aphid", true),
+		ab.Switch("Auto Avoid Mobs", "avoid_mobs", false),
+		ab.Switch("Auto Kill Aphid", "aphid", false),
 		ab.Switch("Auto Kill Ladybug", "ladybug", false),
 		ab.Switch("Auto Kill Rhino Beetle", "beetle", false),
 		ab.Switch("Auto Kill Spider", "spider", false),
@@ -49692,7 +49692,7 @@ local ae = a.z()
 
 local af = {}
 for ag, ah in ae.List do
-	af[ag] = ab.Switch(`Do {ah.Name}`, `quest_xmas_{ah.Key}`, true)
+	af[ag] = ab.Switch(`Do {ah.Name}`, `quest_xmas_{ah.Key}`, false)
 end
 
 return ab.Tab("Quests", "rbxassetid://10709781824", {
@@ -49728,26 +49728,26 @@ ab.Dropdown("Goo Method", "quest_goo_method", {
 				"Gumdrops",
 			}, "Gumdrops"),
 
-ab.Switch("Farm Pollen And Honey", "quest_pollen", true),
-			ab.Switch("Farm Goo", "quest_goo", true),
-			ab.Switch("Farm Mobs", "quest_mobs", true),
+ab.Switch("Farm Pollen And Honey", "quest_pollen", false),
+			ab.Switch("Farm Goo", "quest_goo", false),
+			ab.Switch("Farm Mobs", "quest_mobs", false),
 			ab.Switch(
 				"Farm Ants",
 				"quest_ants",
 				false,
 				{ Tooltip = "This uses the settings in Combat > Ant Challenge" }
 			),
-			ab.Switch("Farm Tokens And Items", "quest_tokens", true),
-			ab.Switch("Farm Rage Tokens", "quest_rage_tokens", true),
-			ab.Switch("Farm Puffshrooms", "quest_puffs", true),
-			ab.Switch("Farm Sprouts", "quest_sprouts", true),
-			ab.Switch("Farm Lobs", "quest_lobs", true),
-			ab.Switch("Farm Flames", "quest_flames", true),
-			ab.Switch("Do Stick Bug Challenge", "quest_stickbug_challenge", true, {
+			ab.Switch("Farm Tokens And Items", "quest_tokens", false),
+			ab.Switch("Farm Rage Tokens", "quest_rage_tokens", false),
+			ab.Switch("Farm Puffshrooms", "quest_puffs", false),
+			ab.Switch("Farm Sprouts", "quest_sprouts", false),
+			ab.Switch("Farm Lobs", "quest_lobs", false),
+			ab.Switch("Farm Flames", "quest_flames", false),
+			ab.Switch("Do Stick Bug Challenge", "quest_stickbug_challenge", false, {
 				Tooltip = "Uses the free entry and joins other challenges. Never pays with tickets",
 			}),
-			ab.Switch("Chase Fireflies", "quest_fireflies", true),
-			ab.Switch("Do Rune Anomalies", "quest_runes", true),
+			ab.Switch("Chase Fireflies", "quest_fireflies", false),
+			ab.Switch("Do Rune Anomalies", "quest_runes", false),
 
 ab.Switch("Farm Petals", "quest_petals", false),
 			ab.Switch(
@@ -49811,11 +49811,11 @@ ab.Folder("Sticker Quests", {
 			ab.Switch("Farm Fields For Bee Stickers", "quest_stickers_bees", false, {
 				Tooltip = "Farms where your bees can find the sticker when nothing else is left to do. This can take very long",
 			}),
-			ab.Switch("Clear Other Wall Stickers", "quest_stickers_clear", true, {
+			ab.Switch("Clear Other Wall Stickers", "quest_stickers_clear", false, {
 				Tooltip = "Picks up and discards wall stickers that no quest needs so new ones can appear. Never discards stickers you already had",
 			}),
-			ab.Switch("Keep Rare Stickers", "quest_stickers_keep_rare", true, {
-				Tooltip = "Rare wall stickers are picked up but not discarded",
+			ab.Switch("Discard Rare Stickers", "quest_stickers_discard_rare", false, {
+				Tooltip = "Rare wall stickers are kept while this is off",
 			}),
 		}, { Right = true }),
 
@@ -49854,8 +49854,8 @@ ab.Folder("Beesmas Tasks", {
 			ab.Switch("Give Presents", "quest_presents", false, {
 				Tooltip = "Uses the presents you have to get ornaments from the bears",
 			}),
-			ab.Switch("Defeat Snowbear", "quest_snowbear", true),
-			ab.Switch("Do Robo Bear Challenge Tasks", "quest_rbc", true, {
+			ab.Switch("Defeat Snowbear", "quest_snowbear", false),
+			ab.Switch("Do Robo Bear Challenge Tasks", "quest_rbc", false, {
 				Tooltip = "Picks what quests need during RBC. Auto RBC also needs to be enabled",
 			}),
 			ab.Label"The other tasks use the settings in Quests > Quest Settings",
@@ -49939,7 +49939,7 @@ for d = 1, 4 do
 		)
 	end
 
-table.insert(c, ac.Switch("Harvest At Percentage", b .. "harvest_at_percentage", true))
+table.insert(c, ac.Switch("Harvest At Percentage", b .. "harvest_at_percentage", false))
 	table.insert(c, ac.Slider("Harvest At", b .. "harvest_at", 1, 100, 100))
 	table.insert(c, ac.Switch("Harvest After Time", b .. "harvest_after_time", false))
 	table.insert(c, ac.Slider("Time To Harvest (hours)", b .. "time_to_harvest", 1, 16, 4))
@@ -49952,7 +49952,7 @@ end
 local function ak(b)
 	local c = `planters_cycles_cycle{b}_`
 	local d= {
-		ac.Switch("Harvest At Percentage", c .. "harvest_at_percentage", true),
+		ac.Switch("Harvest At Percentage", c .. "harvest_at_percentage", false),
 		ac.Slider("Harvest At", c .. "harvest_at", 1, 100, 100),
 		ac.Switch("Harvest After Time", c .. "harvest_after_time", false),
 		ac.Slider("Time To Harvest (hours)", c .. "time_to_harvest", 1, 6, 2),
@@ -49995,7 +49995,7 @@ ac.Folder(
 			local b= {
 				ac.Switch("Farm In Field", "planters_nectar_farm_field", false),
 				ac.Switch("Don't Harvest Smoking", "planters_nectar_ignore_smoking", false),
-				ac.Switch("Ignore Field Degradation", "planters_nectar_ignore_field_degradation", true),
+				ac.Switch("Ignore Field Degradation", "planters_nectar_ignore_field_degradation", false),
 				ac.Dropdown("Preset", "planters_nectar_preset", { "Blue", "Red", "White", "Custom" }, "Custom", {
 					Width = 250,
 				}),
@@ -50011,7 +50011,7 @@ ac.Folder(
 				}),
 				ac.Switch("Harvest At Percentage", "planters_nectar_harvest_at_percentage", false),
 				ac.Slider("Harvest At", "planters_nectar_harvest_at", 1, 100, 100),
-				ac.Switch("Harvest After Time", "planters_nectar_harvest_after_time", true),
+				ac.Switch("Harvest After Time", "planters_nectar_harvest_after_time", false),
 				ac.Slider("Time To Harvest (hours)", "planters_nectar_time_to_harvest", 1, 6, 2),
 			}
 
@@ -50179,7 +50179,7 @@ ab.Folder("Wind Shrine", {
 	ab.NavBar("Items", {
 		ab.Folder("Stickers", {
 			ab.Switch("Auto Sticker Stacker", "stacker", false),
-			ab.Switch("Use Tickets If No Sticker", "stacker_tickets", true),
+			ab.Switch("Use Tickets If No Sticker", "stacker_tickets", false),
 			ab.Button("Configure Stickers", "sticker_stacker_open"),
 
 ab.Switch("Auto Discard Stickers", "stacker_discard", false, {
@@ -50269,7 +50269,7 @@ return ab.Tab("RBC", "rbxassetid://113324128574355", {
 		ab.Slider("Minimum Round (Precision)", "rbc_precise_min", 1, 15, 5),
 		ab.Switch("Reroll Bees For Digital", "rbc_reroll_bees", false),
 		ab.Slider("Maximum Rerolls (Bees)", "rbc_reroll_bees_max", 0, 5, 2),
-		ab.Switch("Kill Gold Cogmowers", "rbc_gold_cog", true),
+		ab.Switch("Kill Gold Cogmowers", "rbc_gold_cog", false),
 		ab.Slider("Maximum Round (Gold Cog)", "rbc_gold_cog_max", 1, 22, 6),
 		ab.Switch("Auto Use Materials", "rbc_materials", false),
 		ab.Button("Configure Materials (RBC)", "rbc_materials_open"),
@@ -50329,7 +50329,7 @@ ab.Switch("Reroll If Hive Color Not Met", "rbc_reroll_quests", false),
 	}, { Right = true, Enabled_D = true }),
 
 ab.Folder("Upgrade Settings", {
-		ab.Switch("Buy Cog Upgrades", "rbc_cog_upgrades", true),
+		ab.Switch("Buy Cog Upgrades", "rbc_cog_upgrades", false),
 		ab.Switch("Reroll After Buying", "rbc_reroll_upgrades", false),
 		ab.Slider("Maximum Rerolls (Upgrades)", "rbc_reroll_upgrades_max", 0, 5, 2),
 		ab.Switch("Buy Custom Upgrades", "rbc_upgrades", false),
@@ -50403,16 +50403,16 @@ return ab.Tab("Webhook", "rbxassetid://10723426722", {
 	}, { Enabled = true }),
 
 ab.Folder("Webhook Settings", {
-		ab.Switch("Send Balloon Pollen", "webhook_balloon", true),
-		ab.Switch("Send Nectars", "webhook_nectars", true),
-		ab.Switch("Send Planters", "webhook_planters", true),
-		ab.Switch("Send Items", "webhook_items", true),
+		ab.Switch("Send Balloon Pollen", "webhook_balloon", false),
+		ab.Switch("Send Nectars", "webhook_nectars", false),
+		ab.Switch("Send Planters", "webhook_planters", false),
+		ab.Switch("Send Items", "webhook_items", false),
 		ab.Switch("Send Console", "webhook_console", false),
 		ab.Switch("Send Quest Done", "webhook_quest_done", false),
 		ab.Switch("Send Stickers", "webhook_stickers", false),
 		ab.Switch("Send Beequips", "webhook_beequips", false),
-		ab.Switch("Send Digital Bee Drives", "webhook_drives", true),
-		ab.Switch("Send Dapper Bear Shop", "webhook_dappershop", true),
+		ab.Switch("Send Digital Bee Drives", "webhook_drives", false),
+		ab.Switch("Send Dapper Bear Shop", "webhook_dappershop", false),
 		ab.Switch("Send Disconnect", "webhook_disconnect", false),
 		ab.TextBox("Disconnect Ping ID", "webhook_disconnect_id", "", {
 			Indent = true,
@@ -50461,7 +50461,7 @@ ab.Folder("Settings", {
 		ab.Switch("Stuck Recovery", "stuck_recovery", false, {
 			Tooltip = "Skips a task, then resets, when nothing was earned for a few minutes",
 		}),
-		ab.Switch("Enable Websocket", "enable_websocket", true, {
+		ab.Switch("Enable Websocket", "enable_websocket", false, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",
 		}),
@@ -65251,7 +65251,7 @@ if not aR then
 		aQ.Warn(`Could not find the new "{aP.Name}" sticker, it was not discarded`)
 	elseif aP.CosmeticType ~= "Sticker" or an.QuestStickers()[aP.Name] then
 		return
-	elseif ad.quest_stickers_keep_rare and aq.RareOnWalls(aP) then
+	elseif not ad.quest_stickers_discard_rare and aq.RareOnWalls(aP) then
 		aQ.Log(`Kept "{aP.Name}" because it's rare`)
 	else
 		aQ.Log(`Discarded "{aP.Name}", no quest needs it`)

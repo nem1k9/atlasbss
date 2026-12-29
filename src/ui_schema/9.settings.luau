@@ -17,6 +17,9 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Indent = true,
 			ShowIf = { Id = "auto_rejoin" },
 		}),
+		UI.Switch("Stuck Recovery", "stuck_recovery", false, {
+			Tooltip = "Skips a task, then resets, when nothing was earned for a few minutes",
+		}),
 		UI.Switch("Enable Websocket", "enable_websocket", true, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",

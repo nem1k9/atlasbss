@@ -97,7 +97,7 @@ const function Answer(): boolean
 
 		--same calls as the two buttons of the game
 		const text = Remotes.SecureCall(Amulets.ModsDescription, PopUpModule, pending)
-		debug.setupvalue(PopUp.Show, index, nil)
+		pcall(debug.setupvalue, PopUp.Show, index, nil)
 		if take then
 			(Remotes.Event :: any).ClientAcceptAmulet(group, kind, text)
 		else

@@ -29,14 +29,18 @@ OnChange("webhook_graph_url", Webhook.RefreshGraph)
 OnChange("webhook_test", Webhook.Test)
 OnChange("webhook_graph_test", Webhook.TestGraph)
 
-const function connect_website()
+OnChange("website", function()
 	Dashboard.Connect()
-	Website.Connect()
-end
-OnChange("website", connect_website)
-OnChange("website_key", connect_website)
+	Website.Toggle()
+end)
+OnChange("website_key", function(_, _, loaded)
+	if loaded then
+		Website.Toggle()
+	else
+		Website.Connect()
+	end
+end)
 OnChange("website_copy", Website.CopyLink)
-OnChange("website_new_key", Website.NewKey)
 
 OnChange("dashboard", Dashboard.Connect)
 OnChange("dashboard_key", Dashboard.Connect)

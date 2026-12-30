@@ -22,6 +22,8 @@ const CHOICES_SECONDS = 30
 const DEFAULT_SECONDS = 15
 const MAX_RETRY_SECONDS = 300
 const MAX_SAMPLES = 60
+--other configs and other accounts on this device use the same key
+const KEY_PATH = "atlas/_website_key.txt"
 
 type Sample = { t: number, h: number, r: number, p: number, d: { [string]: unknown }? }
 type Command = { id: string, type: string, setting: string, value: unknown }
@@ -33,6 +35,7 @@ end)
 
 local started = false
 local current_key = ""
+local saved_key = ""
 
 local last_log = 0
 local samples: { Sample } = {}
@@ -189,12 +192,13 @@ const function run()
 	local next_push = 0
 	local connected = false
 	local told = false
+	local denied = false
 
 	--another website doesn't know anything yet
 	sections.Forget()
 	last_slow, menu_wanted = -math.huge, true
 
-	while State.Active do
+	while State.Active and not denied do
 		const now = os.clock()
 		tick(now)
 
@@ -208,6 +212,15 @@ const function run()
 					console.Log("Connected to the website")
 				end
 				told = false
+				const key = current_key
+				if key ~= saved_key then
+					saved_key = key
+					pcall(function()
+						-- stylua: ignore
+						if not isfolder("atlas") then makefolder("atlas") end
+						writefile(KEY_PATH, key)
+					end)
+				end
 				delay = math.clamp(Core.Number(answer.next) or DEFAULT_SECONDS, 2, 60)
 
 				if answer.full then
@@ -225,6 +238,11 @@ const function run()
 				if #commands > 0 or answer.full or answer.menu then
 					delay = 1
 				end
+			elseif ok and status == 401 then
+				--trying again doesn't help, a new key starts it again
+				denied = true
+				const notify = assert(State.Notify)
+				notify("Website", "The API key is wrong or old. Copy it from the website again.", { Type = "error" })
 			else
 				--it keeps trying, the same error again would only hide the other lines
 				if not told then
@@ -241,22 +259,11 @@ const function run()
 	end
 end
 
-const function new_key(): string
-	const text = HttpService:GenerateGUID(false) .. HttpService:GenerateGUID(false)
-	return string.lower(string.sub(string.gsub(text, "%W", ""), 1, 40))
-end
-
 const function get_key(): string
 	return string.match(tostring(StateConfig.website_key or ""), "^%s*(.-)%s*$") or ""
 end
 
 const function refresh()
-	--it runs again when the key was set
-	if StateConfig.website and get_key() == "" then
-		Config.Set("website_key", new_key())
-		return
-	end
-
 	const key = if StateConfig.website then get_key() else ""
 	if key == current_key or not State.Active then
 		return
@@ -264,16 +271,34 @@ const function refresh()
 
 	Tasks.Cancel("website")
 	current_key = ""
-	if key == "" then
+	if not StateConfig.website then
 		return
 	elseif not Core.IsKey(key) then
 		const notify = assert(State.Notify)
-		notify("Website", "The key needs 32 to 64 letters and digits. Clear it to get a new one.", { Type = "error" })
+		if key == "" then
+			notify("Website", "Sign in on the website and paste your API key here", { Type = "warning" })
+		else
+			notify("Website", "That is not an API key. Copy it from the website.", { Type = "error" })
+		end
 		return
 	end
 
 	current_key = key
 	Tasks.Add("website", run)
+end
+
+--- A config without a key gets the one that worked the last time
+const function use_saved_key()
+	if not StateConfig.website or get_key() ~= "" then
+		return
+	end
+	const ok, key = pcall(function()
+		return if isfile(KEY_PATH) then readfile(KEY_PATH) else ""
+	end)
+	if ok and Core.IsKey(key) then
+		saved_key = key
+		Config.Set("website_key", key)
+	end
 end
 
 --- Connects or disconnects, depending on the config.
@@ -284,42 +309,31 @@ const function Connect()
 	end
 end
 
+--- For the switch, clearing the key by hand should not bring it back
+const function Toggle()
+	if started then
+		task.defer(function()
+			use_saved_key()
+			refresh()
+		end)
+	end
+end
+
 --- The dashboard has to load the menu before this
 const function Start()
 	started = true
-	Connect()
+	Toggle()
 end
 
---- The key is after the #, browsers don't send that part to anyone
 const function CopyLink()
 	const notify = assert(State.Notify)
-	if not StateConfig.website or not Core.IsKey(get_key()) then
-		notify("Website", "Turn on the website first", { Type = "warning" })
-		return
-	end
-	setclipboard(GetUrl(`#{get_key()}`, "website"))
-	notify("Website", "Copied the link. Anyone who has it can see this account.")
-end
-
-const function NewKey()
-	const notify = assert(State.Notify)
-	const old = get_key()
-	Config.Set("website_key", new_key())
-
-	if Core.IsKey(old) then
-		task.spawn(pcall, request_fn, {
-			Method = "POST",
-			Url = GetUrl("api/push", "website"),
-			Headers = { ["Content-Type"] = "application/json", ["X-Dashboard-Key"] = old },
-			Body = HttpService:JSONEncode({ id = tostring(Player.UserId), forget = true }),
-		})
-	end
-	notify("Website", "The old link stopped working. Copy the new one.")
+	setclipboard(GetUrl("", "website"))
+	notify("Website", "Copied the address. Sign in there and copy your API key.")
 end
 
 return {
 	Start = Start,
 	Connect = Connect,
+	Toggle = Toggle,
 	CopyLink = CopyLink,
-	NewKey = NewKey,
 }

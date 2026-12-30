@@ -16,6 +16,7 @@ const DAY = 86400;
 const REPORT_HOURS = 26;
 const MAX_DETAIL = 6000;
 const MAX_SHARES = 20;
+const MAX_SESSIONS = 20;
 
 // Seconds that are shown, and seconds per point
 const RANGES = { hour: [3600, 60], day: [DAY, 600], week: [7 * DAY, 3600], all: [HISTORY_DAYS * DAY, 7200] };
@@ -26,6 +27,11 @@ const text = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
 const number = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 
+const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const random = (bytes) => hex(crypto.getRandomValues(new Uint8Array(bytes)));
+const hash = async (value) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+
+/** Everything of one person: who it is, the key for the script, and the accounts */
 export class Dashboard extends DurableObject {
 	constructor(ctx, env) {
 		super(ctx, env);
@@ -50,6 +56,11 @@ export class Dashboard extends DurableObject {
 			if (!columns.includes(column.split(" ")[0])) this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${column}`);
 		}
 		this.sql.exec("CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, title TEXT, t INTEGER) WITHOUT ROWID");
+		this.sql.exec("CREATE TABLE IF NOT EXISTS person (name TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID");
+		this.sql.exec("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, t INTEGER) WITHOUT ROWID");
+		const person = Object.fromEntries(this.sql.exec("SELECT name, value FROM person").toArray().map((row) => [row.name, row.value]));
+		this.key = person.key ?? null;
+		this.profile = person.profile ? JSON.parse(person.profile) : null;
 		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
 
 		this.accounts = new Map();
@@ -77,16 +88,63 @@ export class Dashboard extends DurableObject {
 		}
 	}
 
-	async push(body) {
+	keep(name, value) {
+		this.sql.exec("INSERT OR REPLACE INTO person VALUES (?, ?)", name, value);
+	}
+
+	/** The key starts with who it belongs to, so that the script needs nothing else */
+	new_key() {
+		this.key = `${this.profile.id}x${random(20)}`;
+		this.keep("key", this.key);
+	}
+
+	/** Discord said who it is. Returns the token for the cookie, only its hash is saved */
+	async sign_in(profile) {
+		const token = random(32), token_hash = await hash(token);
+		this.profile = profile;
+		this.keep("profile", JSON.stringify(profile));
+		if (!this.key) this.new_key();
+		this.sql.exec("INSERT INTO sessions VALUES (?, ?)", token_hash, Date.now());
+		this.sql.exec("DELETE FROM sessions WHERE token NOT IN (SELECT token FROM sessions ORDER BY t DESC LIMIT ?)", MAX_SESSIONS);
+		return token;
+	}
+
+	/** The hash of the token if it is signed in */
+	async session(token) {
+		const token_hash = await hash(token);
+		return this.sql.exec("SELECT 1 FROM sessions WHERE token = ?", token_hash).toArray().length ? token_hash : null;
+	}
+
+	async me(token, change_key = false) {
+		const session = await this.session(token);
+		if (!session) return null;
+		if (change_key) this.new_key();
+		this.sql.exec("UPDATE sessions SET t = ? WHERE token = ?", Date.now(), session);
+		return { ...this.profile, key: this.key };
+	}
+
+	async sign_out(token, everywhere) {
+		const session = await this.session(token);
+		if (!session) return;
+		if (everywhere) this.sql.exec("DELETE FROM sessions");
+		else this.sql.exec("DELETE FROM sessions WHERE token = ?", session);
+		for (const socket of everywhere ? this.ctx.getWebSockets() : this.ctx.getWebSockets(session)) {
+			// Closing can take a moment, the page clears itself right away
+			this.send({ type: "signed_out" }, socket);
+			try {
+				socket.close(4001, "signed out");
+			} catch {
+				// Already closed
+			}
+		}
+	}
+
+	async push(key, body) {
+		if (!this.key || key !== this.key) return { status: 401, body: { error: "bad key" } };
 		if (!is_object(body) || !/^\d{1,20}$/.test(body.id)) return { status: 400, body: { error: "bad account" } };
 
 		const id = body.id;
 		const time = now();
-		// The script got a new key, nothing should stay behind the old link
-		if (body.forget === true) {
-			this.forget(id);
-			return { status: 200, body: {} };
-		}
 		let account = this.accounts.get(id);
 		const is_new = !account;
 		if (is_new) {
@@ -192,14 +250,16 @@ export class Dashboard extends DurableObject {
 		};
 	}
 
-	async fetch() {
+	async fetch(request) {
+		const session = await this.session(request.headers.get("X-Session") ?? "");
+		if (!session) return new Response("sign in first", { status: 401 });
 		if (this.ctx.getWebSockets().length >= MAX_VIEWERS) return new Response("too many viewers", { status: 429 });
 		const [client, server] = Object.values(new WebSocketPair());
-		this.ctx.acceptWebSocket(server);
+		this.ctx.acceptWebSocket(server, [session]);
 
 		const accounts = [...this.accounts].map(([id, a]) => ({ id, name: a.name, nick: a.nick, seen: a.seen, state: a.state, menu: a.menu }));
 		this.send({ type: "init", now: now(), accounts, shares: this.shares() }, server);
-		return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": "atlas" } });
+		return new Response(null, { status: 101, webSocket: client });
 	}
 
 	shares() {
@@ -208,6 +268,8 @@ export class Dashboard extends DurableObject {
 
 	async webSocketMessage(socket, data) {
 		if (typeof data !== "string" || data.length > 20_000) return;
+		// It was signed out, but the connection isn't closed yet
+		if (socket.readyState !== 1) return;
 		let message;
 		try {
 			message = JSON.parse(data);
@@ -249,7 +311,7 @@ export class Dashboard extends DurableObject {
 		} else if (message.type === "share") {
 			const hive = account.state.hive;
 			if (!is_object(hive) || this.shares().length >= MAX_SHARES) return;
-			const share = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
+			const share = random(12);
 			const title = text(message.title, 60).trim() || "Hive";
 			await this.env.SHARE.get(this.env.SHARE.idFromName(share)).save({ title, hive });
 			this.sql.exec("INSERT INTO shares VALUES (?, ?, ?)", share, title, now());

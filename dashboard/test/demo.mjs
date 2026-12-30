@@ -1,8 +1,9 @@
-// node test/demo.mjs [url] [key] [seconds]: pretend scripts, prints the link of their dashboard
+// node test/demo.mjs [url] [id] [seconds]: pretend scripts of the person that test/discord.mjs lets in
 import { readFileSync } from "node:fs";
+import { sign_in } from "./user.mjs";
 
 const url = process.argv[2] ?? "http://127.0.0.1:8787";
-const key = process.argv[3] ?? "demo".repeat(10);
+const { key } = await sign_in(url, process.argv[3] ?? "80351110224678912");
 const now = () => Math.floor(Date.now() / 1000);
 const start = now();
 const stickers = JSON.parse(readFileSync(new URL("stickers.json", import.meta.url)));
@@ -87,7 +88,7 @@ function make(id, name, seed, honey, rate) {
 }
 const scripts = [make("123456", "DemoBee", 0, 1.308e14, 1.774e12), make("123457", "Blueberry", 1, 3.621e10, 2.54e9), make("123458", "PollenPal", 2, 3.658e9, 5.167e7)];
 await Promise.all(scripts.map((script, i) => script.fill(i ? 200 : 1800)));
-console.log(`${url}/#${key}`);
+console.log(url);
 const until = Date.now() + Number(process.argv[4] ?? 600) * 1000;
 await scripts[2].push();
 while (Date.now() < until) { await scripts[0].push(); await scripts[1].push(); await new Promise((done) => setTimeout(done, 2500)); }

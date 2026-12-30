@@ -1,11 +1,11 @@
 import { h, icon, button, segment, copy, toast, hide_tip } from "./dom.js";
 import { t, short, language, set_language, clock } from "./text.js";
-import { accounts, store, settings, listen, now, list, entries, name_of, sorted_accounts, status_of, sign_in, sign_out, reload } from "./store.js";
+import { accounts, store, settings, listen, now, list, entries, name_of, sorted_accounts, status_of, sign_out, new_key, reload } from "./store.js";
 import { live, refresh, left } from "./live.js";
 import { picture, NECTARS } from "./pictures.js";
 import { go, on_route } from "./router.js";
 import { account_page, status, ORDER, nectar_share } from "./account.js";
-import { VIEWS, rename, remove } from "./dialogs.js";
+import { VIEWS, ask, rename, remove } from "./dialogs.js";
 import { mini_comb } from "./comb.js";
 import { compare_page, share_page, shares } from "./compare.js";
 import { CALCULATORS } from "./calculators.js";
@@ -44,26 +44,31 @@ function home() {
 		const tools = h("div", { class: "tools end" }, selected.size ? button("trash-2", t("remove_many", selected.size), () => remove([...selected]), { kind: "danger" }) : null, button("refresh-cw", t("refresh"), reload),
 			button("square-check-big", t(selecting ? "done_select" : "select"), () => { selecting = !selecting; selected.clear(); refresh(["accounts"]); }), segment([["cards", "", "layout-grid"], ["rows", "", "list"]].map(([id, , name]) => [id, "", name]), layout, (value) => { layout = localStorage.atlas_layout = value; refresh(["accounts"]); }));
 		return [h("header", { class: "page-head" }, h("h1", { class: "grow" }, `${t("accounts")} `, h("small", null, `${accounts.size}/20`)), tools),
-			accounts.size ? h("div", { class: layout === "cards" ? "account-cards" : "account-rows" }, sorted_accounts().map(account_card)) : store.loaded ? h("div", { class: "card waiting" }, h("h2", null, t("waiting")), h("p", { class: "soft" }, t("waiting_text"))) : h("p", { class: "empty" }, "…")];
+			accounts.size ? h("div", { class: layout === "cards" ? "account-cards" : "account-rows" }, sorted_accounts().map(account_card)) : store.loaded ? h("div", { class: "card waiting" }, h("h2", null, t("waiting")), h("ol", { class: "soft" }, h("li", null, t("entry_1")), h("li", null, t("entry_2")), h("li", null, t("entry_3"))), copy_key("main")) : h("p", { class: "empty" }, "…")];
 	}), shares()];
 }
 
 /* settings */
+const copy_key = (kind = "") => button("copy", t("copy_key"), () => copy(store.user.key, t("copied")), { kind });
+async function change_key() {
+	if (await ask({ title: t("new_key"), text: t("new_key_text"), action: t("new_key"), kind: "danger" })) toast(t(await new_key() ? "new_key_done" : "no_answer"));
+}
+const leave = async (everywhere) => { if (await sign_out(everywhere)) go("/", true); else toast(t("no_answer")); };
 function settings_page() {
 	const row = (title, text, control) => h("div", { class: "setting" }, h("div", { class: "grow" }, h("b", null, title), text ? h("p", { class: "soft small" }, text) : null), control);
 	return h("div", { class: "narrow" }, h("header", { class: "page-head" }, h("h1", null, t("settings"))),
 		h("section", { class: "card settings" }, h("h3", null, t("appearance")),
 			row(t("streamer"), t("streamer_text"), h("input", { type: "checkbox", role: "switch", class: "switch", "aria-label": t("streamer"), checked: settings.streamer, onchange(event) { settings.streamer = event.target.checked; localStorage.atlas_streamer = settings.streamer ? "1" : "0"; } })),
 			row(t("language"), null, segment([["ru", "Русский"], ["en", "English"]], language, (value) => { set_language(value); document.documentElement.lang = value; draw(); }))),
-		h("section", { class: "card settings" }, h("h3", null, t("access")), row(t("my_link"), t("my_link_text"), button("copy", t("copy_link"), () => copy(`${location.origin}/#${store.key}`, t("copied")))), row(t("sign_out"), t("sign_out_text"), button("log-out", t("sign_out"), () => { sign_out(); go("/", true); }))));
+		h("section", { class: "card settings" }, h("h3", null, t("access")), live(["user"], () => row(h("span", { class: "line me" }, store.user?.avatar ? h("img", { src: `https://cdn.discordapp.com/avatars/${store.user.id}/${store.user.avatar}.png?size=64`, alt: "", width: 28, height: 28 }) : null, store.user?.name), t("signed_in"), button("log-out", t("sign_out"), () => leave(false)))),
+			row(t("api_key"), t("api_key_text"), h("div", { class: "buttons" }, copy_key("main"), button("refresh-cw", t("new_key"), change_key))), row(t("everywhere"), t("everywhere_text"), button("log-out", t("sign_out"), () => leave(true)))));
 }
 
 /* frame */
 function welcome() {
-	const field = h("input", { type: "password", autocomplete: "off", "aria-label": t("entry_key"), placeholder: t("entry_key"), required: true });
 	return h("main", { class: "welcome" }, h("div", null, h("h1", null, t("welcome"), h("br"), NAME), h("p", { class: "soft" }, t("welcome_text")),
-		h("form", { onsubmit(event) { event.preventDefault(); if (sign_in(field.value)) draw(); else toast(t("bad_key")); } }, field, h("button", { class: "btn main" }, icon("key-round"), h("span", null, t("open")))),
-		h("ol", { class: "soft small" }, h("li", null, t("entry_1")), h("li", null, t("entry_2")), h("li", null, t("entry_3"))),
+		store.setup ? h("a", { class: "btn main discord", href: "/api/login" }, icon("log-in"), h("span", null, t("discord"))) : h("p", { class: "warn" }, t("no_setup")),
+		store.setup ? h("p", { class: "soft small" }, t("discord_text")) : null,
 		button("globe", language === "ru" ? "English" : "Русский", () => { set_language(language === "ru" ? "en" : "ru"); document.documentElement.lang = language; draw(); }, { kind: "ghost" })));
 }
 const LINKS = [["/", "dashboard", "house"], ["/hive-comparison", "compare", "git-compare"], ["calculators", "calculators", "calculator"], ["/settings", "settings", "settings"]];
@@ -100,7 +105,7 @@ function route() {
 function draw() {
 	hide_tip();
 	const shared = location.pathname.startsWith("/s/");
-	if (!store.key && !shared) { view = null; for (const box of document.querySelectorAll("dialog")) box.close(); document.title = NAME; app.replaceChildren(welcome()); return; }
+	if (!store.user && !shared) { view = null; for (const box of document.querySelectorAll("dialog")) box.close(); document.title = NAME; app.replaceChildren(store.user === null ? welcome() : h("p", { class: "empty" }, "…")); return; }
 	const { page, account, title } = route();
 	document.title = title === NAME ? NAME : `${title} – ${NAME}`;
 	last_path = location.pathname;
@@ -108,14 +113,15 @@ function draw() {
 	const toggle = (open) => frame.classList.toggle("open", open);
 	frame.append(sidebar(() => toggle(false)), h("div", { class: "shade", onclick: () => toggle(false) }), h("div", { class: "page" },
 		h("header", { class: "top" }, button("menu", "", () => toggle(true), { kind: "ghost", label: t("menu") }), h("b", { class: "short" }, NAME), live(["status", "init"], () => (store.connected ? h("span", { class: "badge-live line" }, h("i"), t("connected")) : store.loaded ? h("span", { class: "warn line", role: "status" }, icon("triangle-alert", 15), t("reconnecting")) : null), { class: "grow" }),
-			store.key ? null : h("a", { class: "btn", href: "/" }, t("dashboard"))), h("main", null, page())));
+			store.user ? null : h("a", { class: "btn", href: "/" }, t("dashboard"))), h("main", null, page())));
 	app.replaceChildren(frame);
 	show_view(account);
 }
 
-on_route(() => { if (location.pathname === last_path && store.key) show_view(route().account); else { draw(); scrollTo(0, 0); } });
+on_route(() => { if (location.pathname === last_path && store.user) show_view(route().account); else { draw(); scrollTo(0, 0); } });
 listen((names, id, message) => {
 	if (names.includes("reply")) on_reply(message);
+	if (names.includes("user")) { last_ids = null; draw(); }
 	// Which accounts there are decides what most pages look like
 	const ids = [...accounts.keys()].sort().join();
 	if (names.includes("init") && (ids !== last_ids || location.pathname.startsWith("/account/"))) { last_ids = ids; view = null; draw(); }
@@ -124,13 +130,9 @@ listen((names, id, message) => {
 let width = innerWidth;
 addEventListener("resize", () => { if (Math.abs(innerWidth - width) > 40) { width = innerWidth; refresh(["quests", "points", "accounts"]); } });
 
-function from_link() {
-	const value = location.hash.slice(1);
-	if (!value) return false;
-	// Not left in the address, so that it isn't on a screenshot
-	history.replaceState(null, "", location.pathname + location.search);
-	return sign_in(value);
-}
-addEventListener("hashchange", () => { if (from_link()) draw(); });
-if (!from_link()) sign_in(localStorage.atlas_key);
+// Before there was a sign in
+delete localStorage.atlas_key; delete localStorage.atlas_token;
+const result = new URLSearchParams(location.search).get("login");
+if (result) { history.replaceState(null, "", location.pathname); toast(t(result === "setup" ? "no_setup" : "login_failed")); }
 draw();
+reload();

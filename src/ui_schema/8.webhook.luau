@@ -40,13 +40,12 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 		}),
 		UI.Switch("Allow Control", "website_control", false, {
 			Indent = true,
-			Tooltip = "Whoever has the link can also change settings",
+			Tooltip = "You can also change settings on the website",
 			ShowIf = { Id = "website" },
 		}),
-		UI.Button("Copy Link", "website_copy"),
-		UI.TextBox("Key", "website_key", "", { Local = true }),
-		UI.Label("Use the same key on another device to see both on one page"),
-		UI.Button("New Key", "website_new_key", { Confirm = "The old link will stop working" }),
+		UI.TextBox("API Key", "website_key", "", { Local = true }),
+		UI.Label("Sign in on the website with Discord and copy your API key. All your accounts use the same one."),
+		UI.Button("Copy Website Address", "website_copy"),
 	}, { Local = true, Enabled = true }),
 
 	UI.Folder("Dashboard", {

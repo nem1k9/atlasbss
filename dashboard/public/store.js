@@ -2,15 +2,15 @@
 
 import { t } from "./text.js";
 
-const KEY = /^[A-Za-z0-9]{32,64}$/;
 const ONLINE_SECONDS = 50;
 const AWAY_SECONDS = 900;
 
 export const accounts = new Map();
-export const store = { key: null, connected: false, loaded: false, shares: [] };
+/** `user` is undefined until the server said who is signed in, and null if nobody is */
+export const store = { user: undefined, setup: true, connected: false, loaded: false, shares: [] };
 export const settings = { streamer: localStorage.atlas_streamer === "1" };
 
-let socket = null, retry = 1000, offset = 0;
+let socket = null, attempt = null, retry = 1000, offset = 0;
 const listeners = new Set();
 /** `listener(names, id, message)`: what changed and for which account */
 export const listen = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
@@ -26,9 +26,26 @@ export const status_of = (account) => (is_online(account) ? "on" : now() - accou
 export const name_of = (account) => account.nick || (settings.streamer ? `${t("account")} ${[...accounts.keys()].indexOf(account.id) + 1}` : account.name);
 export const sorted_accounts = () => [...accounts.values()].toSorted((a, b) => name_of(a).localeCompare(name_of(b)));
 
-function connect() {
-	const mine = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws`, ["atlas", store.key]);
-	socket = mine;
+async function connect() {
+	const mine_now = attempt = {};
+	const again = () => {
+		if (attempt !== mine_now) return;
+		store.connected = false;
+		changed(["status"]);
+		setTimeout(() => { if (attempt === mine_now) connect(); }, retry);
+		retry = Math.min(retry * 2, 30_000);
+	};
+	try {
+		const answer = await fetch("/api/me"), data = await answer.json();
+		if (attempt !== mine_now) return;
+		if (answer.status === 401) { store.setup = data.setup; return nobody(); }
+		if (!answer.ok) return again();
+		const is_new = store.user?.id !== data.id;
+		store.user = data;
+		changed(is_new ? ["user"] : ["key"]);
+	} catch { return again(); }
+
+	const mine = socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws`);
 	let alive = Date.now();
 	const ping = setInterval(() => {
 		if (Date.now() - alive > 45_000) mine.close();
@@ -38,21 +55,16 @@ function connect() {
 		alive = Date.now();
 		if (event.data !== "pong" && socket === mine) receive(JSON.parse(event.data));
 	};
-	mine.onclose = () => {
-		clearInterval(ping);
-		if (socket !== mine) return;
-		store.connected = false;
-		changed(["status"]);
-		setTimeout(() => { if (socket === mine) connect(); }, retry);
-		retry = Math.min(retry * 2, 30_000);
-	};
+	mine.onclose = () => { clearInterval(ping); again(); };
 }
 
 const fresh = (id) => ({ id, name: "", nick: "", seen: 0, state: {}, points: {}, reports: {}, logs: null, values: {}, menu: null, has_menu: false });
 
 function receive(message) {
 	const account = accounts.get(message.id);
-	if (message.type === "init") {
+	if (message.type === "signed_out") {
+		nobody();
+	} else if (message.type === "init") {
 		store.connected = store.loaded = true; retry = 1000; offset = message.now - Date.now() / 1000;
 		store.shares = message.shares;
 		for (const id of [...accounts.keys()]) if (!message.accounts.some((a) => a.id === id)) accounts.delete(id);
@@ -104,27 +116,27 @@ function receive(message) {
 	}
 }
 
-/** Asks for everything again */
-export function reload() {
+function stop() {
 	const old = socket;
-	socket = null; old?.close();
-	if (store.key) connect();
+	socket = attempt = null; old?.close();
 }
-function forget() {
-	const old = socket;
-	socket = null; old?.close();
+function nobody() {
+	stop();
 	accounts.clear();
-	Object.assign(store, { key: null, connected: false, loaded: false, shares: [] });
+	Object.assign(store, { user: null, connected: false, loaded: false, shares: [] });
+	changed(["user"]);
 }
-export function sign_in(value) {
-	const key = String(value ?? "").trim().replace(/^.*#/, "");
-	if (!KEY.test(key)) return false;
-	forget();
-	store.key = localStorage.atlas_key = key;
-	connect();
+/** Asks for everything again */
+export function reload() { stop(); connect(); }
+export async function new_key() {
+	const answer = await fetch("/api/key", { method: "POST" });
+	if (!answer.ok) return false;
+	store.user = await answer.json();
+	changed(["key"]);
 	return true;
 }
-export function sign_out() {
-	delete localStorage.atlas_key;
-	forget();
+export async function sign_out(everywhere) {
+	try { await fetch(`/api/sign-out${everywhere ? "?everywhere" : ""}`, { method: "POST" }); } catch { return false; }
+	nobody();
+	return true;
 }

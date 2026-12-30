@@ -6501,11 +6501,11 @@ local d = ad.InAir
 local e = 0.8
 local f = 4
 
-local g = 5
+local g = 0.1
 
 local h = 5
 
-local i = 20
+local i = 16
 local j = 0.5
 local k = 2.5
 
@@ -6599,14 +6599,18 @@ local A = d(r, s) or s:GetState() == Enum.HumanoidStateType.Jumping
 
 local B = Vector3.new(q.X - z.X, 0, q.Z - z.Z)
 		local C = B.Magnitude
-		s:Move(if C > 0.5 then B.Unit * math.min(C / g, 1) else Vector3.zero, false)
+		local D = s.WalkSpeed * g
+		s:Move(if C > 0.5 then B.Unit * math.min(C / D, 1) else Vector3.zero, false)
 		ac:Wait()
 	end
 
 n(s, t, r)
 	local z = t.Position
+	if c(s) or z.Y < w then
+		return false
+	end
 
-return not c(s) and z.Y >= w and math.sqrt(b(z, q)) < math.max(v / 2, 6)
+return math.sqrt(b(z, q)) < 6 or q.Y > u.Y and z.Y > u.Y + 2
 end
 
 return {
@@ -10112,23 +10116,23 @@ return {
 	[3432] = Vector3.new(23, 229, -409),
 	[3433] = Vector3.new(21, 232, -418),
 	[3434] = Vector3.new(94, 229, -424),
-	[3435] = Vector3.new(140, 229, -455),
-	[3436] = Vector3.new(152, 231, -450),
-	[3437] = Vector3.new(163, 231, -444),
+	[3435] = Vector3.new(143, 229, -456),
+	[3436] = Vector3.new(152, 231, -449),
+	[3437] = Vector3.new(165, 231, -441),
 	[3438] = Vector3.new(173, 241, -429),
-	[3439] = Vector3.new(182, 241, -422),
-	[3440] = Vector3.new(187, 248, -398),
-	[3441] = Vector3.new(187, 248, -387),
-	[3442] = Vector3.new(186, 256, -368),
-	[3443] = Vector3.new(185, 256, -354),
-	[3444] = Vector3.new(184, 263, -340),
-	[3445] = Vector3.new(179, 263, -329),
-	[3446] = Vector3.new(172, 273, -318),
-	[3447] = Vector3.new(163, 273, -309),
-	[3448] = Vector3.new(154, 279, -295),
+	[3439] = Vector3.new(184, 241, -419),
+	[3440] = Vector3.new(183, 248, -401),
+	[3441] = Vector3.new(187, 248, -385),
+	[3442] = Vector3.new(186, 256, -370),
+	[3443] = Vector3.new(184, 256, -354),
+	[3444] = Vector3.new(184, 263, -341),
+	[3445] = Vector3.new(177, 263, -327),
+	[3446] = Vector3.new(172, 273, -319),
+	[3447] = Vector3.new(162, 273, -309),
+	[3448] = Vector3.new(155, 279, -296),
 	[3449] = Vector3.new(144, 279, -289),
-	[3450] = Vector3.new(131, 285, -277),
-	[3451] = Vector3.new(119, 285, -278),
+	[3450] = Vector3.new(133, 285, -278),
+	[3451] = Vector3.new(117, 285, -280),
 	[3452] = Vector3.new(90, 310, -284),
 	[3453] = Vector3.new(34, 304, -298),
 	[3454] = Vector3.new(-18, 310, -283),

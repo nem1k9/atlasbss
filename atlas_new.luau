@@ -103,11 +103,12 @@ if not l then
 	end
 
 local m = l
-	local n= debug.getupvalues(h)
 
-for o = 1, #n do
-		local p = n[o]
+local n= {}
+
+for o, p in debug.getupvalues(h) do
 		if typeof(p) == "Instance" and p:IsA"LuaSourceContainer"then
+			n[o] = p
 			debug.setupvalue(h, o, i)
 		end
 	end
@@ -123,8 +124,8 @@ if o then
 		pcall(setfenv, 0, p)
 	end
 
-for s = 1, #n do
-		debug.setupvalue(h, s, n[s])
+for s, t in n do
+		debug.setupvalue(h, s, t)
 	end
 
 if not r[1] then

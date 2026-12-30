@@ -16,6 +16,11 @@ const DAY = 86400;
 const REPORT_HOURS = 26;
 const MAX_DETAIL = 6000;
 const MAX_SHARES = 20;
+const MAX_LOCKED = 10;
+const MAX_DEVICES = 30;
+// Wrong passwords, together for everyone who has the link
+const MAX_TRIES = 10;
+const TRY_SECONDS = 900;
 
 // Seconds that are shown, and seconds per point
 const RANGES = { hour: [3600, 60], day: [DAY, 600], week: [7 * DAY, 3600], all: [HISTORY_DAYS * DAY, 7200] };
@@ -25,6 +30,11 @@ const is_object = (v) => typeof v === "object" && v !== null && !Array.isArray(v
 const text = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
 const number = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
+
+const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const hash = async (value) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+// The page never sends the password itself, only what it calculated from it
+const PROOF = /^[0-9a-f]{64}$/;
 
 export class Dashboard extends DurableObject {
 	constructor(ctx, env) {
@@ -50,6 +60,9 @@ export class Dashboard extends DurableObject {
 			if (!columns.includes(column.split(" ")[0])) this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${column}`);
 		}
 		this.sql.exec("CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, title TEXT, t INTEGER) WITHOUT ROWID");
+		this.sql.exec("CREATE TABLE IF NOT EXISTS access (name TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID");
+		this.sql.exec("CREATE TABLE IF NOT EXISTS devices (token TEXT PRIMARY KEY, t INTEGER) WITHOUT ROWID");
+		this.password = this.sql.exec("SELECT value FROM access WHERE name = 'password'").toArray()[0]?.value ?? null;
 		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
 
 		this.accounts = new Map();
@@ -66,9 +79,14 @@ export class Dashboard extends DurableObject {
 		}
 	}
 
+	/** Only the ones that may see something */
+	viewers() {
+		return this.ctx.getWebSockets("open");
+	}
+
 	send(message, only) {
 		const data = JSON.stringify(message);
-		for (const socket of only ? [only] : this.ctx.getWebSockets()) {
+		for (const socket of only ? [only] : this.viewers()) {
 			try {
 				socket.send(data);
 			} catch {
@@ -116,7 +134,7 @@ export class Dashboard extends DurableObject {
 			account.values = {};
 		}
 
-		const viewers = this.ctx.getWebSockets().length;
+		const viewers = this.viewers().length;
 		if (is_object(body.values) && body.control === true) {
 			account.values = is_object(body.menu) ? body.values : { ...account.values, ...body.values };
 			save = true;
@@ -192,14 +210,77 @@ export class Dashboard extends DurableObject {
 		};
 	}
 
-	async fetch() {
-		if (this.ctx.getWebSockets().length >= MAX_VIEWERS) return new Response("too many viewers", { status: 429 });
+	async fetch(request) {
+		const token = (request.headers.get("Sec-WebSocket-Protocol") ?? "").split(",")[2]?.trim() ?? "";
+		const token_hash = PROOF.test(token) ? await hash(token) : null;
+		const allowed = !this.password || (token_hash !== null && this.sql.exec("SELECT 1 FROM devices WHERE token = ?", token_hash).toArray().length > 0);
+		if (allowed && this.viewers().length >= MAX_VIEWERS) return new Response("too many viewers", { status: 429 });
+
 		const [client, server] = Object.values(new WebSocketPair());
-		this.ctx.acceptWebSocket(server);
+		const answer = () => new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": "atlas" } });
+		if (!allowed) {
+			const waiting = this.ctx.getWebSockets("locked");
+			if (waiting.length >= MAX_LOCKED) this.close(waiting[0]);
+			this.ctx.acceptWebSocket(server, ["locked"]);
+			this.send({ type: "locked" }, server);
+			return answer();
+		}
+		this.ctx.acceptWebSocket(server, ["open"]);
 
 		const accounts = [...this.accounts].map(([id, a]) => ({ id, name: a.name, nick: a.nick, seen: a.seen, state: a.state, menu: a.menu }));
-		this.send({ type: "init", now: now(), accounts, shares: this.shares() }, server);
-		return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": "atlas" } });
+		this.send({ type: "init", now: now(), accounts, shares: this.shares(), password: this.password !== null }, server);
+		return answer();
+	}
+
+	/** Closing takes a moment, the page clears itself and connects again right away */
+	restart(socket) {
+		this.send({ type: "locked", again: true }, socket);
+		this.close(socket);
+	}
+
+	close(socket) {
+		try {
+			socket.close(4001, "locked");
+		} catch {
+			// Already closed
+		}
+	}
+
+	async add_device() {
+		const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+		this.sql.exec("INSERT INTO devices VALUES (?, ?)", await hash(token), Date.now());
+		this.sql.exec("DELETE FROM devices WHERE token NOT IN (SELECT token FROM devices ORDER BY t DESC LIMIT ?)", MAX_DEVICES);
+		return token;
+	}
+
+	async unlock(socket, proof) {
+		if (!this.password || typeof proof !== "string" || !PROOF.test(proof)) return;
+		const time = now();
+		const row = this.sql.exec("SELECT value FROM access WHERE name = 'tries'").toArray()[0];
+		const tries = (row ? JSON.parse(row.value) : []).filter((t) => time - t < TRY_SECONDS);
+		if (tries.length >= MAX_TRIES) return this.send({ type: "denied", wait: Math.ceil((tries[0] + TRY_SECONDS - time) / 60) }, socket);
+		// Counted before anything else can run, so that many at once don't help
+		this.sql.exec("INSERT OR REPLACE INTO access VALUES ('tries', ?)", JSON.stringify([...tries, time]));
+		if ((await hash(proof)) !== this.password) return this.send({ type: "denied", wait: 0 }, socket);
+		this.sql.exec("DELETE FROM access WHERE name = 'tries'");
+		this.send({ type: "token", token: await this.add_device() }, socket);
+	}
+
+	/** A new password, or none. Every other device has to sign in again */
+	async set_password(socket, proof) {
+		if (proof !== null && (typeof proof !== "string" || !PROOF.test(proof))) return;
+		const password = proof === null ? null : await hash(proof);
+		this.password = password;
+		this.sql.exec("DELETE FROM devices");
+		this.sql.exec("DELETE FROM access");
+		if (password) {
+			this.sql.exec("INSERT INTO access VALUES ('password', ?)", password);
+			this.send({ type: "token", token: await this.add_device(), password: true }, socket);
+			for (const other of this.viewers()) if (other !== socket) this.restart(other);
+		} else {
+			this.send({ type: "token", token: null, password: false });
+			for (const other of this.ctx.getWebSockets("locked")) this.restart(other);
+		}
 	}
 
 	shares() {
@@ -214,7 +295,14 @@ export class Dashboard extends DurableObject {
 		} catch {
 			return;
 		}
+		if (!this.ctx.getTags(socket).includes("open")) {
+			if (message?.type === "unlock") await this.unlock(socket, message.proof);
+			return;
+		}
+		// It was open before the password was set
+		if (socket.readyState !== 1) return;
 		const id = message?.id;
+		if (message?.type === "password") return this.set_password(socket, message.proof);
 		if (message?.type === "unshare") {
 			const share = text(message.share, 40);
 			if (!this.sql.exec("DELETE FROM shares WHERE id = ? RETURNING id", share).toArray().length) return;

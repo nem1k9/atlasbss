@@ -1,11 +1,11 @@
 import { h, icon, button, segment, copy, toast, hide_tip } from "./dom.js";
 import { t, short, language, set_language, clock } from "./text.js";
-import { accounts, store, settings, listen, now, list, entries, name_of, sorted_accounts, status_of, sign_in, sign_out, reload } from "./store.js";
+import { accounts, store, settings, listen, now, list, entries, name_of, sorted_accounts, status_of, sign_in, sign_out, reload, unlock, set_password } from "./store.js";
 import { live, refresh, left } from "./live.js";
 import { picture, NECTARS } from "./pictures.js";
 import { go, on_route } from "./router.js";
 import { account_page, status, ORDER, nectar_share } from "./account.js";
-import { VIEWS, rename, remove } from "./dialogs.js";
+import { VIEWS, ask, rename, remove } from "./dialogs.js";
 import { mini_comb } from "./comb.js";
 import { compare_page, share_page, shares } from "./compare.js";
 import { CALCULATORS } from "./calculators.js";
@@ -49,13 +49,20 @@ function home() {
 }
 
 /* settings */
+async function new_password() {
+	const password = await ask({ title: t(store.password ? "password_change" : "password_set"), text: t("password_new_text"), field: t("password"), action: t("save"), secret: true });
+	if (password !== null) { await set_password(password); toast(t("password_done")); }
+}
+async function no_password() {
+	if (await ask({ title: t("password_remove"), text: t("password_remove_text"), action: t("remove"), kind: "danger" })) await set_password(null);
+}
 function settings_page() {
 	const row = (title, text, control) => h("div", { class: "setting" }, h("div", { class: "grow" }, h("b", null, title), text ? h("p", { class: "soft small" }, text) : null), control);
 	return h("div", { class: "narrow" }, h("header", { class: "page-head" }, h("h1", null, t("settings"))),
 		h("section", { class: "card settings" }, h("h3", null, t("appearance")),
 			row(t("streamer"), t("streamer_text"), h("input", { type: "checkbox", role: "switch", class: "switch", "aria-label": t("streamer"), checked: settings.streamer, onchange(event) { settings.streamer = event.target.checked; localStorage.atlas_streamer = settings.streamer ? "1" : "0"; } })),
 			row(t("language"), null, segment([["ru", "Русский"], ["en", "English"]], language, (value) => { set_language(value); document.documentElement.lang = value; draw(); }))),
-		h("section", { class: "card settings" }, h("h3", null, t("access")), row(t("my_link"), t("my_link_text"), button("copy", t("copy_link"), () => copy(`${location.origin}/#${store.key}`, t("copied")))), row(t("sign_out"), t("sign_out_text"), button("log-out", t("sign_out"), () => { sign_out(); go("/", true); }))));
+		h("section", { class: "card settings" }, h("h3", null, t("access")), live(["access", "init"], () => row(t("password"), t(store.password ? "password_on" : "password_off"), h("div", { class: "buttons" }, store.password ? button(null, t("remove"), no_password) : null, button("lock", t(store.password ? "change" : "password_set"), new_password, { kind: store.password ? "" : "main" })))), live(["access", "init"], () => row(t("my_link"), t(store.password ? "my_link_locked" : "my_link_text"), button("copy", t("copy_link"), () => copy(`${location.origin}/#${store.key}`, t("copied"))))), row(t("sign_out"), t("sign_out_text"), button("log-out", t("sign_out"), () => { sign_out(); go("/", true); }))));
 }
 
 /* frame */
@@ -65,6 +72,12 @@ function welcome() {
 		h("form", { onsubmit(event) { event.preventDefault(); if (sign_in(field.value)) draw(); else toast(t("bad_key")); } }, field, h("button", { class: "btn main" }, icon("key-round"), h("span", null, t("open")))),
 		h("ol", { class: "soft small" }, h("li", null, t("entry_1")), h("li", null, t("entry_2")), h("li", null, t("entry_3"))),
 		button("globe", language === "ru" ? "English" : "Русский", () => { set_language(language === "ru" ? "en" : "ru"); document.documentElement.lang = language; draw(); }, { kind: "ghost" })));
+}
+function lock_page() {
+	const field = h("input", { type: "password", autocomplete: "current-password", "aria-label": t("password"), placeholder: t("password"), required: true });
+	return h("main", { class: "welcome" }, h("div", null, h("h1", null, NAME), h("p", { class: "soft" }, t("locked_text")),
+		h("form", { onsubmit(event) { event.preventDefault(); unlock(field.value); field.value = ""; } }, field, h("button", { class: "btn main" }, icon("lock"), h("span", null, t("open")))),
+		h("p", { class: "soft small" }, t("locked_help")), button("log-out", t("sign_out"), () => { sign_out(); go("/", true); }, { kind: "ghost" })));
 }
 const LINKS = [["/", "dashboard", "house"], ["/hive-comparison", "compare", "git-compare"], ["calculators", "calculators", "calculator"], ["/settings", "settings", "settings"]];
 const CALC_LINKS = [["/calculators/recipe", "recipe"], ["/calculators/bond", "bond"], ["/calculators/auto-progression", "route"], ["/calculators/ticket-shop", "ticket"]];
@@ -101,6 +114,7 @@ function draw() {
 	hide_tip();
 	const shared = location.pathname.startsWith("/s/");
 	if (!store.key && !shared) { view = null; for (const box of document.querySelectorAll("dialog")) box.close(); document.title = NAME; app.replaceChildren(welcome()); return; }
+	if (store.locked && !shared) { view = last_ids = null; for (const box of document.querySelectorAll("dialog")) box.close(); document.title = NAME; app.replaceChildren(lock_page()); return; }
 	const { page, account, title } = route();
 	document.title = title === NAME ? NAME : `${title} – ${NAME}`;
 	last_path = location.pathname;
@@ -116,6 +130,8 @@ function draw() {
 on_route(() => { if (location.pathname === last_path && store.key) show_view(route().account); else { draw(); scrollTo(0, 0); } });
 listen((names, id, message) => {
 	if (names.includes("reply")) on_reply(message);
+	if (names.includes("denied")) toast(message.wait ? t("password_wait", message.wait) : t("password_wrong"));
+	if (names.includes("locked")) draw();
 	// Which accounts there are decides what most pages look like
 	const ids = [...accounts.keys()].sort().join();
 	if (names.includes("init") && (ids !== last_ids || location.pathname.startsWith("/account/"))) { last_ids = ids; view = null; draw(); }

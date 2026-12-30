@@ -14,7 +14,7 @@ npx wrangler dev      # local, add --persist-to with a short path on Windows
 npx wrangler deploy   # your own copy, then change the address in src/integrations/init.luau
 ```
 
-Whoever has the link (the key is after the #) can see the accounts. Data of an account is deleted 30 days after it was last seen, graphs after 14 days
+Whoever has the link (the key is after the #) can see the accounts, unless a password is set in the settings of the page. Then every new device needs both. Data of an account is deleted 30 days after it was last seen, graphs after 14 days
 and the details of the hourly report after about a day. A shared hive stays until it is removed on the home page.
 
 The icons in `public/icons.js` are from [Lucide](https://lucide.dev) (ISC license, the text is in the file).

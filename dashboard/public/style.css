@@ -168,3 +168,4 @@ table { width: 100%; border-collapse: collapse; } th { text-align: left; padding
 	.items, .change-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .change { gap: 8px; } .sides, .route { grid-template-columns: 1fr; } .side { padding: 12px 8px; } #toasts { left: 12px; right: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 600px) { .setting .buttons { flex-direction: column; } }

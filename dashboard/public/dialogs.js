@@ -21,10 +21,10 @@ const account_tabs = (selected, choose) => (accounts.size < 2 ? null : h("div", 
 	type: "button", "data-key": `tab-${account.id}`, "aria-pressed": String(account.id === selected), onclick: () => choose(account.id),
 }, name_of(account)))));
 
-export function ask({ title, text, field, value = "", action, kind = "main" }) {
+export function ask({ title, text, field, value = "", action, kind = "main", secret = false }) {
 	return new Promise((done) => {
 		let answer = null;
-		const input = field ? h("input", { type: "text", value, maxLength: 60, "aria-label": field, placeholder: field }) : null;
+		const input = field ? h("input", { type: secret ? "password" : "text", ...(secret ? { autocomplete: "new-password", minLength: 6, required: true } : {}), value, maxLength: 60, "aria-label": field, placeholder: field }) : null;
 		const { box } = open({ title, size: "small", onclose: () => done(answer) }, h("form", { onsubmit(event) { event.preventDefault(); answer = input ? input.value : true; box.close(); } },
 			text ? h("p", { class: "soft" }, text) : null, input, h("div", { class: "buttons" }, button(null, t("cancel"), () => box.close()), h("button", { class: `btn ${kind}` }, action))));
 		input?.select();

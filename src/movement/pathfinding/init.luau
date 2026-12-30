@@ -95,8 +95,27 @@ end
 
 const SIDE_ANGLES = { 90, -90, 135, -135, 180, 45, -45 }
 const SIDE_SECONDS = 0.5
+const SIDE_STEPS = 4
+const MAX_DROP = 10
 local stuck_pos: Vector3?
 local stuck_times = 0
+
+const ground_params = RaycastParams.new()
+ground_params.RespectCanCollide = true
+
+--- If there is ground all the way, a step on a platform could end in the air
+const function has_ground(humanoid: Humanoid, root: BasePart, direction: Vector3): boolean
+	ground_params.ExcludeInstances = { State.Character }
+	ground_params.CollisionGroup = root.CollisionGroup
+
+	const step = humanoid.WalkSpeed * SIDE_SECONDS / SIDE_STEPS
+	for i = 1, SIDE_STEPS do
+		if not workspace:Raycast(root.Position + direction * step * i, Vector3.new(0, -MAX_DROP, 0), ground_params) then
+			return false
+		end
+	end
+	return true
+end
 
 --- Thin walls can be missed when the path is made, then every new path goes into the same wall.
 --- Walks to a side that is free so the next path starts somewhere else.
@@ -111,6 +130,9 @@ const function step_aside(humanoid: Humanoid, root: BasePart, target: Vector3)
 		--another side first every time, the first one could lead back to the same place
 		const angle = SIDE_ANGLES[(i + stuck_times - 2) % #SIDE_ANGLES + 1]
 		const side = CFrame.Angles(0, math.rad(angle), 0):VectorToWorldSpace(direction.Unit)
+		if not has_ground(humanoid, root, side) then
+			continue
+		end
 		if not Walk.MoveTowardFor(humanoid, root, start + side * 100, SIDE_SECONDS) then
 			return
 		elseif DistanceSq(start, root.Position) > 25 then

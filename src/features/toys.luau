@@ -12,6 +12,7 @@ const DapperShop = require("@s/features/dapper_shop")
 const Condenser = require("@s/features/condenser")
 const Movement = require("@s/movement")
 const Reach = require("@s/features/reach")
+const NightPlatforms = require("@s/movement/pathfinding/paths/night")
 const Boosts = require("@s/features/boosts")
 const Field = require("@s/movement/field")
 const Farm = require("@s/tasks").Farm
@@ -122,7 +123,7 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 		return false
 	elseif
 		name == "Night Memory Match"
-		and (Lighting.ClockTime < 19 and Lighting.ClockTime > 5 or State.Humanoid.WalkSpeed > 50)
+		and (Lighting.ClockTime < 19 and Lighting.ClockTime > 5 or State.Humanoid.WalkSpeed > 50 or not NightPlatforms.IsOpen())
 	then
 		return false
 	elseif

@@ -174,20 +174,21 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		--todo auto blender
 	}),
 
-	--[[ UI.Folder("Progression", {
-		UI.Label("Documentation and hive features are not done yet"),
-		UI.Label("Default route is blue."),
-
-		UI.Switch("Auto Progression", "prog", false),
-		UI.TextBox("Import Route", "prog_import", nil, { Clear = true, Width = 200 }),
-		UI.Button("Export Route", "prog_export"),
-		UI.Button("Reset Route", "prog_reset"),
+	UI.Folder("Progression", {
+		UI.Switch("Auto Progression", "prog", false, {
+			Tooltip = "Buys and equips the gear of the route with honey and any materials it needs. Skips gear that is worse than what you own",
+		}),
+		UI.Dropdown("Route", "prog_route", { "Blue", "Red", "White", "Custom" }, "Blue"),
+		UI.TextBox("Custom Route", "prog_custom", "", { Width = 200 }),
+		UI.Label("Custom: names with commas between them, like: Honey Mask, Slots 30"),
+		UI.Button("Copy Selected Route", "prog_copy"),
+		UI.TextBox("Honey To Keep (like 500B)", "prog_keep", ""),
+		UI.Switch("Don't Buy Hive Slots", "prog_skip_slots", false),
 		UI.Space(10),
 
-		UI.Label("Next hive slot: 0?", "prog_next_slot"),
-		UI.Label("Next item: ?", "prog_next_item"),
-		UI.Label("Requirements: ?", "prog_reqs"),
-	}), ]]
+		UI.Label("Next: ?", "prog_next_item"),
+		UI.Label("Needs: ?", "prog_reqs"),
+	}),
 
 	--todo pathfinding moon amulet
 	--[[ UI.Folder("Auto Moon Amulet", {

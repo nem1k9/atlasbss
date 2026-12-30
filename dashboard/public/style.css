@@ -71,8 +71,8 @@ input[type="checkbox"]:not(.switch):checked { background: #fff url("data:image/s
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .wished { border-color: var(--yellow) !important; box-shadow: 0 0 0 1px var(--yellow); }
 
-.welcome { min-height: 100dvh; display: grid; place-items: center; padding: 20px; } .welcome > div { width: min(100%, 480px); padding: 40px 36px 24px; border-radius: 16px; background: #1b1b1b; border: 1px solid var(--line); box-shadow: 0 30px 80px #000a; text-align: center; }
-.welcome h1 { font-size: clamp(32px, 9vw, 46px); line-height: 1.08; margin-bottom: 16px; } .welcome form { display: grid; gap: 10px; margin: 24px 0; } .welcome .btn.main { min-height: 44px; } .welcome input { min-height: 44px; }
+.welcome { min-height: 100dvh; display: grid; place-items: center; padding: 20px; } .welcome > div { width: min(100%, 500px); padding: 40px 36px 24px; border-radius: 16px; background: #1b1b1b; border: 1px solid var(--line); box-shadow: 0 30px 80px #000a; text-align: center; }
+.welcome h1 { font-size: clamp(24px, 7.2vw, 38px); line-height: 1.08; margin-bottom: 16px; } .welcome form { display: grid; gap: 10px; margin: 24px 0; } .welcome .btn.main { min-height: 44px; } .welcome input { min-height: 44px; }
 .welcome ol { list-style: decimal; text-align: left; padding-left: 20px; margin-bottom: 16px; display: grid; gap: 4px; }
 
 /* pictures */
@@ -168,7 +168,8 @@ table { width: 100%; border-collapse: collapse; } th { text-align: left; padding
 	.items, .change-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .change { gap: 8px; } .sides, .route { grid-template-columns: 1fr; } .side { padding: 12px 8px; } #toasts { left: 12px; right: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-.btn.discord { background: #5865f2; border-color: #5865f2; color: #fff; margin: 24px 0 14px; width: 100%; } .btn.discord:hover { background: #4752c4; }
+.welcome > div { padding: 56px 48px 40px; } .welcome p { font-size: 17px; line-height: 1.6; max-width: 310px; margin: 0 auto; }
+.welcome .btn.discord { display: flex; justify-content: center; min-height: 58px; margin: 36px 0 14px; border-color: #5865f2; border-radius: 10px; background: #5865f2; color: #fff; font-size: 17px; font-weight: 600; box-shadow: 0 4px 18px #5865f266; } .welcome .btn.discord:hover { background: #4752c4; border-color: #4752c4; }
+@media (max-width: 480px) { .welcome > div { padding: 40px 24px 28px; } }
 .me img { border-radius: 50%; } .waiting ol { list-style: decimal; text-align: left; width: fit-content; margin: 14px auto 20px; padding-left: 20px; display: grid; gap: 6px; }
 @media (max-width: 600px) { .setting .buttons { flex-direction: column; } }
-.welcome .warn { margin: 20px 0; } .welcome .ghost { margin-top: 12px; }

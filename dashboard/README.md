@@ -16,7 +16,7 @@ npx wrangler deploy   # your own copy, then change the address in src/integratio
 
 People sign in with Discord, and only see their own accounts. The site makes an API key for each of them, which goes into the script.
 Your own copy needs an application on https://discord.com/developers/applications with the redirect `https://<your address>/api/callback`,
-then `npx wrangler secret put DISCORD_ID` and `npx wrangler secret put DISCORD_SECRET`.
+then `npx wrangler secret put DISCORD_ID` and `npx wrangler secret put DISCORD_SECRET` (`discord-setup.cmd` does both).
 
 Data of an account is deleted 30 days after it was last seen, graphs after 14 days
 and the details of the hourly report after about a day. A shared hive stays until it is removed on the home page.

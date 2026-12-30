@@ -67,8 +67,7 @@ function settings_page() {
 /* frame */
 function welcome() {
 	return h("main", { class: "welcome" }, h("div", null, h("h1", null, t("welcome"), h("br"), NAME), h("p", { class: "soft" }, t("welcome_text")),
-		store.setup ? h("a", { class: "btn main discord", href: "/api/login" }, icon("log-in"), h("span", null, t("discord"))) : h("p", { class: "warn" }, t("no_setup")),
-		store.setup ? h("p", { class: "soft small" }, t("discord_text")) : null,
+		h("a", { class: "btn main discord", href: "/api/login" }, t("discord")),
 		button("globe", language === "ru" ? "English" : "Русский", () => { set_language(language === "ru" ? "en" : "ru"); document.documentElement.lang = language; draw(); }, { kind: "ghost" })));
 }
 const LINKS = [["/", "dashboard", "house"], ["/hive-comparison", "compare", "git-compare"], ["calculators", "calculators", "calculator"], ["/settings", "settings", "settings"]];

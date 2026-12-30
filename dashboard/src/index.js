@@ -139,7 +139,7 @@ export default {
 			const change = url.pathname === "/api/key";
 			if (change && !own_page) return json({ error: "wrong page" }, 403);
 			const me = session ? await open(env, session.person).me(session.token, change) : null;
-			if (!me) return json({ error: "sign in first", setup: is_set_up(env) }, 401);
+			if (!me) return json({ error: "sign in first" }, 401);
 			const response = json(me);
 			response.headers.set("Set-Cookie", cookie(SESSION_COOKIE, `${session.person}.${session.token}`, SESSION_SECONDS));
 			return response;

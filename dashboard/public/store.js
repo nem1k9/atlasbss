@@ -7,7 +7,7 @@ const AWAY_SECONDS = 900;
 
 export const accounts = new Map();
 /** `user` is undefined until the server said who is signed in, and null if nobody is */
-export const store = { user: undefined, setup: true, connected: false, loaded: false, shares: [] };
+export const store = { user: undefined, connected: false, loaded: false, shares: [] };
 export const settings = { streamer: localStorage.atlas_streamer === "1" };
 
 let socket = null, attempt = null, retry = 1000, offset = 0;
@@ -38,7 +38,7 @@ async function connect() {
 	try {
 		const answer = await fetch("/api/me"), data = await answer.json();
 		if (attempt !== mine_now) return;
-		if (answer.status === 401) { store.setup = data.setup; return nobody(); }
+		if (answer.status === 401) return nobody();
 		if (!answer.ok) return again();
 		const is_new = store.user?.id !== data.id;
 		store.user = data;

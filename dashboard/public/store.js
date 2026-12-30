@@ -7,7 +7,7 @@ const ONLINE_SECONDS = 50;
 const AWAY_SECONDS = 900;
 
 export const accounts = new Map();
-export const store = { key: null, connected: false, loaded: false, shares: [], locked: false, password: false };
+export const store = { key: null, connected: false, loaded: false, shares: [] };
 export const settings = { streamer: localStorage.atlas_streamer === "1" };
 
 let socket = null, retry = 1000, offset = 0;
@@ -27,7 +27,7 @@ export const name_of = (account) => account.nick || (settings.streamer ? `${t("a
 export const sorted_accounts = () => [...accounts.values()].toSorted((a, b) => name_of(a).localeCompare(name_of(b)));
 
 function connect() {
-	const mine = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws`, ["atlas", store.key, ...(localStorage.atlas_token ? [localStorage.atlas_token] : [])]);
+	const mine = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws`, ["atlas", store.key]);
 	socket = mine;
 	let alive = Date.now();
 	const ping = setInterval(() => {
@@ -52,21 +52,7 @@ const fresh = (id) => ({ id, name: "", nick: "", seen: 0, state: {}, points: {},
 
 function receive(message) {
 	const account = accounts.get(message.id);
-	if (message.type === "locked") {
-		// Nothing of before stays on the screen
-		accounts.clear();
-		Object.assign(store, { locked: true, connected: false, loaded: false, shares: [] });
-		retry = 1000;
-		changed(["locked"]);
-		if (message.again) reload();
-	} else if (message.type === "denied") {
-		changed(["denied"], null, message);
-	} else if (message.type === "token") {
-		if (message.token) localStorage.atlas_token = message.token; else delete localStorage.atlas_token;
-		if (store.locked) reload();
-		else { store.password = message.password; changed(["access"]); }
-	} else if (message.type === "init") {
-		store.locked = false; store.password = message.password;
+	if (message.type === "init") {
 		store.connected = store.loaded = true; retry = 1000; offset = message.now - Date.now() / 1000;
 		store.shares = message.shares;
 		for (const id of [...accounts.keys()]) if (!message.accounts.some((a) => a.id === id)) accounts.delete(id);
@@ -118,15 +104,6 @@ function receive(message) {
 	}
 }
 
-/** What the server gets instead of the password. Slow on purpose, so that guessing takes long */
-async function proof_of(password) {
-	const text = new TextEncoder(), key = await crypto.subtle.importKey("raw", text.encode(password), "PBKDF2", false, ["deriveBits"]);
-	const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: text.encode(`atlas ${store.key}`), iterations: 300_000 }, key, 256);
-	return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-export const unlock = async (password) => send({ type: "unlock", proof: await proof_of(password) });
-export const set_password = async (password) => send({ type: "password", proof: password === null ? null : await proof_of(password) });
-
 /** Asks for everything again */
 export function reload() {
 	const old = socket;
@@ -137,19 +114,17 @@ function forget() {
 	const old = socket;
 	socket = null; old?.close();
 	accounts.clear();
-	Object.assign(store, { key: null, connected: false, loaded: false, shares: [], locked: false, password: false });
+	Object.assign(store, { key: null, connected: false, loaded: false, shares: [] });
 }
 export function sign_in(value) {
 	const key = String(value ?? "").trim().replace(/^.*#/, "");
 	if (!KEY.test(key)) return false;
 	forget();
-	if (localStorage.atlas_key !== key) delete localStorage.atlas_token;
 	store.key = localStorage.atlas_key = key;
 	connect();
 	return true;
 }
 export function sign_out() {
 	delete localStorage.atlas_key;
-	delete localStorage.atlas_token;
 	forget();
 }

@@ -8,8 +8,8 @@ const push = async (body, k = key) => {
 	const r = await fetch(`${url}/api/push`, { method: "POST", headers: { "X-Dashboard-Key": k, "Content-Type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) });
 	return { status: r.status, ...(await r.json()) };
 };
-const watch = (k, token) => new Promise((resolve, reject) => {
-	const ws = new WebSocket(`${url.replace("http", "ws")}/api/ws`, ["atlas", k, ...(token ? [token] : [])]);
+const watch = (k) => new Promise((resolve, reject) => {
+	const ws = new WebSocket(`${url.replace("http", "ws")}/api/ws`, ["atlas", k]);
 	const queue = [], waiting = [];
 	ws.onmessage = (e) => { const m = JSON.parse(e.data); const i = waiting.findIndex((w) => w.type === m.type); if (i >= 0) waiting.splice(i, 1)[0].done(m); else queue.push(m); };
 	ws.onerror = () => reject(new Error("refused"));
@@ -93,38 +93,6 @@ await push({ id: "1", name: "Bee" });
 a.send({ type: "command", id: "1", command: { id: "c3", type: "press", setting: "x" } });
 await new Promise((done) => setTimeout(done, 200));
 r = await push({ id: "1", name: "Bee" }); assert.deepEqual(r.commands, []);
-
-// A password: the link alone shows nothing
-{
-	const k = randomBytes(20).toString("hex"), wait = (ms) => new Promise((done) => setTimeout(done, ms)), right = "a".repeat(64), wrong = "b".repeat(64);
-	await push({ id: "5", name: "Secret", state: { live: { honey: 1 } } }, k);
-	const owner = await watch(k); assert.equal((await owner.next("init")).password, false);
-	const guest = await watch(k); await guest.next("init"); 
-	owner.send({ type: "password", proof: "short" }); owner.send({ type: "password", proof: right });
-	const { token } = await owner.next("token"); assert.match(token, /^[0-9a-f]{64}$/);
-	assert.equal((await guest.next("locked")).again, true); await wait(300); assert.ok(guest.ws.readyState > 1, "the others are out"); guest.queue.length = 0;
-	for (const bad of [undefined, wrong]) {
-		const stranger = await watch(k, bad); await stranger.next("locked");
-		for (const type of ["logs", "history", "report", "menu", "share", "forget"]) stranger.send({ type, id: "5" });
-		stranger.send({ type: "password", proof: null });
-		await push({ id: "5", name: "Secret", state: { live: { honey: 2 } }, logs: [{ t, n: 1, l: "Info", s: "hidden" }] }, k);
-		await wait(300); assert.deepEqual(stranger.queue, [], "sees nothing"); stranger.ws.close();
-	}
-	assert.deepEqual(guest.queue, [], "the old connection gets nothing more");
-	assert.equal((await owner.next("state")).state.live.honey, 2, "the owner still sees it");
-	const known = await watch(k, token); assert.equal((await known.next("init")).accounts[0].name, "Secret"); known.ws.close();
-	const phone = await watch(k); await phone.next("locked"); phone.send({ type: "unlock", proof: wrong }); assert.equal((await phone.next("denied")).wait, 0);
-	phone.send({ type: "unlock", proof: right }); const second = (await phone.next("token")).token; assert.notEqual(second, token); phone.ws.close();
-	const again = await watch(k, second); assert.equal((await again.next("init")).password, true); again.ws.close();
-	const robot = await watch(k); await robot.next("locked"); for (let i = 0; i < 12; i++) robot.send({ type: "unlock", proof: wrong });
-	for (let i = 0; i < 10; i++) assert.equal((await robot.next("denied")).wait, 0); assert.ok((await robot.next("denied")).wait > 0);
-	robot.send({ type: "unlock", proof: right }); await robot.next("denied"); assert.ok((await robot.next("denied")).wait > 0, "also the right one"); robot.ws.close();
-	const still = await watch(k, token); await still.next("init"); still.send({ type: "password", proof: right }); await still.next("token");
-	const old = await watch(k, second); await old.next("locked"); old.ws.close();
-	still.send({ type: "password", proof: null }); assert.equal((await still.next("token")).token, null);
-	const free = await watch(k); await free.next("init"); free.ws.close(); still.ws.close(); owner.ws.close();
-	await push({ id: "5", forget: true }, k);
-}
 
 // Another key sees nothing
 const b = await watch(randomBytes(20).toString("hex")); assert.deepEqual((await b.next("init")).accounts, []);

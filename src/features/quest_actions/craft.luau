@@ -108,6 +108,9 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 end
 
 return {
+	Recipes = Recipes,
+	OrderLeft = order_left,
+
 	Moves = true,
 	Wait = Wait,
 	Run = Run,

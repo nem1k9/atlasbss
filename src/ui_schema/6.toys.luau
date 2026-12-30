@@ -1,6 +1,7 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
 const Nectars = require("@s/utils/constants/planters/nectars")
+const Unlocks = require("@s/utils/constants/unlocks")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 return UI.Tab("Toys", "rbxassetid://10747361919", {
@@ -174,20 +175,50 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		--todo auto blender
 	}),
 
-	UI.Folder("Progression", {
-		UI.Switch("Auto Progression", "prog", false, {
-			Tooltip = "Buys and equips the gear of the route with honey and any materials it needs. Skips gear that is worse than what you own",
-		}),
-		UI.Dropdown("Route", "prog_route", { "Blue", "Red", "White", "Custom" }, "Blue"),
-		UI.TextBox("Custom Route", "prog_custom", "", { Width = 200 }),
-		UI.Label("Custom: names with commas between them, like: Honey Mask, Slots 30"),
-		UI.Button("Copy Selected Route", "prog_copy"),
-		UI.TextBox("Honey To Keep (like 500B)", "prog_keep", ""),
-		UI.Switch("Don't Buy Hive Slots", "prog_skip_slots", false),
-		UI.Space(10),
+	UI.NavBar("Progression", {
+		UI.Folder("Gear", {
+			UI.Switch("Auto Progression", "prog", false, {
+				Tooltip = "Buys and equips the gear and planters of the route with honey and any materials they need. Skips what is worse than what you own",
+			}),
+			UI.Dropdown("Route", "prog_route", { "Blue", "Red", "White", "Custom" }, "Blue"),
+			UI.TextBox("Custom Route", "prog_custom", "", { Width = 200 }),
+			UI.Label("Custom: names with commas between them, like: Honey Mask, Slots 30"),
+			UI.Button("Copy Selected Route", "prog_copy"),
+			UI.TextBox("Honey To Keep (like 500B)", "prog_keep", ""),
+			UI.Switch("Don't Buy Hive Slots", "prog_skip_slots", false),
+			UI.Switch("Craft Missing Materials", "prog_craft", false, {
+				Tooltip = "Crafts what the next item of the route needs in the Blender, also the ingredients for it",
+			}),
+			UI.Space(10),
 
-		UI.Label("Next: ?", "prog_next_item"),
-		UI.Label("Needs: ?", "prog_reqs"),
+			UI.Label("Next: ?", "prog_next_item"),
+			UI.Label("Needs: ?", "prog_reqs"),
+		}, { Enabled = true }),
+
+		UI.Folder("Turn On When Unlocked", {
+			UI.Switch("Turn On New Features", "unlocks_enabled", false, {
+				Tooltip = "Turns on toys, planters, quests and other features once when your account unlocks them, for example after a Beesmas quest. What you already had isn't changed",
+			}),
+			UI.Dropdown("Features", "unlocks_groups_bl", Unlocks.Groups, {}, {
+				Multiple = true,
+				Blacklist = true,
+				Width = 200,
+			}),
+			UI.Button("Turn On Everything Unlocked Now", "unlocks_all"),
+			UI.Label("Planters: only the best 3 stay selected"),
+		}, { Right = true, Enabled_D = true }),
+
+		UI.Folder("Hive", {
+			UI.Switch("Fill Empty Hive Slots", "prog_hive_fill", false, {
+				Tooltip = "Buys and hatches Basic Eggs",
+			}),
+			UI.Switch("Royal Jelly On Weak Bees", "prog_hive_rj", false, {
+				Tooltip = "Uses and buys Royal Jelly until no common or rare bee is left. Gifted and mutated bees, bees with beequips and hive combos are never changed",
+			}),
+			UI.Switch("Level Up Bees", "prog_hive_level", false, { Tooltip = "Buys and feeds treats, lowest bee first" }),
+			UI.Slider("Target Level", "prog_hive_target", 2, 20, 10),
+			UI.Label("Uses up to 10% of your honey at once and never what is in Honey To Keep"),
+		}, { Right = true }),
 	}),
 
 	--todo pathfinding moon amulet

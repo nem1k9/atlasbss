@@ -19,13 +19,13 @@ const function find_cell(): Types.HiveCell?
 end
 
 --- Checked before every jelly
-const function allowed(): boolean
+const function allowed(quest: Types.ActionQuest): boolean
 	--using a jelly would end the challenge
-	return StateConfig.quest_rj and not Game.AutoJellyOn() and not Game.InChallenge()
+	return (StateConfig.quest_rj or quest.Force == true) and not Game.AutoJellyOn() and not Game.InChallenge()
 end
 
 const function Wait(quest: Types.ActionQuest): number
-	if Core.Remaining(quest) < 1 or Game.Owned(ITEM) < 1 or not allowed() or not find_cell() then
+	if Core.Remaining(quest) < 1 or Game.Owned(ITEM) < 1 or not allowed(quest) or not find_cell() then
 		return 60
 	end
 	return 0
@@ -33,7 +33,7 @@ end
 
 const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 	const console = assert(State.Console)
-	console.Status(true, "Auto Quest: Using Royal Jelly")
+	console.Status(true, `{quest.Label or "Auto Quest"}: Using Royal Jelly`)
 
 	if not Game.GoToHive() then
 		return if Game.Stopped() then "cancelled" else "failed"
@@ -45,12 +45,12 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 		end
 
 		--the jelly may have made something good, so look again every time
-		const cell = if allowed() and Game.Owned(ITEM) >= 1 then find_cell() else nil
+		const cell = if allowed(quest) and Game.Owned(ITEM) >= 1 then find_cell() else nil
 		if not cell then
 			return if i > 1 then "ok" else "failed"
 		end
 
-		console.Log(`Auto Quest: Using Royal Jelly on {cell.Bee.Type} Bee`, State.QuestNote or "")
+		console.Log(`{quest.Label or "Auto Quest"}: Using Royal Jelly on {cell.Bee.Type} Bee`, State.QuestNote or "")
 		if not Game.UseOnCell(cell, ITEM, 1) then
 			return "failed"
 		end
@@ -60,6 +60,10 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 end
 
 return {
+	HasTarget = function(): boolean
+		return find_cell() ~= nil
+	end,
+
 	Moves = true,
 	Wait = Wait,
 	Run = Run,

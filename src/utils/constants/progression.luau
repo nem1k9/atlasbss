@@ -1,5 +1,7 @@
 export type Item = {
-	Category: "Accessory" | "Collector" | "Sprinkler" | "Parachute",
+	Category: "Accessory" | "Collector" | "Sprinkler" | "Parachute" | "Eggs",
+	--- Name in the data of the game if it is different
+	Type: string?,
 	Slot: string,
 	--- Name in src/movement/shops.luau
 	Shop: string,
@@ -99,23 +101,76 @@ add("Sprinkler", "Sprinkler", "BadgeBearersGuild", {
 add("Parachute", "Parachute", "ProShop", { Parachute = 500000 })
 add("Parachute", "Parachute", "Mountaintop", { Glider = 5000000 })
 
+--- Only the ones that can be used forever. Blue and Red are the better one of two that cost the same
+export type RoutePlanter = { Type: string, Cost: number, Color: string? }
+const Planters: { [string]: RoutePlanter } = {
+	["Plastic Planter"] = { Type = "Plastic", Cost = 750000 },
+	["Candy Planter"] = { Type = "Candy", Cost = 5000000 },
+	["Red Clay Planter"] = { Type = "Red Clay", Cost = 10000000, Color = "Red" },
+	["Blue Clay Planter"] = { Type = "Blue Clay", Cost = 10000000, Color = "Blue" },
+	["Tacky Planter"] = { Type = "Tacky", Cost = 50000000 },
+	["Pesticide Planter"] = { Type = "Pesticide", Cost = 750000000 },
+	["Heat-Treated Planter"] = { Type = "Heat-Treated", Cost = 750000000000, Color = "Red" },
+	["Hydroponic Planter"] = { Type = "Hydroponic", Cost = 750000000000, Color = "Blue" },
+	["Petal Planter"] = { Type = "Petal", Cost = 5000000000000 },
+	["The Planter Of Plenty"] = { Type = "Plenty", Cost = 100000000000000 },
+}
+
+const PLANTER_SHOPS: { [string]: string? } = {
+	["Red Clay"] = "RedHQ",
+	["Heat-Treated"] = "RedHQ",
+	["Blue Clay"] = "BlueHQ",
+	Hydroponic = "BlueHQ",
+	Petal = "Petal Shop",
+}
+for name, planter in Planters do
+	Items[name] = {
+		Category = "Eggs",
+		Type = `{planter.Type}Planter`,
+		Slot = "Planter",
+		Shop = PLANTER_SHOPS[planter.Type] or "DapperPlanterShop",
+		Cost = planter.Cost,
+	}
+end
+
 --- "Slots 30" is buying hive slots until there are 30.
---- {Wand}, {Mask}, {TopMask} and {Tool} depend on the color
+--- Everything in {} depends on the color
 const ROUTE = {
 	"Rake, Basic Boots, Backpack, Magnet, Vacuum, Belt Pocket, Canister, Helmet, Mega-Jug",
 	"Pulsar, Compressor, Electro-Magnet, Brave Guard, Bomber Guard, Belt Bag, Parachute, Elite Barrel, Scissors",
-	"Basic Sprinkler, Port-O-Hive, Honey Dipper, Hiking Boots, Propeller Hat, Slots 27, Elite Blue Guard, Elite Red Guard",
-	"{Wand}Glider, Slots 28, Mondo Belt Bag, Beekeeper's Boots, Beekeeper's Mask, Silver Soakers, Slots 30",
-	"Bucko Guard, Riley Guard, Slots 31, Honeycomb Belt, {Mask}, Porcelain Dipper, Slots 34, Cobalt Guard, Crimson Guard",
-	"Porcelain Port-O-Hive, Golden Gushers, Slots 38, Petal Wand, Slots 42, {TopMask}, Diamond Drenchers, Slots 44",
-	"Coconut Clogs, Petal Belt, Coconut Canister, Slots 46, The Supreme Saturator, Gummy Boots, Slots 49",
-	"{Tool}, Slots 50, Coconut Belt",
+	"Plastic Planter, Basic Sprinkler, Port-O-Hive, Honey Dipper, Hiking Boots, Propeller Hat, Slots 27, Elite Blue Guard, Elite Red Guard",
+	"{Wand}Glider, Candy Planter, Slots 28, {Clay}, Mondo Belt Bag, Beekeeper's Boots, Beekeeper's Mask, Silver Soakers, Slots 30",
+	"Bucko Guard, Riley Guard, Slots 31, Tacky Planter, Honeycomb Belt, {Mask}, Porcelain Dipper, Slots 34, Cobalt Guard, Crimson Guard",
+	"Porcelain Port-O-Hive, Golden Gushers, Slots 38, Pesticide Planter, Petal Wand, Slots 42, {TopMask}, Diamond Drenchers, Slots 44",
+	"Coconut Clogs, Petal Belt, Coconut Canister, Slots 46, The Supreme Saturator, Gummy Boots, {Planter}, Slots 49",
+	"{Tool}, Slots 50, Petal Planter, Coconut Belt, The Planter Of Plenty",
 }
 
 const COLORS: { [string]: { [string]: string } } = {
-	Blue = { Wand = "Bubble Wand, ", Mask = "Bubble Mask", TopMask = "Diamond Mask", Tool = "Tide Popper" },
-	Red = { Wand = "Scythe, ", Mask = "Fire Mask", TopMask = "Demon Mask", Tool = "Dark Scythe" },
-	White = { Wand = "", Mask = "Honey Mask", TopMask = "Gummy Mask", Tool = "Gummyballer" },
+	Blue = {
+		Wand = "Bubble Wand, ",
+		Mask = "Bubble Mask",
+		TopMask = "Diamond Mask",
+		Tool = "Tide Popper",
+		Clay = "Blue Clay Planter",
+		Planter = "Hydroponic Planter",
+	},
+	Red = {
+		Wand = "Scythe, ",
+		Mask = "Fire Mask",
+		TopMask = "Demon Mask",
+		Tool = "Dark Scythe",
+		Clay = "Red Clay Planter",
+		Planter = "Heat-Treated Planter",
+	},
+	White = {
+		Wand = "",
+		Mask = "Honey Mask",
+		TopMask = "Gummy Mask",
+		Tool = "Gummyballer",
+		Clay = "Red Clay Planter",
+		Planter = "Heat-Treated Planter",
+	},
 }
 
 const Routes: { [string]: string } = {}
@@ -125,5 +180,6 @@ end
 
 return {
 	Items = Items,
+	Planters = Planters,
 	Routes = Routes,
 }

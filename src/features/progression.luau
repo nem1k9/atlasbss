@@ -24,7 +24,10 @@ const RETRY_SECONDS = 600
 const GUMMY_SHOP = "GummyBearShop"
 const SLOT_SHOP = "Mountaintop"
 
-type Pack = { Category: string, Type: string, Amount: number? }
+--- What can be spent on bees at once, so the next item isn't delayed too much
+const HONEY_SHARE = 0.1
+
+export type Pack = { Category: string, Type: string, Amount: number? }
 
 const retry_at: { [string]: number? } = {}
 
@@ -38,18 +41,31 @@ const function get_pack(step: Core.Step): Pack
 	if step.Slots then
 		return { Category = "HiveSlot", Type = "Hive Slot", Amount = 1 }
 	end
-	return { Category = Data.Items[step.Name].Category, Type = step.Name }
+	const item = Data.Items[step.Name]
+	return { Category = item.Category, Type = item.Type or step.Name, Amount = if item.Category == "Eggs" then 1 else nil }
 end
 
 const function get_slots(): number
 	return (Remotes.Cache() :: any).UnlockedCells or 0
 end
 
-const function get_owned(): { [string]: boolean? }
+--- Every gear and planter of the account
+const function GetOwned(): { [string]: boolean? }
 	const cache = Remotes.Cache() :: any
 	const owned: { [string]: boolean? } = {}
 	for _, list in { cache.Accessories, cache.Collectors, cache.Sprinklers, cache.Parachutes } do
 		for _, name in list do
+			owned[name] = true
+		end
+	end
+
+	--planters that are in a field aren't in the inventory
+	const planted: { [string]: boolean? } = {}
+	for _, planter in Remotes.GetPlanters() do
+		planted[planter.Type] = true
+	end
+	for name, planter in Data.Planters do
+		if planted[planter.Type] or (cache.Eggs[`{planter.Type}Planter`] or 0) > 0 then
 			owned[name] = true
 		end
 	end
@@ -74,10 +90,16 @@ const function GetRoute(): (string, boolean)
 	return route or tostring(StateConfig.prog_custom or ""), route == nil
 end
 
-const function Next(): Core.Target?
+--- Honey that has to stay, everything if the setting can't be read
+const function GetKeep(): number
+	return Core.ParseHoney(tostring(StateConfig.prog_keep or "")) or math.huge
+end
+
+--- The next target and the first one that waits for materials
+const function Next(): (Core.Target?, Core.Target?)
 	const text, custom = GetRoute()
 	const steps = Core.ParseRoute(text, CoreItems)
-	const owned = get_owned()
+	const owned = GetOwned()
 	const slots = get_slots()
 	const now = os.clock()
 
@@ -91,11 +113,20 @@ const function Next(): Core.Target?
 		return owned[step.Name] == true or not custom and Core.Superseded(step.Name, owned, CoreItems)
 	end
 
-	const keep = Core.ParseHoney(tostring(StateConfig.prog_keep or "")) or math.huge
 	const eggs = Remotes.Cache().Eggs
 	return Core.Next(steps, is_done, get_info, function(name)
 		return eggs[name] or 0
-	end, Player.CoreStats.Honey.Value - keep)
+	end, Player.CoreStats.Honey.Value - GetKeep())
+end
+
+--- If this can be bought without touching the honey that stays
+const function CanSpend(pack: Pack, share: number?): boolean
+	const cost = call("GetCost", pack)
+	return type(cost) == "table"
+		and cost.Category == "Honey"
+		and type(cost.Amount) == "number"
+		and cost.Amount <= (Player.CoreStats.Honey.Value - GetKeep()) * (share or HONEY_SHARE)
+		and call("CanPurchase", pack) == true
 end
 
 const function item_name(key: string): string
@@ -141,7 +172,7 @@ const function Describe(): (string, string)
 			else `Needs: {if parts[1] then table.concat(parts, ", ") else "materials that are kept for an earlier item"}`
 end
 
-const function go_to(shop: string): boolean
+const function GoToShop(shop: string): boolean
 	const pos = Shops[shop]
 	--it can only be entered with gumdrops, Move does that for this name
 	if shop == GUMMY_SHOP then
@@ -159,7 +190,7 @@ const function go_to(shop: string): boolean
 end
 
 const function is_bought(step: Core.Step, slots: number): boolean
-	return if step.Slots then get_slots() > slots else get_owned()[step.Name] == true
+	return if step.Slots then get_slots() > slots else GetOwned()[step.Name] == true
 end
 
 --- Goes to the shop and buys one thing. False when it was interrupted
@@ -171,7 +202,7 @@ const function Buy(step: Core.Step): boolean
 
 	--set before everything else, so an answer that never comes can't lead to buying again right away
 	retry_at[step.Name] = os.clock() + RETRY_SECONDS
-	if not go_to(shop) then
+	if not GoToShop(shop) then
 		if Context.Cancelled then
 			retry_at[step.Name] = nil
 			return false
@@ -211,6 +242,12 @@ const function Buy(step: Core.Step): boolean
 end
 
 return {
+	GetOwned = GetOwned,
+	GetKeep = GetKeep,
+	CanSpend = CanSpend,
+	GoToShop = GoToShop,
+	ItemName = item_name,
+
 	GetRoute = GetRoute,
 	Next = Next,
 	Describe = Describe,

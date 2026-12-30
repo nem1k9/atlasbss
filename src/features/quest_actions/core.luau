@@ -12,6 +12,13 @@ export type ActionQuest = {
 	Tool: string?,
 	Level: number?,
 	BeeType: string?,
+
+	--- Set by auto progression: allowed without the setting for quests
+	Force: boolean?,
+	--- Start of the console lines, "Auto Quest" without it
+	Label: string?,
+	--- Honey that can't be spent
+	Keep: number?,
 }
 
 export type QuestActionResult = "ok" | "failed" | "cancelled"

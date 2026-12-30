@@ -19,6 +19,13 @@ export type Target = {
 	Ready: boolean,
 }
 
+export type Recipe = { Requirements: { any }?, Ingredients: { { Type: string, Amount: number } } }
+
+--- How many of a slot are useful, only one of the other ones can be equipped
+const SLOT_LIMITS: { [string]: number? } = { Planter = 3 }
+const MAX_CRAFT_DEPTH = 3
+const HIVE_COLUMNS = 5
+
 const SUFFIXES = { k = 1e3, m = 1e6, b = 1e9, t = 1e12, qd = 1e15 }
 
 --- "1.5T" -> 1500000000000
@@ -61,27 +68,33 @@ const function ParseRoute(text: string, items: { [string]: Item }): ({ Step }, {
 	return steps, unknown
 end
 
---- True if something better for the same slot is already owned, buying an item also equips it
+--- True if enough better ones for the same slot are already owned, buying an item also equips it
 const function Superseded(name: string, owned: { [string]: boolean? }, items: { [string]: Item }): boolean
 	const item = items[name]
+	if not item then
+		return false
+	end
+
+	local better = 0
 	for other in owned do
 		const info = items[other]
-		if info and item and info.Slot == item.Slot and info.Cost > item.Cost then
-			return true
+		if info and info.Slot == item.Slot and info.Cost > item.Cost then
+			better += 1
 		end
 	end
-	return false
+	return better >= (SLOT_LIMITS[item.Slot] or 1)
 end
 
 --- The first step that only needs honey, or the first one of all if every step needs something else.
 --- Materials of the steps that were skipped are never used for a later one.
+--- Also returns the first step that waits for materials
 const function Next(
 	steps: { Step },
 	is_done: (Step) -> boolean,
 	get_info: (Step) -> Info?,
 	have: (item: string) -> number,
 	honey: number
-): Target?
+): (Target?, Target?)
 	const reserved: { [string]: number } = {}
 	local first: Target?
 
@@ -116,7 +129,7 @@ const function Next(
 
 		const target = { Step = step, Info = info, Missing = missing, Ready = not blocked and honey >= honey_cost }
 		if not blocked then
-			return target
+			return target, first
 		end
 
 		first = first or target
@@ -126,10 +139,76 @@ const function Next(
 			end
 		end
 	end
-	return first
+	return first, first
+end
+
+--- What to craft so that the missing materials get less, ingredients can be crafted too.
+--- `keep` are materials that can't be used up
+const function PlanCraft(
+	missing: { Missing },
+	recipes: { [string]: Recipe? },
+	have: (item: string) -> number,
+	keep: { [string]: number? },
+	unlocked: (Recipe) -> boolean,
+	max: number
+): (string?, number)
+	const function plan(item: string, amount: number, depth: number): (string?, number)
+		const recipe = recipes[item]
+		if not recipe or depth > MAX_CRAFT_DEPTH or amount < 1 or not unlocked(recipe) then
+			return nil, 0
+		end
+
+		local count = math.min(math.ceil(amount), max)
+		for _, ingredient in recipe.Ingredients do
+			const free = have(ingredient.Type) - (keep[ingredient.Type] or 0)
+			count = math.min(count, math.floor(math.max(free, 0) / ingredient.Amount))
+		end
+		if count >= 1 then
+			return item, count
+		end
+
+		for _, ingredient in recipe.Ingredients do
+			const free = have(ingredient.Type) - (keep[ingredient.Type] or 0)
+			if free < ingredient.Amount then
+				const wanted = ingredient.Amount * math.min(math.ceil(amount), max) - free
+				const name, times = plan(ingredient.Type, wanted, depth + 1)
+				if name then
+					return name, times
+				end
+				--the other ingredients are useless without this one
+				return nil, 0
+			end
+		end
+		return nil, 0
+	end
+
+	for _, item in missing do
+		if item.Name then
+			const name, count = plan(item.Name, item.Need - item.Have, 1)
+			if name then
+				return name, count
+			end
+		end
+	end
+	return nil, 0
+end
+
+--- The first hive slot that is unlocked and has no bee
+const function EmptyCell(honeycomb: { [string]: { [string]: any }? }, unlocked: number): (number?, number?)
+	for index = 0, unlocked - 1 do
+		const x, y = index % HIVE_COLUMNS + 1, index // HIVE_COLUMNS + 1
+		const column = honeycomb[`x{x}`]
+		const bee = if column then column[`y{y}`] else nil
+		if type(bee) ~= "table" or bee.Type == "Empty" then
+			return x, y
+		end
+	end
+	return nil, nil
 end
 
 return {
+	PlanCraft = PlanCraft,
+	EmptyCell = EmptyCell,
 	ParseHoney = ParseHoney,
 	ParseRoute = ParseRoute,
 	Superseded = Superseded,

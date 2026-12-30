@@ -76,6 +76,44 @@ const toy_loot: { [string]: boolean? } = {
 	["Onett's Lid Art"] = true,
 }
 
+const gates: { [string]: string? } = {
+	["Strawberry Dispenser"] = "Red HQ",
+	["Honeyday Candles"] = "Red HQ",
+	["Blueberry Dispenser"] = "Blue HQ",
+	--needs a hat and boots
+	["Dapper Shop"] = "Dapper Shop",
+}
+
+--- These change all the time, they don't lock the toy
+const temporary_reqs: { [string]: boolean? } = {
+	["Have Items"] = true,
+	["Have Pollen"] = true,
+	["During Robo Bear Challenge Round"] = true,
+}
+
+--- If the account has done everything that is needed to use it, like a quest or having enough bees
+const function IsUnlocked(name: string, data: Types.ClientStatCache): boolean
+	const toy = workspace.Toys:FindFirstChild(name)
+	const bee_req = bee_reqs[name]
+	const gate_name = gates[name]
+	if not toy or bee_req and State.Bees < bee_req or gate_name and not Remotes.IsGateOpen(gate_name, data) then
+		return false
+	end
+
+	const module = toy:FindFirstChild("Requirements")
+	if not module or not module:IsA("ModuleScript") then
+		return true
+	end
+
+	const reqs: { Types.StatReq } = {}
+	for _, req in (require :: any)(module) do
+		if not temporary_reqs[req.Type] then
+			table.insert(reqs, req)
+		end
+	end
+	return Remotes.StatTools.CheckReqs(data, reqs)
+end
+
 const function checks(name: string, data: Types.ClientStatCache): boolean
 	const bee_req = bee_reqs[name]
 	if bee_req and State.Bees < bee_req or RBCHold.HoldToy(name) then
@@ -94,15 +132,7 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 		return false
 	end
 
-	local gate_name: string?
-	if name == "Strawberry Dispenser" or name == "Honeyday Candles" then
-		gate_name = "Red HQ"
-	elseif name == "Blueberry Dispenser" then
-		gate_name = "Blue HQ"
-	elseif name == "Dapper Shop" then
-		--needs a hat and boots
-		gate_name = "Dapper Shop"
-	end
+	const gate_name = gates[name]
 	if gate_name and not Remotes.IsGateOpen(gate_name, data) then
 		return false
 	end
@@ -387,6 +417,7 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 end
 
 return {
+	IsUnlocked = IsUnlocked,
 	DoToy = DoToy,
 	GetCooldown = GetCooldown,
 }

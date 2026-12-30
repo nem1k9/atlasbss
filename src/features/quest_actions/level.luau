@@ -29,12 +29,12 @@ const function Wait(quest: Types.ActionQuest): number
 	if Core.Remaining(quest) < 1 or not find_cell(quest) then
 		return 60
 	end
-	return if Game.Owned(ITEM) >= 1 or StateConfig.quest_treats and os.clock() >= next_buy then 0 else 60
+	return if Game.Owned(ITEM) >= 1 or (StateConfig.quest_treats or quest.Force) and os.clock() >= next_buy then 0 else 60
 end
 
 --- Buys treats with honey, does nothing if they cost too much
-const function buy(amount: number)
-	if not StateConfig.quest_treats or amount < 1 or os.clock() < next_buy then
+const function buy(quest: Types.ActionQuest, amount: number)
+	if not StateConfig.quest_treats and not quest.Force or amount < 1 or os.clock() < next_buy then
 		return
 	end
 
@@ -44,7 +44,7 @@ const function buy(amount: number)
 		return type(cost) == "table"
 			and cost.Category == "Honey"
 			and type(cost.Amount) == "number"
-			and cost.Amount <= Game.Stats().Honey * MAX_HONEY_SHARE
+			and cost.Amount <= (Game.Stats().Honey - (quest.Keep or 0)) * MAX_HONEY_SHARE
 	end
 
 	if not affordable() or not Movement.Move(Shops.TreatShop, "Treat Shop") or not affordable() then
@@ -52,7 +52,7 @@ const function buy(amount: number)
 	end
 
 	const console = assert(State.Console)
-	console.Log(`Auto Quest: Buying {amount} treats`, State.QuestNote or "")
+	console.Log(`{quest.Label or "Auto Quest"}: Buying {amount} treats`, State.QuestNote or "")
 
 	--set before the call, so an answer that never comes can't lead to buying again right away
 	next_buy = os.clock() + BUY_SECONDS
@@ -65,7 +65,7 @@ end
 
 const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 	const console = assert(State.Console)
-	console.Status(true, "Auto Quest: Leveling up bees")
+	console.Status(true, `{quest.Label or "Auto Quest"}: Leveling up bees`)
 
 	if not Game.GoToHive() then
 		return if Game.Stopped() then "cancelled" else "failed"
@@ -94,7 +94,7 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 		end
 
 		if Game.Owned(ITEM) < needed then
-			buy(needed - Game.Owned(ITEM))
+			buy(quest, needed - Game.Owned(ITEM))
 			if Game.Stopped() then
 				return "cancelled"
 			elseif not Game.GoToHive() then
@@ -108,7 +108,7 @@ const function Run(quest: Types.ActionQuest): Types.QuestActionResult
 			break
 		end
 
-		console.Log(`Auto Quest: Feeding {amount} treats to {cell.Bee.Type} Bee (Lvl {cell.Bee.Lvl})`, State.QuestNote or "")
+		console.Log(`{quest.Label or "Auto Quest"}: Feeding {amount} treats to {cell.Bee.Type} Bee (Lvl {cell.Bee.Lvl})`, State.QuestNote or "")
 		if not Game.UseOnCell(cell, ITEM, amount) then
 			return "failed"
 		end

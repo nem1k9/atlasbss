@@ -12,6 +12,7 @@ const OpenDialog = require("@s/features/npc_dialog")
 
 const Quests = require("@s/features/quests")
 const QuestNpcs = require("@s/utils/constants/quest_npcs")
+const is_unlocked = require("@s/features/npc_unlocked")
 
 const CHECK_INTERVAL = 1
 const RETRY_COOLDOWN = 60
@@ -19,31 +20,6 @@ const REOPEN_COOLDOWN = 5
 
 local next_check = 0
 const retry_at: { [string]: number? } = {}
-
-const npc_reqs: { [string]: { Bees: number?, Gate: string? }? } = {
-	["Panda Bear"] = { Bees = 5 },
-	["Science Bear"] = { Bees = 10 },
-	["Dapper Bear"] = { Bees = 10, Gate = "Dapper Shop" },
-	["Polar Bear"] = { Bees = 15 },
-	["Honey Bee"] = { Bees = 15 },
-	["Riley Bee"] = { Bees = 15, Gate = "Red HQ" },
-	["Bucko Bee"] = { Gate = "Blue HQ" },
-	Onett = { Bees = 30 },
-	["Spirit Bear"] = { Bees = 35 },
-}
-
-const function is_unlocked(name: string, data: Types.ClientStatCache): boolean
-	const reqs = npc_reqs[name]
-	if not reqs then
-		return true
-	end
-
-	if reqs.Bees and State.Bees < reqs.Bees then
-		return false
-	end
-
-	return not reqs.Gate or Remotes.IsGateOpen(reqs.Gate, data)
-end
 
 type ReadyQuest = {
 	Phase: string,

@@ -41978,46 +41978,51 @@ return ad(u.FindAt, j, x, y, z) ~= nil
 	end
 end
 
-local w = (require(d.AutoJellyTools) )
-local x = { "RollToLegendary", "RollToGifted", "RollToMythic", "RollToMutation", "RollToBeeType" }
+local w = {
+	"RollToLegendary",
+	"RollToGifted",
+	"RollToMythic",
+	"RollToMutation",
+	"RollToBeeType",
+	"RollToRarity",
+}
 
-local function y()
-local z = ac.Cache()
-	for A, B in x do
-		if (z.Settings )[B] then
+local function x()
+local y = ac.Cache().Settings
+for z, A in w do
+		local B = y[A]
+		if B and B ~= "" then
 			return true
 		end
 	end
-
-local A = ad(w.GetSettings, j, z)
-	return ad(w.IsOn, j, A) ~= false
+	return false
 end
 
-local z = ac.StatTools
+local y = ac.StatTools
+local function z()
+return y.CheckIfRoboBearChallengeIsActive() == true
+end
+
 local function A()
-return z.CheckIfRoboBearChallengeIsActive() == true
+return y.CheckIfRoboBearChallengeRoundIsRunning() == true
 end
 
-local function B()
-return z.CheckIfRoboBearChallengeRoundIsRunning() == true
+local B = (require(d.ClientStatCache) )
+
+local function C()
+	ad(B.Update, d.ClientStatTools, B)
 end
 
-local C = (require(d.ClientStatCache) )
-
-local function D()
-	ad(C.Update, d.ClientStatTools, C)
-end
-
-local function E(F, G, H)
+local function D(E, F, G)
 return f(function()
-		return (F() or 0) <= G
-	end, H)
+		return (E() or 0) <= F
+	end, G)
 end
 
-local function F(G)
-local H = workspace.Toys:FindFirstChild(G)
-	local I = if H then H:FindFirstChild"Platform"else nil
-	return H, if I and I:IsA"BasePart"then I else nil
+local function E(F)
+local G = workspace.Toys:FindFirstChild(F)
+	local H = if G then G:FindFirstChild"Platform"else nil
+	return G, if H and H:IsA"BasePart"then H else nil
 end
 
 return {
@@ -42033,13 +42038,13 @@ GoToHive = p,
 	Likes = t,
 	InHiveCombo = v,
 
-AutoJellyOn = y,
-	InChallenge = A,
-	InChallengeRound = B,
+AutoJellyOn = x,
+	InChallenge = z,
+	InChallengeRound = A,
 
-UpdateStats = D,
-	WaitForIncrease = E,
-	GetToy = F,
+UpdateStats = C,
+	WaitForIncrease = D,
+	GetToy = E,
 }
 end a.aQ=function()local ab=a.cache.aQ if not ab then ab={c=aa()}a.cache.aQ=ab end return ab.c end end do local function aa()
 local ab = a.f()
@@ -43743,72 +43748,72 @@ local B= {}
 	return B
 end
 
-local function A(B)
-	local C = y()
-	local D = m.BestPlanters(B, l , C, n)
-	if not D[1] then
+local function A(B, C)
+	local D = y()
+	local E = m.BestPlanters(B, l , D, n)
+	if not E[1] then
 		return
 	end
 
-if ad.quest_planters then
-		local E = table.clone(ad.quest_allowed_planters)
-		for F in B do
-			E[F] = true
+if ad.quest_planters and C[1] then
+		local F = table.clone(ad.quest_allowed_planters)
+		for G, H in C do
+			F[H] = true
 		end
-		ac.Set("quest_allowed_planters", E)
+		ac.Set("quest_allowed_planters", F)
 	end
 
-local E = ab.Console
-local F = table.concat(D, ", ")
+local F = ab.Console
+local G = table.concat(E, ", ")
 	if not ad.planters_enabled then
 
 ac.Set("planters_method", "Nectar")
 	end
 
-local G = ad.planters_method
-	if G == "Nectar" then
-		local H= {}
-		for I, J in D do
-			H[J] = true
+local H = ad.planters_method
+	if H == "Nectar" then
+		local I= {}
+		for J, K in E do
+			I[K] = true
 		end
-		ac.Set("planters_nectar_allowed_planters", H)
+		ac.Set("planters_nectar_allowed_planters", I)
 
 if not ad.planters_enabled then
-			ac.Set("planters_nectar_preset", C)
+			ac.Set("planters_nectar_preset", D)
 			if not ad.planters_nectar_harvest_after_time then
 				ac.Set("planters_nectar_harvest_at_percentage", true)
 			end
 		end
-	elseif G == "Manual" then
-		local H = {}
-		for I = 1, n do
-			H[I] = tostring(b[`planters_manual_planter{I}_planter`])
-			if not b[`planters_manual_planter{I}_plant`] then
-				H[I] = ""
+	elseif H == "Manual" then
+		local I = {}
+		for J = 1, n do
+			I[J] = tostring(b[`planters_manual_planter{J}_planter`])
+			if not b[`planters_manual_planter{J}_plant`] then
+				I[J] = ""
 			end
 		end
 
-for I, J in m.FillSlots(H, D) do
-			if J == H[I] then
+for J, K in m.FillSlots(I, E) do
+			if K == I[J] then
 				continue
 			end
-			local K = `planters_manual_planter{I}_`
-			ac.Set(K .. "planter", J)
-			ac.Set(K .. "plant", true)
-			ac.Set(K .. "harvest", true)
+			local L = `planters_manual_planter{J}_`
+			ac.Set(L .. "planter", K)
+			ac.Set(L .. "plant", true)
+			ac.Set(L .. "harvest", true)
 		end
-	elseif G == "Cycles" then
-		for H = 1, o do
-			local I, J = {}, {}
-			for K = 1, n do
-				local L = `planters_cycles_cycle{H}_planter{K}`
-				if b[L] ~= "None" then
-					table.insert(I, L)
-					table.insert(J, tostring(b[L]))
+	elseif H == "Cycles" then
+		for I = 1, o do
+			local J, K = {}, {}
+			for L = 1, n do
+				local M = `planters_cycles_cycle{I}_planter{L}`
+				if b[M] ~= "None" then
+					table.insert(J, M)
+					table.insert(K, tostring(b[M]))
 				end
 			end
-			for K, L in m.FillSlots(J, D) do
-				ac.Set(I[K], L)
+			for L, M in m.FillSlots(K, E) do
+				ac.Set(J[L], M)
 			end
 		end
 	end
@@ -43816,7 +43821,7 @@ for I, J in m.FillSlots(H, D) do
 if not ad.planters_enabled then
 		ac.Set("planters_enabled", true)
 	end
-	E.Log(`Auto Turn On: Using {F}`)
+	F.Log(`Auto Turn On: Using {G}`)
 end
 
 local function B(C)
@@ -43864,19 +43869,20 @@ I.Known[L.Name] = true
 		end
 	end
 
-local K = false
+local K= {}
 	for L in F do
 		if not I.Planters[L] then
 			I.Planters[L] = true
-			K, J = true, true
+			table.insert(K, L)
+			J = true
 		end
 	end
 
 if J then
 		u()
 	end
-	if K and not H and w"Planters"then
-		A(F)
+	if K[1] and not H and w"Planters"then
+		A(F, K)
 	end
 end
 
@@ -43898,7 +43904,7 @@ local J, K = pcall(v, I, E, F)
 
 local H = z(F)
 	if next(H) and w"Planters"then
-		A(H)
+		A(H, {})
 		table.insert(G, "Planters")
 	end
 	return G

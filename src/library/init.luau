@@ -40,13 +40,19 @@ return function(title_text: string): Types.UI
 	const screen = Instance.new("ScreenGui")
 	screen.DisplayOrder = -1
 	screen.ScreenInsets = Enum.ScreenInsets.None
+	screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screen.Parent = if not _G.dev and gethui then gethui() else CoreGui
 	_G.atlas = screen
 
-	const desktop = screen.AbsoluteSize.X >= 850 and screen.AbsoluteSize.Y >= 500
-	State.Desktop = desktop
+	const function is_desktop(viewport: Vector2): boolean
+		return viewport.X >= 850 and viewport.Y >= 500
+	end
+	const function default_size(viewport: Vector2): Vector2
+		return if is_desktop(viewport) then Vector2.new(750, 407) else Vector2.new(450, 280)
+	end
 
-	const initial_size = if desktop then Vector2.new(750, 407) else Vector2.new(450, 280)
+	State.Desktop = is_desktop(screen.AbsoluteSize)
+	const initial_size = default_size(screen.AbsoluteSize)
 	const tabs: { Types.Tab? } = {}
 
 	export type UIMainFrame = Frame & {
@@ -99,6 +105,7 @@ return function(title_text: string): Types.UI
 	end
 
 	const window = SetupWindow(main, title_text, screen, initial_size, Vector2.new(450, 280), {
+		DefaultSize = default_size,
 		OnSizeChanged = update_layout_mode,
 	})
 

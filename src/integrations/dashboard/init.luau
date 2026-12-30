@@ -184,7 +184,8 @@ const function Close()
 end
 
 const function refresh()
-	const key = if StateConfig.dashboard then string.match(StateConfig.dashboard_key, "^%s*(.-)%s*$") or "" else ""
+	--both would take the changes of the menu from each other
+	const key = if StateConfig.dashboard and not StateConfig.website then string.match(StateConfig.dashboard_key, "^%s*(.-)%s*$") or "" else ""
 
 	if key ~= current_key and State.Active then
 		Close()

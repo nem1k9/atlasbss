@@ -110,6 +110,9 @@ const local_fields: { [string]: boolean? } = {
 	webhook_disconnect_id = true,
 	dashboard = true,
 	dashboard_key = true,
+	website = true,
+	website_key = true,
+	website_control = true,
 }
 
 const function IsLocal(id: string): boolean

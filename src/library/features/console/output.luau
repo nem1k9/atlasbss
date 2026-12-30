@@ -3,6 +3,7 @@ const RunService = require("@s/services").RunService
 
 const Serializer = require("@s/utils/leopard-syn")
 const Prefabs = require("@s/library/features/console/prefabs")
+const History = require("@s/library/features/console/history")
 
 const MAX_LOG_ROWS = 30
 const INFO_COLOR = Color3.new(1, 1, 1)
@@ -79,6 +80,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 			status_label = nil
 
 			status_text = nil
+			History.SetStatus(nil)
 			status_print = false
 		end
 	end
@@ -142,7 +144,9 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 
 	const function print(message_type: string, color: Color3, ...: unknown)
 		const timestamp = `[{os.date("%X")}] [{message_type}] `
-		const lines = format_values(...):split("\n")
+		const text = format_values(...)
+		History.Add(message_type, text)
+		const lines = text:split("\n")
 		lines[1] = timestamp .. lines[1]
 		append_lines(lines, color)
 	end
@@ -204,6 +208,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		end
 
 		label.Text = output
+		History.SetStatus(output)
 		status_print = not ignore
 		status_text = output
 

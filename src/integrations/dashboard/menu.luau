@@ -5,11 +5,13 @@ const Types = require("@s/types")
 const State = require("@s/state")
 
 const Config = require("@s/core/config")
-const StateConfig = Config.State
 
 const CanEnable = require("@s/library/can_enable")
 const GetChoices = require("@s/library/choices")
 const Credits = require("@s/utils/constants/credits")
+
+--what is needed to stay connected
+const CONNECTION = { "dashboard", "dashboard_key", "website", "website_key", "website_control" }
 
 type Result = {
 	Status: "success" | "warning" | "error",
@@ -205,15 +207,19 @@ const results: { [thread]: Result? } = setmetatable({}, { __mode = "k" })
 const function run(action: () -> ()): (string, string)
 	const thread = coroutine.running()
 	const result: Result = { Status = "success", Message = "" }
-	const enabled, key = StateConfig.dashboard, StateConfig.dashboard_key
+	const kept: { [string]: Types.ConfigValue? } = {}
+	for _, id in CONNECTION do
+		kept[id] = Config.Values[id]
+	end
 
 	results[thread] = result
 	const ok, err = pcall(action)
 	results[thread] = nil
 
 	-- Another config can have the dashboard turned off, which would lock out whoever loaded it from there
-	Config.Set("dashboard", enabled)
-	Config.Set("dashboard_key", key)
+	for id, value in kept do
+		Config.Set(id, value :: any)
+	end
 
 	if not ok then
 		return "error", tostring(err)

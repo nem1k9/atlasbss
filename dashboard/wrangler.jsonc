@@ -1,0 +1,10 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "atlas-dashboard",
+	"main": "src/index.js",
+	"compatibility_date": "2026-09-01",
+	"assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+	"durable_objects": { "bindings": [{ "name": "DASHBOARD", "class_name": "Dashboard" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Dashboard"] }],
+	"ratelimits": [{ "name": "LIMITER", "namespace_id": "7301", "simple": { "limit": 300, "period": 60 } }]
+}

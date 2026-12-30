@@ -34,6 +34,21 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 		UI.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
 
+	UI.Folder("Website Dashboard", {
+		UI.Switch("Enable Website", "website", false, {
+			Tooltip = "Shows honey, the hive, planters, quests and logs on a website",
+		}),
+		UI.Switch("Allow Control", "website_control", false, {
+			Indent = true,
+			Tooltip = "Whoever has the link can also change settings",
+			ShowIf = { Id = "website" },
+		}),
+		UI.Button("Copy Link", "website_copy"),
+		UI.TextBox("Key", "website_key", "", { Local = true }),
+		UI.Label("Use the same key on another device to see both on one page"),
+		UI.Button("New Key", "website_new_key", { Confirm = "The old link will stop working" }),
+	}, { Local = true, Enabled = true }),
+
 	UI.Folder("Dashboard", {
 		UI.Switch("Enable Dashboard", "dashboard", false),
 		UI.TextBox("API Key", "dashboard_key", ""),

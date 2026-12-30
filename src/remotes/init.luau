@@ -92,6 +92,10 @@ const function GetBuffTile(name: string): Types.BuffTile?
 	return buffs[name]
 end
 
+const function GetBuffTiles(): { [string]: Types.BuffTile }
+	return buffs
+end
+
 const function IsPlayerFrozen(): boolean
 	return CameraTools.PlayerFrozen
 end
@@ -197,6 +201,7 @@ return {
 
 	GetBuffInfo = GetBuffInfo,
 	GetBuffTile = GetBuffTile,
+	GetBuffTiles = GetBuffTiles,
 
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,

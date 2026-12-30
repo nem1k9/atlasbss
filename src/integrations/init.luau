@@ -7,6 +7,8 @@ const function GetUrl(subdomain: string, t: string?): string
 		return `https://api.gumtune.net/{subdomain}`
 	elseif t == "dashboard_websocket" then
 		return `wss://api.gumtune.net/websocket/{subdomain}`
+	elseif t == "website" then
+		return `https://atlas-dashboard.reader-server.workers.dev/{subdomain}`
 	elseif t == "websocket" then
 		return `ws://88.99.190.15:8080/{subdomain}`
 	else

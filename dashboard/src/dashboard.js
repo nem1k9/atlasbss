@@ -1,0 +1,255 @@
+import { DurableObject } from "cloudflare:workers";
+
+const LIVE_SECONDS = 3;
+const IDLE_SECONDS = 15;
+// The live part changes with every push, so it is only saved this often while someone is watching
+const SAVE_SECONDS = 15;
+
+const MAX_ACCOUNTS = 20;
+const MAX_VIEWERS = 20;
+const MAX_LOGS = 1000;
+const MAX_STATE = 400_000;
+const HISTORY_DAYS = 14;
+const FORGET_DAYS = 30;
+const COMMAND_SECONDS = 60;
+const DAY = 86400;
+
+// Seconds that are shown, and seconds per point
+const RANGES = { hour: [3600, 60], day: [DAY, 600], week: [7 * DAY, 3600], all: [HISTORY_DAYS * DAY, 7200] };
+
+const now = () => Math.floor(Date.now() / 1000);
+const is_object = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+const text = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+const number = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
+
+export class Dashboard extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		this.sql = ctx.storage.sql;
+		this.sql.exec(`
+			CREATE TABLE IF NOT EXISTS accounts (
+				id TEXT PRIMARY KEY, name TEXT, seen INTEGER, state TEXT, menu TEXT, vals TEXT
+			) WITHOUT ROWID;
+			CREATE TABLE IF NOT EXISTS samples (
+				acc TEXT, t INTEGER, honey REAL, rate REAL, pollen REAL, PRIMARY KEY (acc, t)
+			) WITHOUT ROWID;
+			CREATE TABLE IF NOT EXISTS logs (
+				acc TEXT, id INTEGER, t INTEGER, level TEXT, text TEXT, PRIMARY KEY (acc, id)
+			) WITHOUT ROWID;
+			CREATE TABLE IF NOT EXISTS commands (
+				id INTEGER PRIMARY KEY, acc TEXT, t INTEGER, data TEXT
+			);
+		`);
+		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+
+		this.accounts = new Map();
+		for (const row of this.sql.exec("SELECT id, name, seen, state, vals, menu IS NOT NULL AS has_menu FROM accounts")) {
+			this.accounts.set(row.id, {
+				name: row.name,
+				seen: row.seen,
+				state: JSON.parse(row.state),
+				values: JSON.parse(row.vals),
+				menu: row.has_menu === 1,
+				saved: row.seen,
+			});
+		}
+	}
+
+	send(message, only) {
+		const data = JSON.stringify(message);
+		for (const socket of only ? [only] : this.ctx.getWebSockets()) {
+			try {
+				socket.send(data);
+			} catch {
+				// It closed in the meantime
+			}
+		}
+	}
+
+	async push(body) {
+		if (!is_object(body) || !/^\d{1,20}$/.test(body.id)) return { status: 400, body: { error: "bad account" } };
+
+		const id = body.id;
+		const time = now();
+		// The script got a new key, nothing should stay behind the old link
+		if (body.forget === true) {
+			this.forget(id);
+			return { status: 200, body: {} };
+		}
+		let account = this.accounts.get(id);
+		const is_new = !account;
+		if (is_new) {
+			if (this.accounts.size >= MAX_ACCOUNTS) return { status: 403, body: { error: "too many accounts" } };
+			account = { name: "", seen: 0, state: {}, values: {}, menu: false, saved: 0 };
+		}
+
+		const patch = is_object(body.state) ? body.state : {};
+		const state = { ...account.state, ...patch };
+		if (JSON.stringify(state).length > MAX_STATE) return { status: 413, body: { error: "too large" } };
+		if (is_new) {
+			this.accounts.set(id, account);
+			if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + DAY * 1000);
+		}
+
+		const name = text(body.name, 40) || id;
+		let save = is_new || name !== account.name || Object.keys(patch).some((key) => key !== "live");
+		Object.assign(account, { name, state, seen: time });
+
+		// Without control there is no menu to change anything with
+		if (body.control !== true) {
+			if (account.menu) {
+				this.sql.exec("UPDATE accounts SET menu = NULL WHERE id = ?", id);
+				save = true;
+			}
+			account.menu = false;
+			account.values = {};
+		}
+
+		const viewers = this.ctx.getWebSockets().length;
+		if (is_object(body.values) && body.control === true) {
+			account.values = is_object(body.menu) ? body.values : { ...account.values, ...body.values };
+			save = true;
+		}
+		if (save || !viewers || time - account.saved >= SAVE_SECONDS) {
+			account.saved = time;
+			this.sql.exec(
+				`INSERT INTO accounts (id, name, seen, state, vals) VALUES (?, ?, ?, ?, ?)
+				ON CONFLICT (id) DO UPDATE SET name = excluded.name, seen = excluded.seen, state = excluded.state, vals = excluded.vals`,
+				id, name, time, JSON.stringify(state), JSON.stringify(account.values),
+			);
+		}
+
+		this.send({ type: "state", id, name, seen: time, state: patch, menu: account.menu || is_object(body.menu) });
+
+		if (is_object(body.menu) && body.control === true) {
+			account.menu = true;
+			this.sql.exec("UPDATE accounts SET menu = ? WHERE id = ?", JSON.stringify(body.menu), id);
+			this.send({ type: "menu", id, menu: body.menu, values: account.values });
+		} else if (is_object(body.values) && account.menu) {
+			this.send({ type: "values", id, values: body.values });
+		}
+
+		const logs = [];
+		for (const entry of list(body.logs, 200)) {
+			if (!is_object(entry)) continue;
+			const t = Math.floor(number(entry.t));
+			// The same line that is sent again, because the answer got lost, gets the same id
+			const log = { id: t * 1000 + (Math.floor(number(entry.n)) % 1000), t, level: text(entry.l, 10), text: text(entry.s, 500) };
+			const added = this.sql.exec(
+				"INSERT OR IGNORE INTO logs VALUES (?, ?, ?, ?, ?) RETURNING id", id, log.id, log.t, log.level, log.text,
+			).toArray();
+			if (added.length) logs.push(log);
+		}
+		if (logs.length) {
+			this.sql.exec(
+				"DELETE FROM logs WHERE acc = ?1 AND id <= (SELECT id FROM logs WHERE acc = ?1 ORDER BY id DESC LIMIT 1 OFFSET ?2)",
+				id, MAX_LOGS,
+			);
+			this.send({ type: "logs", id, logs });
+		}
+
+		for (const entry of list(body.samples, 60)) {
+			if (!is_object(entry)) continue;
+			const point = { t: Math.floor(number(entry.t)), honey: number(entry.h), rate: Math.max(number(entry.r), 0), pollen: Math.max(number(entry.p), 0) };
+			if (Math.abs(point.t - time) > DAY) continue;
+			this.sql.exec("INSERT OR IGNORE INTO samples VALUES (?, ?, ?, ?, ?)", id, point.t, point.honey, point.rate, point.pollen);
+			this.send({ type: "sample", id, sample: point });
+		}
+
+		for (const reply of list(body.replies, 50)) {
+			if (is_object(reply)) {
+				this.send({ type: "reply", id, command: text(reply.id, 40), status: text(reply.status, 10), message: text(reply.message, 300) });
+			}
+		}
+
+		const commands = this.sql.exec("SELECT id, t, data FROM commands WHERE acc = ? ORDER BY id", id).toArray();
+		if (commands.length) this.sql.exec("DELETE FROM commands WHERE acc = ?", id);
+
+		return {
+			status: 200,
+			body: {
+				next: viewers ? LIVE_SECONDS : IDLE_SECONDS,
+				// The script only sends what changed, a new dashboard needs everything
+				full: is_new,
+				menu: body.control === true && !account.menu,
+				commands: commands.filter((c) => time - c.t < COMMAND_SECONDS).map((c) => JSON.parse(c.data)),
+			},
+		};
+	}
+
+	async fetch() {
+		if (this.ctx.getWebSockets().length >= MAX_VIEWERS) return new Response("too many viewers", { status: 429 });
+		const [client, server] = Object.values(new WebSocketPair());
+		this.ctx.acceptWebSocket(server);
+
+		const accounts = [...this.accounts].map(([id, a]) => ({ id, name: a.name, seen: a.seen, state: a.state, menu: a.menu }));
+		this.send({ type: "init", now: now(), accounts }, server);
+		return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": "atlas" } });
+	}
+
+	webSocketMessage(socket, data) {
+		if (typeof data !== "string" || data.length > 20_000) return;
+		let message;
+		try {
+			message = JSON.parse(data);
+		} catch {
+			return;
+		}
+		const id = message?.id;
+		const account = this.accounts.get(id);
+		if (!account) return;
+
+		if (message.type === "history") {
+			const [seconds, step] = RANGES[message.range] ?? RANGES.hour;
+			const points = this.sql.exec(
+				// Numbers from here are never integers in SQL
+				`SELECT t / CAST(?1 AS INTEGER) * CAST(?1 AS INTEGER) AS t, MAX(honey) AS honey, AVG(rate) AS rate, AVG(pollen) AS pollen
+				FROM samples WHERE acc = ?2 AND t > ?3 GROUP BY 1 ORDER BY 1`,
+				step, id, now() - seconds,
+			).toArray();
+			this.send({ type: "history", id, range: message.range, step, seconds, points }, socket);
+		} else if (message.type === "logs") {
+			const logs = this.sql.exec("SELECT id, t, level, text FROM logs WHERE acc = ? ORDER BY id DESC LIMIT ?", id, MAX_LOGS).toArray();
+			this.send({ type: "all_logs", id, logs: logs.reverse() }, socket);
+		} else if (message.type === "menu") {
+			const row = this.sql.exec("SELECT menu FROM accounts WHERE id = ?", id).toArray()[0];
+			if (row?.menu) this.send({ type: "menu", id, menu: JSON.parse(row.menu), values: account.values }, socket);
+		} else if (message.type === "command") {
+			const command = message.command;
+			if (!account.menu || !is_object(command) || !["set", "press"].includes(command.type)) return;
+			const waiting = this.sql.exec("SELECT COUNT(*) AS n FROM commands").one().n;
+			if (waiting >= 100) return;
+			const clean = { id: text(command.id, 40), type: command.type, setting: text(command.setting, 100), value: command.value };
+			this.sql.exec("INSERT INTO commands (acc, t, data) VALUES (?, ?, ?)", id, now(), JSON.stringify(clean));
+		} else if (message.type === "forget") {
+			this.forget(id);
+		}
+	}
+
+	webSocketClose(socket) {
+		try {
+			socket.close();
+		} catch {
+			// Already closed
+		}
+	}
+
+	forget(id) {
+		this.accounts.delete(id);
+		for (const [table, column] of [["accounts", "id"], ["samples", "acc"], ["logs", "acc"], ["commands", "acc"]]) {
+			this.sql.exec(`DELETE FROM ${table} WHERE ${column} = ?`, id);
+		}
+		this.send({ type: "forgot", id });
+	}
+
+	async alarm() {
+		const time = now();
+		for (const [id, account] of this.accounts) {
+			if (time - account.seen > FORGET_DAYS * DAY) this.forget(id);
+		}
+		this.sql.exec("DELETE FROM samples WHERE t < ?", time - HISTORY_DAYS * DAY);
+		this.sql.exec("DELETE FROM commands WHERE t < ?", time - COMMAND_SECONDS);
+		if (this.accounts.size) await this.ctx.storage.setAlarm(Date.now() + DAY * 1000);
+	}
+}

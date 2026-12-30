@@ -5,7 +5,7 @@ const StateConfig = require("@s/core/config").State
 const Payload = require("@s/integrations/webhook_payload")
 const Snapshot = require("@s/features/session_stats")
 const Nectars = require("@s/utils/constants/planters/nectars")
-const GetPlanterText = require("@s/features/planters/timer")
+const GetPlanterText = require("@s/features/planters/timer").GetText
 const HideNames = require("@s/features/anonymous").Hide
 
 const Remotes = require("@s/remotes")
@@ -51,7 +51,7 @@ const function get_item_name(key: string): string
 	return name
 end
 
-const function count_items(data: Types.ClientStatCache): Counts
+const function CountItems(data: Types.ClientStatCache): Counts
 	const counts = {}
 	for key, amount in data.Eggs do
 		if type(amount) == "number" and not table.find(DRIVES, key) then
@@ -193,7 +193,7 @@ const function create_baseline(): Baseline
 	const lines = get_console(nil)
 
 	return {
-		Items = count(if last then last.Items else nil, count_items, true),
+		Items = count(if last then last.Items else nil, CountItems, true),
 		Stickers = count(if last then last.Stickers else nil, count_stickers, StateConfig.webhook_stickers),
 		Beequips = count(if last then last.Beequips else nil, count_beequips, StateConfig.webhook_beequips),
 		Shop = if last then last.Shop else nil,
@@ -336,5 +336,6 @@ return {
 	Reset = Reset,
 	UpdateQuests = UpdateQuests,
 	GetPlayerName = GetPlayerName,
+	CountItems = CountItems,
 	Create = Create,
 }

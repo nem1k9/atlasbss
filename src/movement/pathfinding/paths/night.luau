@@ -9,11 +9,11 @@ const InAir = Walk.InAir
 const BRAKE_SECONDS = 0.8
 const JUMP_SECONDS = 4
 --slows down this close to the target, so that it lands on the middle and doesn't slide off
-const SLOW_RANGE = 5
+const SLOW_SECONDS = 0.1
 --lower than both ends of the jump is a fall
 const FALL_HEIGHT = 5
 --jumps that are further start from the edge while running
-const FAR_JUMP = 20
+const FAR_JUMP = 16
 const RUN_SECONDS = 0.5
 const EDGE_RANGE = 2.5
 
@@ -110,14 +110,19 @@ const function Night(target: Vector3): boolean
 
 		const offset = Vector3.new(target.X - pos.X, 0, target.Z - pos.Z)
 		const distance = offset.Magnitude
-		humanoid:Move(if distance > 0.5 then offset.Unit * math.min(distance / SLOW_RANGE, 1) else Vector3.zero, false)
+		const slow_range = humanoid.WalkSpeed * SLOW_SECONDS
+		humanoid:Move(if distance > 0.5 then offset.Unit * math.min(distance / slow_range, 1) else Vector3.zero, false)
 		PreRender:Wait()
 	end
 
 	brake(humanoid, root, character)
 	const pos = root.Position
-	--back on the first platform is a miss too, but the edge of the moon is further out than its point
-	return not Stopped(humanoid) and pos.Y >= lowest and math.sqrt(DistanceSq(pos, target)) < math.max(start_distance / 2, 6)
+	if Stopped(humanoid) or pos.Y < lowest then
+		return false
+	end
+
+	--the side of the honey pot is far from its point, but it's higher than the platform. The next step walks up
+	return math.sqrt(DistanceSq(pos, target)) < 6 or target.Y > start.Y and pos.Y > start.Y + 2
 end
 
 return {

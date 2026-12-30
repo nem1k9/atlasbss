@@ -1,14 +1,14 @@
 import { h, s, show_tip, hide_tip } from "./dom.js";
-import { t, short, language } from "./text.js";
+import { t, short, locale } from "./text.js";
 
-const TOP = 12, BOTTOM = 26, LEFT = 50, RIGHT = 12, HEIGHT = 250;
+const TOP = 12, BOTTOM = 26, LEFT = 62, RIGHT = 12, HEIGHT = 320;
 
 function nice(max) {
 	const size = 10 ** Math.floor(Math.log10(max));
 	const step = [1, 2, 2.5, 5, 10].map((n) => n * size / 4).find((n) => n * 4 >= max) ?? size * 2.5;
 	return step;
 }
-const clock = (time, seconds) => new Date(time * 1000).toLocaleString(language, seconds > 86400
+const clock = (time, seconds) => new Date(time * 1000).toLocaleString(locale(), seconds > 86400
 	? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
 
 /** `points`: { t, rate, honey, pollen }, `step`: seconds between points, a longer gap means that the script was off */
@@ -30,7 +30,7 @@ export function chart(points, { seconds, step, end, width }) {
 
 	const cross = s("line", { class: "cross", y1: TOP, y2: HEIGHT - BOTTOM, visibility: "hidden" });
 	const mark = s("circle", { class: "mark", r: 5, visibility: "hidden" });
-	const svg = s("svg", { viewBox: `0 0 ${width} ${HEIGHT}`, role: "img", tabindex: 0, "aria-label": `${t("chart")}: ${short(shown.at(-1)?.rate ?? 0)}` });
+	const svg = s("svg", { class: "chart", viewBox: `0 0 ${width} ${HEIGHT}`, role: "img", tabindex: 0, "aria-label": `${t("per_hour")}: ${short(shown.at(-1)?.rate ?? 0)}` });
 
 	for (let i = 0; i <= 4; i++) {
 		svg.append(s("line", { class: "grid", x1: LEFT, x2: width - RIGHT, y1: y(tick * i), y2: y(tick * i) }),
@@ -39,7 +39,7 @@ export function chart(points, { seconds, step, end, width }) {
 	const count = width < 480 ? 2 : 4;
 	for (let i = 0; i <= count; i++) {
 		const time = start + seconds * i / count;
-		const label = new Date(time * 1000).toLocaleString(language, seconds > 86400 ? { day: "numeric", month: "short" } : { hour: "2-digit", minute: "2-digit" });
+		const label = new Date(time * 1000).toLocaleString(locale(), seconds > 86400 ? { day: "numeric", month: "short" } : { hour: "2-digit", minute: "2-digit" });
 		svg.append(s("text", { x: x(time), y: HEIGHT - 6, "text-anchor": i === 0 ? "start" : i === count ? "end" : "middle" }, label));
 	}
 	for (const part of parts) {
@@ -80,7 +80,15 @@ export function chart(points, { seconds, step, end, width }) {
 }
 
 export function chart_table(points, seconds) {
-	return h("div", { class: "scroll", tabIndex: 0 }, h("table", null,
+	return h("div", { class: "table-box", tabIndex: 0 }, h("table", null,
 		h("thead", null, h("tr", null, h("th", null, t("time")), h("th", null, t("per_hour")), h("th", null, t("honey")))),
 		h("tbody", null, points.toReversed().map((p) => h("tr", null, h("td", null, clock(p.t, seconds)), h("td", null, short(p.rate)), h("td", null, short(p.honey)))))));
+}
+
+/** Only the shape, for a button */
+export function spark(points) {
+	if (!points || points.length < 2) return null;
+	const most = Math.max(...points.map((p) => p.rate)) || 1, start = points[0].t, long = points.at(-1).t - start || 1;
+	const line = points.map((p) => `${((p.t - start) / long * 200).toFixed(1)} ${(58 - p.rate / most * 52).toFixed(1)}`).join("L");
+	return s("svg", { class: "spark", viewBox: "0 0 200 60", preserveAspectRatio: "none", "aria-hidden": "true" }, s("path", { d: `M${line}L200 60L0 60Z`, fill: "#00c950", opacity: 0.16 }), s("path", { d: `M${line}`, fill: "none", stroke: "#00c950", "stroke-width": 2, "vector-effect": "non-scaling-stroke" }));
 }

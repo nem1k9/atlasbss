@@ -1,11 +1,13 @@
 // Atlas dashboard: the script posts to /api/push, the page listens on /api/ws.
 // One key is one dashboard, and everything about it lives in one Durable Object.
 
-import { Dashboard } from "./dashboard.js";
-export { Dashboard };
+import { Dashboard, Share } from "./dashboard.js";
+export { Dashboard, Share };
 
 const KEY = /^[A-Za-z0-9]{32,64}$/;
+const SHARE = /^[0-9a-f]{24}$/;
 const MAX_BODY = 600_000;
+const ICON_SECONDS = 86400;
 
 const json = (data, status = 200) =>
 	new Response(JSON.stringify(data), {
@@ -19,8 +21,32 @@ async function open(env, key) {
 	return env.DASHBOARD.get(env.DASHBOARD.idFromName(name));
 }
 
+/** Addresses of pictures on Roblox. Their API can't be asked from another website, so it goes through here */
+async function icons(request, ctx) {
+	const ids = [...new Set((new URL(request.url).searchParams.get("ids") ?? "").split(","))].filter((id) => /^\d{1,20}$/.test(id)).sort();
+	if (!ids.length || ids.length > 100) return json({ error: "bad ids" }, 400);
+
+	const cache = caches.default;
+	const address = new Request(`${new URL(request.url).origin}/api/icons?ids=${ids.join(",")}`);
+	const known = await cache.match(address);
+	if (known) return known;
+
+	const answer = await fetch(`https://thumbnails.roblox.com/v1/assets?assetIds=${ids.join(",")}&size=150x150&format=Png&isCircular=false`);
+	if (!answer.ok) return json({ error: "roblox doesn't answer" }, 502);
+	const { data } = await answer.json();
+	const found = {};
+	for (const entry of data) {
+		if (entry.state === "Completed" && entry.imageUrl?.startsWith("https://tr.rbxcdn.com/")) found[entry.targetId] = entry.imageUrl;
+	}
+	const response = json(found);
+	// Pictures that Roblox is still making are asked for again soon
+	response.headers.set("Cache-Control", `public, max-age=${Object.keys(found).length === ids.length ? ICON_SECONDS : 60}`);
+	ctx.waitUntil(cache.put(address, response.clone()));
+	return response;
+}
+
 export default {
-	async fetch(request, env) {
+	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
 		if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
@@ -51,6 +77,14 @@ export default {
 			const [protocol, key] = (request.headers.get("Sec-WebSocket-Protocol") ?? "").split(",").map((s) => s.trim());
 			if (protocol !== "atlas" || !KEY.test(key ?? "")) return json({ error: "bad key" }, 401);
 			return (await open(env, key)).fetch(request);
+		}
+
+		if (url.pathname === "/api/icons") return icons(request, ctx);
+
+		if (url.pathname.startsWith("/api/share/")) {
+			const id = url.pathname.slice("/api/share/".length);
+			const data = SHARE.test(id) ? await env.SHARE.get(env.SHARE.idFromName(id)).read() : null;
+			return data ? json(data) : json({ error: "not found" }, 404);
 		}
 
 		return json({ error: "not found" }, 404);

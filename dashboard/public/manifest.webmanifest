@@ -1,1 +1,1 @@
-{ "name": "Atlas", "short_name": "Atlas", "start_url": "/", "display": "standalone", "background_color": "#15242c", "theme_color": "#15242c", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{ "name": "My Atlas", "short_name": "My Atlas", "start_url": "/", "display": "standalone", "background_color": "#171717", "theme_color": "#171717", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

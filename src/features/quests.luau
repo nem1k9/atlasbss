@@ -50,8 +50,12 @@ export type QuestReport = {
 	Xmas: boolean,
 	Description: string,
 	Progress: number,
-	Status: "Doing" | "Disabled" | "Manual",
+	Status: "Doing" | "Disabled" | "Manual" | "Done",
 	Reason: string?,
+	NPC: string,
+	--- How much is done of the amount, for tasks that count something
+	Done: number?,
+	Amount: number?,
 }
 
 export type StateQuests = {
@@ -300,7 +304,8 @@ const function for_each_task(
 		progress: { number },
 		title: string,
 		description: string
-	) -> ()
+	) -> (),
+	with_done: boolean?
 )
 	for _, active in data.Quests.Active do
 		const quest_data = Remotes.QuestData[active.Name] :: any
@@ -320,7 +325,7 @@ const function for_each_task(
 			const title = get_text(quest_data.DisplayName, data) or quest_data.Name
 			for i, task_progress in progress do
 				const task_info = tasks[i]
-				if task_progress[1] < 1 and task_info then
+				if (with_done or task_progress[1] < 1) and task_info then
 					callback(
 						quest_data,
 						task_info,
@@ -492,16 +497,20 @@ const function Refresh()
 	end)
 end
 
---- Every unfinished task and if Atlas is able to do it
-const function Report(): { QuestReport }
+--- Every unfinished task and if Atlas is able to do it, `with_done` has the finished ones too
+const function Report(with_done: boolean?): { QuestReport }
 	const reports: { QuestReport } = {}
 	const data = Cache()
 
 	for_each_task(data, nil, function(quest_data, task_info, progress, title, description)
 		const xmas = is_xmas(quest_data)
-		const action, reason = resolve(task_info, description, data)
+		const done = progress[1] >= 1
+		local action, reason
+		if not done then
+			action, reason = resolve(task_info, description, data)
+		end
 
-		local status: "Doing" | "Disabled" | "Manual" = "Manual"
+		local status: "Doing" | "Disabled" | "Manual" | "Done" = if done then "Done" else "Manual"
 		local why = reason
 
 		if action then
@@ -525,8 +534,11 @@ const function Report(): { QuestReport }
 			Progress = progress[1],
 			Status = status,
 			Reason = why,
+			NPC = quest_data.NPC,
+			Done = progress[2],
+			Amount = get_amount(task_info, data),
 		})
-	end)
+	end, with_done)
 
 	return reports
 end

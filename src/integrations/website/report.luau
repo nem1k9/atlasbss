@@ -3,6 +3,7 @@ const Config = require("@s/core/config")
 const StateConfig = Config.State
 
 const Core = require("@s/integrations/website/core")
+const Extras = require("@s/integrations/website/extras")
 const Report = require("@s/integrations/webhook_report")
 const HiveCells = require("@s/features/quest_actions/core").Cells
 const History = require("@s/library/features/console/history")
@@ -148,17 +149,7 @@ const function get_planters(): { any }
 end
 
 const function get_quests(): { any }
-	const quests = {}
-	for _, quest in Quests.Report() do
-		table.insert(quests, {
-			t = text(quest.Title),
-			d = text(quest.Description),
-			p = math.floor((Number(quest.Progress) or 0) * 1000) / 1000,
-			s = quest.Status,
-			r = quest.Reason,
-		})
-	end
-	return quests
+	return Core.GroupQuests(Quests.Report(true), text)
 end
 
 const function get_toys(): { any }
@@ -198,8 +189,29 @@ const function Slow(): { [string]: unknown }
 		end),
 		items = items,
 		gains = if items and first_items then Core.Changes(first_items, items) else nil,
-		totals = try("totals", function()
-			return { stickers = #data.Stickers.Book, inbox = #data.Stickers.Inbox }
+		amulets = try("amulets", function()
+			return Extras.GetAmulets(data)
+		end),
+		blender = try("blender", function()
+			--false because nothing would keep the old one on the website
+			return Extras.GetBlender(data) or false
+		end),
+		dapper = try("dapper", function()
+			return Extras.GetDapper(data)
+		end),
+		stickers = try("stickers", function()
+			return Extras.GetStickers(data)
+		end),
+		index = try("index", Extras.GetIndex),
+		beequips = try("beequips", function()
+			return Extras.GetBeequips(data)
+		end),
+		icons = try("icons", function()
+			return Extras.GetIcons(data)
+		end),
+		--how many tickets were bought sets the price of the next one
+		tickets = try("tickets", function()
+			return Number(data.Totals.Purchases.Eggs.Ticket) or 0
 		end),
 	}
 end
@@ -218,5 +230,6 @@ return {
 	Live = Live,
 	Slow = Slow,
 	Logs = Logs,
+	ActiveBuffs = Extras.ActiveBuffs,
 	GetPlayerName = Report.GetPlayerName,
 }

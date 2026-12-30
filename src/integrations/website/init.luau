@@ -23,7 +23,7 @@ const DEFAULT_SECONDS = 15
 const MAX_RETRY_SECONDS = 300
 const MAX_SAMPLES = 60
 
-type Sample = { t: number, h: number, r: number, p: number }
+type Sample = { t: number, h: number, r: number, p: number, d: { [string]: unknown }? }
 type Command = { id: string, type: string, setting: string, value: unknown }
 
 const request_fn = request or http_request
@@ -43,12 +43,14 @@ local last_honey: number?
 local last_pollen: number?
 local gained, collected = 0, 0
 local last_sample = 0
+const detail = Core.Detail()
 local last_tick = 0
 
 --- Counts honey and what the time is spent on, call it every second
 const function tick(now: number)
 	const stats = Player.CoreStats
 	const honey, pollen = stats.Honey.Value, stats.Pollen.Value
+	const new_honey = if last_honey then math.max(honey - last_honey, 0) else 0
 	if last_honey and last_pollen then
 		--spending honey or converting pollen doesn't count as a loss
 		gained += math.max(honey - last_honey, 0)
@@ -66,6 +68,17 @@ const function tick(now: number)
 		task_seconds[name] = math.round(((task_seconds[name] or 0) + elapsed) * 10) / 10
 	end
 
+	const main, farm = State.Task1, State.Task2
+	const converts = farm ~= nil and farm.Name == "convert"
+	const gathers = StateConfig.autofarm and State.FieldName ~= nil and (main == nil or main.Name == "set_field")
+	detail.Tick(now, if converts then "c" elseif gathers then "g" else "o", new_honey, State.FieldName, function()
+		return if stats.Capacity.Value > 0 then pollen / stats.Capacity.Value else 0
+	end, function()
+		--it can break with an update of the game, the rest should not
+		const ok, active = pcall(Report.ActiveBuffs)
+		return if ok then active else {}
+	end)
+
 	const seconds = now - last_sample
 	if seconds >= SAMPLE_SECONDS then
 		table.insert(samples, {
@@ -73,6 +86,7 @@ const function tick(now: number)
 			h = Core.Number(honey) or 0,
 			r = Core.Number(gained / seconds * 3600) or 0,
 			p = Core.Number(collected / seconds * 3600) or 0,
+			d = detail.Take(),
 		})
 		if #samples > MAX_SAMPLES then
 			table.remove(samples, 1)

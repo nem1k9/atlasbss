@@ -1,6 +1,6 @@
 // Draws the menu that the script describes, so new settings show up without a change here
 
-import { h, toast } from "./dom.js";
+import { h, toast, search_field } from "./dom.js";
 import { t } from "./text.js";
 
 const TIMEOUT = 40_000;
@@ -46,7 +46,7 @@ export function control(account, online, send) {
 			set(); add_updater(item.ID, set); row.append(text);
 		} else if (item.Kind === "button") {
 			let sure = false;
-			const button = h("button", { class: "push", type: "button", onclick() {
+			const button = h("button", { class: "btn", type: "button", onclick() {
 				if (options.Confirm && !sure) {
 					sure = true; button.textContent = t("sure");
 					setTimeout(() => { sure = false; button.textContent = item.Title; }, 4000);
@@ -111,7 +111,7 @@ export function control(account, online, send) {
 
 	const tabs = [...(menu?.menu ?? []), ...Object.values(menu?.windows ?? {})].filter((tab) => folders(tab).some((folder) => items(folder).length));
 	const list = h("ul"), body = h("div");
-	const field = h("input", { type: "search", placeholder: t("find_setting"), "aria-label": t("find_setting"), value: search, oninput() { search = field.value; fill(); } });
+	const box_field = search_field(t("find_setting"), search, (value) => { search = value; fill(); }), field = box_field.querySelector("input");
 
 	function fill() {
 		updaters.clear();
@@ -125,7 +125,7 @@ export function control(account, online, send) {
 			box.addEventListener("toggle", () => { if (query) return; opened.delete(box.open ? `-${name}` : name); opened.add(box.open ? name : `-${name}`); });
 			return box;
 		})).filter(Boolean);
-		body.replaceChildren(h("div", { class: "tools" }, field), ...(found.length ? found : [h("p", { class: "empty" }, t("nothing"))]));
+		body.replaceChildren(h("div", { class: "tools" }, box_field), ...(found.length ? found : [h("p", { class: "empty" }, t("nothing"))]));
 		if (query) field.focus();
 	}
 	fill();

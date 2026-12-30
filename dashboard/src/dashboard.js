@@ -13,6 +13,9 @@ const HISTORY_DAYS = 14;
 const FORGET_DAYS = 30;
 const COMMAND_SECONDS = 60;
 const DAY = 86400;
+const REPORT_HOURS = 26;
+const MAX_DETAIL = 6000;
+const MAX_SHARES = 20;
 
 // Seconds that are shown, and seconds per point
 const RANGES = { hour: [3600, 60], day: [DAY, 600], week: [7 * DAY, 3600], all: [HISTORY_DAYS * DAY, 7200] };
@@ -41,12 +44,19 @@ export class Dashboard extends DurableObject {
 				id INTEGER PRIMARY KEY, acc TEXT, t INTEGER, data TEXT
 			);
 		`);
+		// Added later, older dashboards don't have them
+		for (const [table, column] of [["samples", "detail TEXT"], ["accounts", "nick TEXT"]]) {
+			const columns = this.sql.exec(`SELECT name FROM pragma_table_info('${table}')`).toArray().map((c) => c.name);
+			if (!columns.includes(column.split(" ")[0])) this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${column}`);
+		}
+		this.sql.exec("CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, title TEXT, t INTEGER) WITHOUT ROWID");
 		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
 
 		this.accounts = new Map();
-		for (const row of this.sql.exec("SELECT id, name, seen, state, vals, menu IS NOT NULL AS has_menu FROM accounts")) {
+		for (const row of this.sql.exec("SELECT id, name, nick, seen, state, vals, menu IS NOT NULL AS has_menu FROM accounts")) {
 			this.accounts.set(row.id, {
 				name: row.name,
+				nick: row.nick ?? "",
 				seen: row.seen,
 				state: JSON.parse(row.state),
 				values: JSON.parse(row.vals),
@@ -81,7 +91,7 @@ export class Dashboard extends DurableObject {
 		const is_new = !account;
 		if (is_new) {
 			if (this.accounts.size >= MAX_ACCOUNTS) return { status: 403, body: { error: "too many accounts" } };
-			account = { name: "", seen: 0, state: {}, values: {}, menu: false, saved: 0 };
+			account = { name: "", nick: "", seen: 0, state: {}, values: {}, menu: false, saved: 0 };
 		}
 
 		const patch = is_object(body.state) ? body.state : {};
@@ -153,7 +163,11 @@ export class Dashboard extends DurableObject {
 			if (!is_object(entry)) continue;
 			const point = { t: Math.floor(number(entry.t)), honey: number(entry.h), rate: Math.max(number(entry.r), 0), pollen: Math.max(number(entry.p), 0) };
 			if (Math.abs(point.t - time) > DAY) continue;
-			this.sql.exec("INSERT OR IGNORE INTO samples VALUES (?, ?, ?, ?, ?)", id, point.t, point.honey, point.rate, point.pollen);
+			const detail = is_object(entry.d) ? JSON.stringify(entry.d) : null;
+			this.sql.exec(
+				"INSERT OR IGNORE INTO samples (acc, t, honey, rate, pollen, detail) VALUES (?, ?, ?, ?, ?, ?)",
+				id, point.t, point.honey, point.rate, point.pollen, detail && detail.length <= MAX_DETAIL ? detail : null,
+			);
 			this.send({ type: "sample", id, sample: point });
 		}
 
@@ -183,12 +197,16 @@ export class Dashboard extends DurableObject {
 		const [client, server] = Object.values(new WebSocketPair());
 		this.ctx.acceptWebSocket(server);
 
-		const accounts = [...this.accounts].map(([id, a]) => ({ id, name: a.name, seen: a.seen, state: a.state, menu: a.menu }));
-		this.send({ type: "init", now: now(), accounts }, server);
+		const accounts = [...this.accounts].map(([id, a]) => ({ id, name: a.name, nick: a.nick, seen: a.seen, state: a.state, menu: a.menu }));
+		this.send({ type: "init", now: now(), accounts, shares: this.shares() }, server);
 		return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": "atlas" } });
 	}
 
-	webSocketMessage(socket, data) {
+	shares() {
+		return this.sql.exec("SELECT id, title, t FROM shares ORDER BY t").toArray();
+	}
+
+	async webSocketMessage(socket, data) {
 		if (typeof data !== "string" || data.length > 20_000) return;
 		let message;
 		try {
@@ -197,6 +215,13 @@ export class Dashboard extends DurableObject {
 			return;
 		}
 		const id = message?.id;
+		if (message?.type === "unshare") {
+			const share = text(message.share, 40);
+			if (!this.sql.exec("DELETE FROM shares WHERE id = ? RETURNING id", share).toArray().length) return;
+			await this.env.SHARE.get(this.env.SHARE.idFromName(share)).remove();
+			this.send({ type: "shares", shares: this.shares() });
+			return;
+		}
 		const account = this.accounts.get(id);
 		if (!account) return;
 
@@ -209,6 +234,26 @@ export class Dashboard extends DurableObject {
 				step, id, now() - seconds,
 			).toArray();
 			this.send({ type: "history", id, range: message.range, step, seconds, points }, socket);
+		} else if (message.type === "report") {
+			const from = Math.floor(number(message.from));
+			const rows = this.sql.exec(
+				"SELECT t, honey, rate, detail FROM samples WHERE acc = ?1 AND t > ?2 AND t <= ?3 ORDER BY t", id, from, from + 3600 + 60,
+			).toArray();
+			const [first] = this.sql.exec("SELECT MIN(t) AS t FROM samples WHERE acc = ? AND detail IS NOT NULL", id).toArray();
+			const minutes = rows.map((r) => ({ t: r.t, honey: r.honey, rate: r.rate, detail: r.detail ? JSON.parse(r.detail) : null }));
+			this.send({ type: "report", id, from, first: first?.t ?? null, minutes }, socket);
+		} else if (message.type === "rename") {
+			account.nick = text(message.nick, 40).trim();
+			this.sql.exec("UPDATE accounts SET nick = ? WHERE id = ?", account.nick, id);
+			this.send({ type: "nick", id, nick: account.nick });
+		} else if (message.type === "share") {
+			const hive = account.state.hive;
+			if (!is_object(hive) || this.shares().length >= MAX_SHARES) return;
+			const share = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
+			const title = text(message.title, 60).trim() || "Hive";
+			await this.env.SHARE.get(this.env.SHARE.idFromName(share)).save({ title, hive });
+			this.sql.exec("INSERT INTO shares VALUES (?, ?, ?)", share, title, now());
+			this.send({ type: "shares", shares: this.shares(), added: share });
 		} else if (message.type === "logs") {
 			const logs = this.sql.exec("SELECT id, t, level, text FROM logs WHERE acc = ? ORDER BY id DESC LIMIT ?", id, MAX_LOGS).toArray();
 			this.send({ type: "all_logs", id, logs: logs.reverse() }, socket);
@@ -249,7 +294,21 @@ export class Dashboard extends DurableObject {
 			if (time - account.seen > FORGET_DAYS * DAY) this.forget(id);
 		}
 		this.sql.exec("DELETE FROM samples WHERE t < ?", time - HISTORY_DAYS * DAY);
+		this.sql.exec("UPDATE samples SET detail = NULL WHERE t < ? AND detail IS NOT NULL", time - REPORT_HOURS * 3600);
 		this.sql.exec("DELETE FROM commands WHERE t < ?", time - COMMAND_SECONDS);
 		if (this.accounts.size) await this.ctx.storage.setAlarm(Date.now() + DAY * 1000);
+	}
+}
+
+/** One hive that anyone with the link can look at, it doesn't change with the account */
+export class Share extends DurableObject {
+	async save(data) {
+		await this.ctx.storage.put("data", { ...data, t: now() });
+	}
+	async read() {
+		return (await this.ctx.storage.get("data")) ?? null;
+	}
+	async remove() {
+		await this.ctx.storage.deleteAll();
 	}
 }

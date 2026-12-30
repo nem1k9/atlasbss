@@ -3,8 +3,8 @@
 	"name": "atlas-dashboard",
 	"main": "src/index.js",
 	"compatibility_date": "2026-09-01",
-	"assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-	"durable_objects": { "bindings": [{ "name": "DASHBOARD", "class_name": "Dashboard" }] },
-	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Dashboard"] }],
+	"assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+	"durable_objects": { "bindings": [{ "name": "DASHBOARD", "class_name": "Dashboard" }, { "name": "SHARE", "class_name": "Share" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Dashboard"] }, { "tag": "v2", "new_sqlite_classes": ["Share"] }],
 	"ratelimits": [{ "name": "LIMITER", "namespace_id": "7301", "simple": { "limit": 300, "period": 60 } }]
 }

@@ -57,6 +57,37 @@ await push({ id: "1", name: "Bee", control: true, samples: [10, 70, 130].map((n,
 a.send({ type: "history", id: "1", range: "day" }); m = await a.next("history");
 assert.deepEqual(m.points.find((p) => p.t === base), { t: base, honey: 2, rate: 10, pollen: 0 }, "one point for every 10 minutes");
 
+// The hourly report has what happened in every minute
+const hour = t - 3600;
+await push({ id: "1", name: "Bee", control: true, samples: [{ t: hour + 60, h: 9, r: 1, p: 1, d: { a: "ggcc", h: [1, 2], b: [], u: { Haste: [1, 2] }, f: "Rose Field" } }, { t: hour + 120, h: 9, r: 1, p: 1, d: { a: "x".repeat(7000) } }] });
+a.send({ type: "report", id: "1", from: hour }); m = await a.next("report");
+assert.equal(m.from, hour); assert.equal(m.first, hour + 60);
+assert.equal(m.minutes.find((x) => x.t === hour + 60).detail.f, "Rose Field");
+assert.equal(m.minutes.find((x) => x.t === hour + 120).detail, null, "too long");
+
+a.send({ type: "rename", id: "1", nick: ` ${"n".repeat(60)}` }); assert.equal((await a.next("nick")).nick, "n".repeat(39));
+await push({ id: "1", name: "Bee", control: true });
+const again = await watch(key); assert.equal((await again.next("init")).accounts[0].nick, "n".repeat(39), "the script doesn't change it"); again.ws.close();
+
+// A shared hive stays the same and is gone when it is removed
+await push({ id: "1", name: "Bee", control: true, state: { hive: { cells: [], slots: 30 } } });
+a.send({ type: "share", id: "1", title: "<b>Blue</b>" }); m = await a.next("shares");
+const shared = m.added; assert.match(shared, /^[0-9a-f]{24}$/); assert.equal(m.shares.length, 1);
+await push({ id: "1", name: "Bee", control: true, state: { hive: { cells: [], slots: 50 } } });
+let share = await (await fetch(`${url}/api/share/${shared}`)).json();
+assert.equal(share.title, "<b>Blue</b>"); assert.equal(share.hive.slots, 30); assert.ok(!JSON.stringify(share).includes("Bee"));
+const other = await watch(randomBytes(20).toString("hex")); other.send({ type: "unshare", share: shared });
+await new Promise((done) => setTimeout(done, 200)); assert.equal((await fetch(`${url}/api/share/${shared}`)).status, 200, "only the owner removes it"); other.ws.close();
+a.send({ type: "unshare", share: shared }); assert.deepEqual((await a.next("shares")).shares, []);
+assert.equal((await fetch(`${url}/api/share/${shared}`)).status, 404); assert.equal((await fetch(`${url}/api/share/..%2Fx`)).status, 404);
+
+// Pictures
+assert.equal((await fetch(`${url}/api/icons?ids=abc`)).status, 400);
+const icons = await (await fetch(`${url}/api/icons?ids=1471882621,abc`)).json();
+assert.match(icons["1471882621"], /^https:\/\/tr\.rbxcdn\.com\//);
+// Every page of the site is the same file
+assert.match(await (await fetch(`${url}/account/1`)).text(), /<!doctype html>/i);
+
 // Turned off in the script: nothing can be controlled anymore
 await push({ id: "1", name: "Bee" });
 a.send({ type: "command", id: "1", command: { id: "c3", type: "press", setting: "x" } });

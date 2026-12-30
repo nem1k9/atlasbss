@@ -228,93 +228,97 @@ return D[H]
 end
 
 local function H()
+return D
+end
+
+local function I()
 return p.PlayerFrozen
 end
 
-local function I(J, K)
-local L = v[J]
-	if not L then
-		local M = workspace.Toys:FindFirstChild(J)
-		local N = if M then M:FindFirstChild"HideRequirements"else nil
+local function J(K, L)
+local M = v[K]
+	if not M then
+		local N = workspace.Toys:FindFirstChild(K)
+		local O = if N then N:FindFirstChild"HideRequirements"else nil
 
-if N then
-			local O = (require(N) )
+if O then
+			local P = (require(O) )
 
-L = O
-			v[J] = O
+M = P
+			v[K] = P
 		end
 	end
 
-if L then
-		return B.CheckReqs(K, L)
+if M then
+		return B.CheckReqs(L, M)
 	end
 	return false
 end
 
-local function J()
+local function K()
 return (B ).CheckIfRoboBearChallengeRoundIsRunning() == true
 end
 
-local function K(L)
-local M = e(
+local function L(M)
+local N = e(
 		m.GetSpawnerCooldown,
 		f.ClientScripts.Listeners.MonsterListener,
-		L
+		M
 	)
 
-if not M then
+if not N then
 		return false
 	end
 
-local N = A().MonsterTimes[L]
-	local O = workspace:GetServerTimeNow()
-	return type(N) ~= "number" or O - N > M
+local O = A().MonsterTimes[M]
+	local P = workspace:GetServerTimeNow()
+	return type(O) ~= "number" or P - O > N
 end
 
-local function L(
-	M,
+local function M(
 	N,
 	O,
-	P
+	P,
+	Q
 )
 return e(
 		t.GetProgression,
 		f.Quests,
 		t.GetProgression,
-		M,
 		N,
 		O,
-		P
+		P,
+		Q
 	)
 end
 
-local function M(N, O)
-return e(u.GetNextEventPhase, f.NPCs, N, O)
-end
-
 local function N(O, P)
-return e(u.ResolveOverrideEvent, f.NPCs, O, P)
+return e(u.GetNextEventPhase, f.NPCs, O, P)
 end
 
-local function O()
-return debug.getupvalue(n, 1)
+local function O(P, Q)
+return e(u.ResolveOverrideEvent, f.NPCs, P, Q)
 end
 
 local function P()
-	local Q = f.Gui.RoboBearGui
-	e(require(Q).ClosePromptBox, Q)
-
-local R = f.MusicPlayer
-	e(require(R).SetClientOverrideSong, R, nil)
+return debug.getupvalue(n, 1)
 end
 
-local function Q(
-	R,
+local function Q()
+	local R = f.Gui.RoboBearGui
+	e(require(R).ClosePromptBox, R)
+
+local S = f.MusicPlayer
+	e(require(S).SetClientOverrideSong, S, nil)
+end
+
+local function R(
 	S,
 	T,
-	U
+	U,
+	V
 )
-return e(q, f.LocalFlyingEntity, R, S, T, U)
+return e(q, f.LocalFlyingEntity, S, T, U, V)
 end
 
 return {
@@ -329,13 +333,14 @@ Button = z,
 
 GetBuffInfo = F,
 	GetBuffTile = G,
+	GetBuffTiles = H,
 
-IsPlayerFrozen = H,
-	IsGateOpen = I,
-	IsMobReady = K,
-	IsRbcRound = J,
+IsPlayerFrozen = I,
+	IsGateOpen = J,
+	IsMobReady = L,
+	IsRbcRound = K,
 
-CloseRBCPrompt = P,
+CloseRBCPrompt = Q,
 	BeeTypes = (require(f.BeeTypes) )
 
 ,
@@ -344,14 +349,14 @@ CloseRBCPrompt = P,
 ,
 
 LocalAnimation = r,
-	CreateLocalFlyingEntity = Q,
+	CreateLocalFlyingEntity = R,
 	FlyingEntitiesByID = debug.getupvalue(require(f.LocalFlyingEntity).new, 1),
 
 Runes = require(f.Runes),
 	LocalRunes = require(f.LocalRunes),
 	LocalRunesScript = f.LocalRunes,
 
-GetPlanters = O,
+GetPlanters = P,
 	PlanterTypes = (debug.getupvalue(require(f.PlanterTypes).GetTypes, 1) ),
 
 ClickManager = f.ClickManager,
@@ -377,9 +382,9 @@ Collectors = (debug.getupvalue(require(f.Collectors).Get, 1) ),
 	NPCData = (debug.getupvalue(u.Get, 1) ),
 	QuestData = (debug.getupvalue(t.Get, 1) ),
 
-GetNextEventPhase = M,
-	ResolveOverrideEvent = N,
-	QuestProgress = L,
+GetNextEventPhase = N,
+	ResolveOverrideEvent = O,
+	QuestProgress = M,
 	GetGivePack = x,
 
 BeequipTypes = ((require(f.Beequips.BeequipTypes) )).GetTypes(),
@@ -708,6 +713,9 @@ local n= {
 	webhook_disconnect_id = true,
 	dashboard = true,
 	dashboard_key = true,
+	website = true,
+	website_key = true,
+	website_control = true,
 }
 
 local function o(p)
@@ -44107,6 +44115,8 @@ if ac == "rewrite.lua" or ac == "hivehub.lua" then
 		return `https://api.gumtune.net/{ac}`
 	elseif ad == "dashboard_websocket" then
 		return `wss://api.gumtune.net/websocket/{ac}`
+	elseif ad == "website" then
+		return `https://atlas-dashboard.reader-server.workers.dev/{ac}`
 	elseif ad == "websocket" then
 		return `ws://88.99.190.15:8080/{ac}`
 	else
@@ -44245,11 +44255,12 @@ end a.bc=function()local ab=a.cache.bc if not ab then ab={c=aa()}a.cache.bc=ab e
 local ac = a.f()
 
 local ad = a.h()
-local ae = ad.State
 
-local af = a.ba()
-local ag = a.bb()
-local ah = a.bc()
+local ae = a.ba()
+local af = a.bb()
+local ag = a.bc()
+
+local ah = { "dashboard", "dashboard_key", "website", "website_key", "website_control" }
 
 local b= {}
 local c= {}
@@ -44298,7 +44309,7 @@ if k.Children then
 		end
 		o.Children = p
 	elseif l == "dropdown" then
-		local p = ag(k.Values, n, true)
+		local p = af(k.Values, n, true)
 		o.Values = p
 
 if n and n.Values then
@@ -44350,14 +44361,14 @@ local o= {}
 		end
 	end
 
-return { menu = m, windows = n, values = o, credits = ah }
+return { menu = m, windows = n, values = o, credits = ag }
 end
 
 local function m()
 for n, o in h do
 		local p = e[n]
 		if p and p.Kind == "dropdown" then
-			local q = ag(p.Values, p.Options, true)
+			local q = af(p.Values, p.Options, true)
 			if table.concat(q, "\n") ~= o then
 				return true
 			end
@@ -44408,7 +44419,7 @@ if type(r) == "number" and r == r then
 		return if type(r) == "string" and pcall(Color3.fromHex, r) then r else nil
 	elseif q.Kind == "dropdown" then
 		local s = q.Options
-		local t = ag(q.Values, s, true)
+		local t = af(q.Values, s, true)
 
 if s and (s.Multiple or s.Blacklist) then
 			if type(r) == "table" then
@@ -44433,17 +44444,21 @@ local q= setmetatable({}, { __mode = "k" })
 local function r(s)
 local t = coroutine.running()
 	local u= { Status = "success", Message = "" }
-	local v, w = ae.dashboard, ae.dashboard_key
+	local v= {}
+	for w, x in ah do
+		v[x] = ad.Values[x]
+	end
 
 q[t] = u
-	local x, y = pcall(s)
+	local w, x = pcall(s)
 	q[t] = nil
 
-ad.Set("dashboard", v)
-	ad.Set("dashboard_key", w)
+for y, z in v do
+		ad.Set(y, z )
+	end
 
-if not x then
-		return "error", tostring(y)
+if not w then
+		return "error", tostring(x)
 	end
 	return u.Status, u.Message
 end
@@ -44460,7 +44475,7 @@ local w = p(v, u)
 	end
 
 return r(function()
-		if v.Kind == "switch" and w and not ad.Values[t] and not af(v.Title, v.Options) then
+		if v.Kind == "switch" and w and not ad.Values[t] and not ae(v.Title, v.Options) then
 			return
 		end
 
@@ -44704,7 +44719,8 @@ if w then
 end
 
 local function w()
-	local x = if ad.dashboard then string.match(ad.dashboard_key, "^%s*(.-)%s*$") or "" else ""
+
+local x = if ad.dashboard and not ad.website then string.match(ad.dashboard_key, "^%s*(.-)%s*$") or "" else ""
 
 if x ~= l and ac.Active then
 		v()
@@ -45389,18 +45405,24 @@ if i.AtPercentage and not k then
 return math.max(l - h.GrowthPercent * j.MaxGrowth, 0)
 end
 
-return function(h)
-local i = c.GetName(h)
-	local j = ah.Find(h.Pos) or "Unknown Field"
-	local k = g(h)
+local function h(i)
+local j = c.GetName(i)
+	local k = ah.Find(i.Pos) or "Unknown Field"
+	local l = g(i)
 
-if k then
-		return `{i}: {ac(k)} left ({j})`
+if l then
+		return `{j}: {ac(l)} left ({k})`
 	end
 
-local l = math.floor(h.GrowthPercent * 1000) / 10
-	return `{i}: {string.format("%.1f", l)}% ({j})`
+local m = math.floor(i.GrowthPercent * 1000) / 10
+	return `{j}: {string.format("%.1f", m)}% ({k})`
 end
+
+return {
+	GetText = h,
+
+TimeLeft = g,
+}
 end a.bm=function()local ab=a.cache.bm if not ab then ab={c=aa()}a.cache.bm=ab end return ab.c end end do local function aa()
 local ab = a.e()
 local ac = a.a()
@@ -45489,7 +45511,7 @@ local ad = a.h().State
 local ae = a.bg()
 local af = a.bh()
 local ag = a.bi()
-local ah = a.bm()
+local ah = a.bm().GetText
 local b = a.bn().Hide
 
 local c = a.d()
@@ -45801,6 +45823,7 @@ return {
 	Reset = C,
 	UpdateQuests = z,
 	GetPlayerName = E,
+	CountItems = r,
 	Create = F,
 }
 end a.bo=function()local ab=a.cache.bo if not ab then ab={c=aa()}a.cache.bo=ab end return ab.c end end do local function aa()
@@ -46536,6 +46559,826 @@ Test = function()
 	end,
 }
 end a.bt=function()local ab=a.cache.bt if not ab then ab={c=aa()}a.cache.bt=ab end return ab.c end end do local function aa()
+
+local ab = 400
+
+local function ac(ad)
+return if type(ad) == "number" and ad == ad and math.abs(ad) < math.huge then ad else nil
+end
+
+local function ad(ae)
+local af = tostring(ae)
+	af = string.gsub(af, "</?font[^>]*>", "")
+	af = string.gsub(af, "%a+://%S+", "[link]")
+
+if #af > ab then
+		af = `{string.sub(af, 1, ab)}...`
+	end
+
+return if utf8.len(af) then af else (string.gsub(af, "[\128-\255]", "?"))
+end
+
+local function ae(af)
+local ag = {}
+	for ah, b in af do
+		local c = b.Bee
+		local d = {}
+		for e in c.Mutas or {} do
+			table.insert(d, tostring(e))
+		end
+		table.sort(d)
+
+local e = 0
+		for f in c.Equips or {} do
+			e += 1
+		end
+
+table.insert(ag, {
+			x = b.X,
+			y = b.Y,
+			t = c.Type,
+			l = c.Lvl,
+			g = c.Traits ~= nil and table.find(c.Traits, "Gifted") ~= nil,
+			m = d,
+			e = e,
+		})
+	end
+	return ag
+end
+
+local function af(ag, ah)
+local b = {}
+	for c, d in ah do
+		local e = d - (ag[c] or 0)
+		if e ~= 0 then
+			b[c] = e
+		end
+	end
+	for c, d in ag do
+		if ah[c] == nil and d ~= 0 then
+			b[c] = -d
+		end
+	end
+	return b
+end
+
+local function ag(ah)
+	local b= {}
+	local c= {}
+
+return {
+
+Take = function(d)
+local e = {}
+			c = {}
+			for f, g in d do
+				local h = ah(g)
+				if b[f] ~= h then
+					e[f] = g
+					c[f] = h
+				end
+			end
+			return e
+		end,
+		Arrived = function()
+			for d, e in c do
+				b[d] = e
+			end
+			c = {}
+		end,
+		Forget = function()
+			b, c = {}, {}
+		end,
+	}
+end
+
+local function ah(b)
+return type(b) == "string" and #b >= 32 and #b <= 64 and string.find(b, "^%w+$") ~= nil
+end
+
+return {
+	Number = ac,
+	Text = ad,
+	Hive = ae,
+	Changes = af,
+	Sections = ag,
+	IsKey = ah,
+}
+end a.bu=function()local ab=a.cache.bu if not ab then ab={c=aa()}a.cache.bu=ab end return ab.c end end do local function aa()
+
+local ab = 60
+local ac = 1800
+
+local ad= {
+	Basic = true,
+	Bomber = true,
+	Brave = true,
+	Bumble = true,
+	Cool = true,
+	Hasty = true,
+	Looker = true,
+	Rad = true,
+	Rascal = true,
+	Stubborn = true,
+}
+
+local function ae(af)
+return `{af.Type}:{af.Item or af.Toy or af.Tool or af.Level or ""}:{af.BeeType or ""}`
+end
+
+local function af(ag)
+local ah = ag.Amount
+
+return if type(ah) == "number" and ah > 0 and ah < math.huge then math.ceil(ah) else 0
+end
+
+local function ag(ah)
+return math.min(ab * 2 ^ math.max(ah - 1, 0), ac)
+end
+
+local function ah(b)
+return b ~= nil and next(b) ~= nil
+end
+
+local function b(c)
+return c.Traits ~= nil and table.find(c.Traits, "Gifted") ~= nil
+end
+
+local function c(d)
+local e = {}
+	for f = 1, 5 do
+		local g = d[`x{f}`]
+		if not g then
+			continue
+		end
+
+for h = 1, 10 do
+			local i = g[`y{h}`]
+			if i and type(i.Type) == "string" then
+				table.insert(e, { X = f, Y = h, Bee = i })
+			end
+		end
+	end
+	return e
+end
+
+local function d(e, f, g)
+local h
+for i, j in e do
+		local k = j.Bee
+		if k.Lvl < f and (not g or k.Type == g) and (not h or k.Lvl < h.Bee.Lvl) then
+			h = j
+		end
+	end
+	return h
+end
+
+local function e(f)
+local g
+for h, i in f do
+		if g then
+			local j, k = ah(i.Bee.Mutas ), ah(g.Bee.Mutas )
+			if j ~= k then
+				if j then
+					continue
+				end
+			elseif i.Bee.Lvl >= g.Bee.Lvl then
+				continue
+			end
+		end
+		g = i
+	end
+	return g
+end
+
+local function f(g, h, i)
+local j = g.Bee
+	return ad[j.Type] == true
+		and not h[`{j.Type}Bee`]
+		and not b(j)
+		and not ah(j.Mutas )
+		and not ah(j.Equips)
+		and not i(g.X, g.Y)
+end
+
+local function g(h, i, j, k)
+local l = i * (if k then 2 else 1) * j
+	return if l > 0 then math.ceil(h / l) else 0
+end
+
+local h = {
+	{ "Gumdrops" },
+	{ "MoonCharm" },
+	{ "RedExtract", "BlueExtract", "Enzymes", "Oil", "Glue" },
+}
+
+local function i(
+	j,
+	k,
+	l,
+	m
+)
+for n, o in h do
+		local p
+local q = 0
+
+for r, s in o do
+			local t = j[s]
+			if not t or not l(t) then
+				continue
+			end
+
+local u = math.huge
+			for v, w in t.Ingredients do
+				u = math.min(u, math.floor((k[w.Type] or 0) / w.Amount))
+			end
+
+if u >= 1 and u < math.huge and u > q then
+				p, q = s, u
+			end
+		end
+
+if p then
+			return p, math.min(q, m)
+		end
+	end
+	return nil, 0
+end
+
+return {
+	Key = ae,
+	Remaining = af,
+	Backoff = ag,
+	Cells = c,
+	IsGifted = b,
+	LevelTarget = d,
+	FeedTarget = e,
+	CanRJ = f,
+	TreatsNeeded = g,
+	PickRecipe = i,
+}
+end a.bv=function()local ab=a.cache.bv if not ab then ab={c=aa()}a.cache.bv=ab end return ab.c end end do local function aa()
+
+local ab = 200
+
+local ac= {}
+local ad = 0
+local ae
+
+local function af(ag, ah)
+	ad += 1
+	table.insert(ac, { Number = ad, Time = os.time(), Level = ag, Text = ah })
+	if #ac > ab then
+		table.remove(ac, 1)
+	end
+end
+
+local function ag(ah)
+local b = {}
+	for c, d in ac do
+		if d.Number > ah then
+			table.insert(b, d)
+		end
+	end
+	return b
+end
+
+local function ah(b)
+	ae = b
+end
+
+local function b()
+return ae
+end
+
+return {
+	Add = af,
+	Since = ag,
+	SetStatus = ah,
+	GetStatus = b,
+}
+end a.bw=function()local ab=a.cache.bw if not ab then ab={c=aa()}a.cache.bw=ab end return ab.c end end do local function aa()
+local ab = a.f()
+local ac = a.h()
+local ad = ac.State
+
+local ae = a.bu()
+local af = a.bo()
+local ag = a.bv().Cells
+local ah = a.bw()
+
+local b = a.d()
+local c = a.bh()
+local d = a.D()
+local e = a.bn().Hide
+local f = a.j()
+local g = a.bi()
+local h = a.aG()
+local i = a.bm()
+
+local j = a.a()
+local k = j.LocalPlayer
+local l = j.Players
+local m = game:GetService"Lighting"
+
+local n = { "timer_beetle", "timer_tunnel", "timer_snail", "timer_crab", "timer_commando" }
+local o = 40
+
+local p = 5
+
+local q = ae.Number
+local r
+
+local function s(t)
+local u = ae.Text(t)
+	return if ad.anonymous then e(u) else u
+end
+
+local function t(u)
+local v = k.CoreStats:FindFirstChild(u)
+	return if v and (v:IsA"NumberValue"or v:IsA"IntValue") then q(v.Value) else nil
+end
+
+local function u(v)
+return math.round(v / p) * p
+end
+
+local function v(w)
+local x, y = {}, {}
+	for z, A in b.GetBuffTiles() do
+		local B, C = q(A.TimerStart), q(A.TimerDur)
+		if type(z) ~= "string" or not B or not C or B + C <= w then
+			continue
+		end
+
+local D = string.match(z, "^(%a+) Nectar$")
+		local E = math.round(B + C)
+		if D and table.find(g, D) then
+			table.insert(y, { n = D, e = E })
+		else
+			table.insert(x, { n = z, c = q(A.Combo) or 1, e = E })
+		end
+	end
+
+table.sort(x, function(z, A)
+		return z.e < A.e
+	end)
+	table.sort(y, function(z, A)
+		return z.n < A.n
+	end)
+	return table.move(x, 1, math.min(#x, o), 1, {}), y
+end
+
+local function w()
+local x = {}
+	for y, z in n do
+		local A = ac.GetEvents(z).GetText
+		local B, C = string.match(if A then A() else "", "^(.-): (.+)$")
+		if B and C ~= "Unavailable" then
+			table.insert(x, { n = B, s = C })
+		end
+	end
+	return x
+end
+
+local x= {}
+local function y(z, A)
+local B, C = pcall(A)
+	if B then
+		return C
+	end
+	if not x[z] then
+		x[z] = true
+		warn(`Website: failed to get {z}: {C}`)
+	end
+	return nil
+end
+
+local function z(A)
+local B = workspace:GetServerTimeNow()
+	local C = ab.Task1
+	local D= {
+		honey = t"Honey",
+		pollen = t"Pollen",
+		capacity = t"Capacity",
+
+farming = ad.autofarm == true,
+		field = ab.FieldName,
+		task = if C then C.Name else nil,
+		status = s(ah.GetStatus() or ""),
+
+uptime = c.Uptime,
+		server = c.Server,
+		gain = c.Gain,
+		rate = c.Rate,
+		hour = c.Hour,
+
+clock = q(m.ClockTime),
+		players = #l:GetPlayers(),
+		tasks = A,
+	}
+
+y("buffs", function()
+		D.buffs, D.nectars = v(B)
+		return nil
+	end)
+	D.bosses = y("bosses", w)
+	D.balloon = y("balloon", function()
+		local E = b.Cache().HiveBalloon
+		return if E then q(E.Pollen) else nil
+	end)
+	return D
+end
+
+local function A()
+local B = workspace:GetServerTimeNow()
+	local C = {}
+	for D, E in b.GetPlanters() do
+		local F = i.TimeLeft(E)
+		table.insert(C, {
+			n = h.GetName(E),
+			f = f.Find(E.Pos) or "",
+			p = math.floor((q(E.GrowthPercent) or 0) * 1000) / 10,
+			e = if F then u(B + F) else nil,
+		})
+	end
+	return C
+end
+
+local function B()
+local C = {}
+	for D, E in d.Report() do
+		table.insert(C, {
+			t = s(E.Title),
+			d = s(E.Description),
+			p = math.floor((q(E.Progress) or 0) * 1000) / 1000,
+			s = E.Status,
+			r = E.Reason,
+		})
+	end
+	return C
+end
+
+local function C()
+local D = {}
+	local E = workspace:GetServerTimeNow()
+	for F, G in b.Cache().ToyTimes do
+		local H = workspace.Toys:FindFirstChild(F)
+		local I = if H then H:FindFirstChild"Cooldown"else nil
+		local J = if I and I:IsA"ValueBase"then q((I ).Value) else nil
+
+if type(G) == "number" and J and G + J > E then
+			table.insert(D, { n = F, e = math.round(G + J) })
+		end
+	end
+	table.sort(D, function(F, G)
+		return F.n < G.n
+	end)
+	return D
+end
+
+local function D()
+local E = (b.Cache() )
+local F = y("items", function()
+		return af.CountItems(E)
+	end)
+	if F and not r then
+		r = F
+	end
+
+return {
+		planters = y("planters", A),
+		quests = y("quests", B),
+		toys = y("toys", C),
+		hive = y("hive", function()
+			return { cells = ae.Hive((ag(E.Honeycomb) )), slots = q(E.UnlockedCells) or 0 }
+		end),
+		items = F,
+		gains = if F and r then ae.Changes(r, F) else nil,
+		totals = y("totals", function()
+			return { stickers = #E.Stickers.Book, inbox = #E.Stickers.Inbox }
+		end),
+	}
+end
+
+local function E(F)
+local G = {}
+	local H = F
+	for I, J in ah.Since(F) do
+		H = J.Number
+		table.insert(G, { t = J.Time, n = J.Number, l = J.Level, s = s(J.Text) })
+	end
+	return G, H
+end
+
+return {
+	Live = z,
+	Slow = D,
+	Logs = E,
+	GetPlayerName = af.GetPlayerName,
+}
+end a.bx=function()local ab=a.cache.bx if not ab then ab={c=aa()}a.cache.bx=ab end return ab.c end end do local function aa()
+
+local ab = a.f()
+local ac = a.h()
+local ad = ac.State
+local ae = a.J()
+local af = a.a9()
+
+local ag = a.bu()
+local ah = a.bx()
+local b = a.bd()
+local c = a.a8().GetUrl
+
+local d = a.a()
+local e = d.LocalPlayer
+local f = d.HttpService
+
+local g = 15
+local h = 60
+local i = 30
+local j = 15
+local k = 300
+local l = 60
+
+local m = request or http_request
+local n = ag.Sections(function(n)
+	return f:JSONEncode(n)
+end)
+
+local o = false
+local p = ""
+
+local q = 0
+local r= {}
+local s= {}
+local t= {}
+
+local u
+local v
+local w, x = 0, 0
+local y = 0
+local z = 0
+
+local function A(B)
+	local C = e.CoreStats
+	local D, E = C.Honey.Value, C.Pollen.Value
+	if u and v then
+
+w += math.max(D - u, 0)
+		x += math.max(E - v, 0)
+	else
+		y, z = B, B
+	end
+	u, v = D, E
+
+local F = math.min(B - z, 5)
+	z = B
+	if ad.autofarm then
+		local G = ab.Task1
+		local H = if G then G.Name else "set_field"
+		t[H] = math.round(((t[H] or 0) + F) * 10) / 10
+	end
+
+local G = B - y
+	if G >= h then
+		table.insert(r, {
+			t = os.time(),
+			h = ag.Number(D) or 0,
+			r = ag.Number(w / G * 3600) or 0,
+			p = ag.Number(x / G * 3600) or 0,
+		})
+		if #r > l then
+			table.remove(r, 1)
+		end
+		y = B
+		w, x = 0, 0
+	end
+end
+
+local function B(C)
+	local D, E = "error", "This version of Atlas does not support that"
+
+if not ad.website_control then
+		E = "Allow Control is turned off in Atlas"
+	elseif C.type == "set" then
+		D, E = b.Set(C.setting, C.value)
+	elseif C.type == "press" then
+		D, E = b.Press(C.setting)
+	end
+	table.insert(s, { id = C.id, status = D, message = E })
+end
+
+local C = true
+local D, E = -math.huge, -math.huge
+
+local function F()
+local G = os.clock()
+	local H= { live = ah.Live(t) }
+	if G - D >= g then
+		D = G
+		for I, J in ah.Slow() do
+			H[I] = J
+		end
+		H.info = { version = af }
+	end
+
+local I, J = ah.Logs(q)
+	local K, L = #r, #s
+	local M= {
+		id = tostring(e.UserId),
+		name = ah.GetPlayerName(),
+		state = n.Take(H),
+		logs = I,
+		samples = r,
+		replies = s,
+	}
+
+local N = ad.website_control == true
+	if N then
+		M.control = true
+		if G - E >= i then
+			E = G
+			C = C or b.HasNewChoices()
+		end
+
+if C then
+			local O = (b.Describe() )
+M.values = O.values
+			O.values = nil
+			M.menu = O
+		else
+			local O = b.TakeChanges()
+			if next(O) then
+				M.values = O
+			end
+		end
+	end
+
+local O, P = pcall(m, {
+		Method = "POST",
+		Url = c("api/push", "website"),
+		Headers = {
+			["Content-Type"] = "application/json",
+			["X-Dashboard-Key"] = p,
+		},
+		Body = f:JSONEncode(M),
+	})
+
+local Q= if O and P then P.StatusCode else nil
+	local R, S = pcall(function()
+		return f:JSONDecode(P.Body)
+	end)
+	if Q ~= 200 or not R or type(S) ~= "table" then
+
+C = true
+		return nil, Q
+	end
+
+n.Arrived()
+	q = J
+	r = table.move(r, K + 1, #r, 1, {})
+	s = table.move(s, L + 1, #s, 1, {})
+	C = false
+	return S, nil
+end
+
+local function G()
+	local H = j
+	local I = 0
+	local J = false
+	local K = false
+
+n.Forget()
+	D, C = -math.huge, true
+
+while ab.Active do
+		local L = os.clock()
+		A(L)
+
+if L >= I then
+			local M = ab.Console
+local N, O, P = pcall(F)
+
+if N and O then
+				if not J then
+					J = true
+					M.Log"Connected to the website"
+end
+				K = false
+				H = math.clamp(ag.Number(O.next) or j, 2, 60)
+
+if O.full then
+					n.Forget()
+					D = -math.huge
+				end
+				if O.menu or not ad.website_control then
+					C = true
+				end
+
+local Q = if type(O.commands) == "table" then O.commands else {}
+				for R, S in Q do
+					B(S)
+				end
+				if #Q > 0 or O.full or O.menu then
+					H = 1
+				end
+			else
+
+if not K then
+					K = true
+					local Q = if not N then O elseif P then `error {P}` else "no connection"
+					M.Warn("Website doesn't answer, still trying:", Q)
+				end
+				J = false
+				H = math.min(math.max(H, j) * 2, k)
+			end
+			I = os.clock() + H
+		end
+		task.wait(1)
+	end
+end
+
+local function H()
+local I = f:GenerateGUID(false) .. f:GenerateGUID(false)
+	return string.lower(string.sub(string.gsub(I, "%W", ""), 1, 40))
+end
+
+local function I()
+return string.match(tostring(ad.website_key or ""), "^%s*(.-)%s*$") or ""
+end
+
+local function J()
+
+if ad.website and I() == "" then
+		ac.Set("website_key", H())
+		return
+	end
+
+local K = if ad.website then I() else ""
+	if K == p or not ab.Active then
+		return
+	end
+
+ae.Cancel"website"
+p = ""
+	if K == "" then
+		return
+	elseif not ag.IsKey(K) then
+		local L = ab.Notify
+L("Website", "The key needs 32 to 64 letters and digits. Clear it to get a new one.", { Type = "error" })
+		return
+	end
+
+p = K
+	ae.Add("website", G)
+end
+
+local function K()
+
+if o then
+		task.defer(J)
+	end
+end
+
+local function L()
+	o = true
+	K()
+end
+
+local function M()
+	local N = ab.Notify
+if not ad.website or not ag.IsKey(I()) then
+		N("Website", "Turn on the website first", { Type = "warning" })
+		return
+	end
+	setclipboard(c(`#{I()}`, "website"))
+	N("Website", "Copied the link. Anyone who has it can see this account.")
+end
+
+local function N()
+	local O = ab.Notify
+local P = I()
+	ac.Set("website_key", H())
+
+if ag.IsKey(P) then
+		task.spawn(pcall, m, {
+			Method = "POST",
+			Url = c("api/push", "website"),
+			Headers = { ["Content-Type"] = "application/json", ["X-Dashboard-Key"] = P },
+			Body = f:JSONEncode{ id = tostring(e.UserId), forget = true },
+		})
+	end
+	O("Website", "The old link stopped working. Copy the new one.")
+end
+
+return {
+	Start = L,
+	Connect = K,
+	CopyLink = M,
+	NewKey = N,
+}
+end a.by=function()local ab=a.cache.by if not ab then ab={c=aa()}a.cache.by=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h()
 local ad = ac.OnChange
@@ -46545,8 +47388,9 @@ local ae = a.a()
 local af = a.a8().GetUrl
 local ag = a.be()
 local ah = a.bt()
+local b = a.by()
 
-for b, c in
+for c, d in
 	{
 		"webhook",
 		"webhook_url",
@@ -46556,7 +47400,7 @@ for b, c in
 		"webhook_beequips",
 	}
 do
-	ad(c, ah.Refresh)
+	ad(d, ah.Refresh)
 end
 ac.Subscribe("webhook_url", ah.RefreshGraph)
 
@@ -46566,19 +47410,28 @@ ad("webhook_graph_url", ah.RefreshGraph)
 ad("webhook_test", ah.Test)
 ad("webhook_graph_test", ah.TestGraph)
 
+local function c()
+	ag.Connect()
+	b.Connect()
+end
+ad("website", c)
+ad("website_key", c)
+ad("website_copy", b.CopyLink)
+ad("website_new_key", b.NewKey)
+
 ad("dashboard", ag.Connect)
 ad("dashboard_key", ag.Connect)
 
 ad("dashboard_copy", function()
-	local b = ab.Notify	setclipboard(af(`account/{ae.UserId}`, "dashboard"))
-	b("Dashboard", "Copied the link!")
+	local d = ab.Notify	setclipboard(af(`account/{ae.UserId}`, "dashboard"))
+	d("Dashboard", "Copied the link!")
 end)
 
 return function()
 	ah.Refresh()
 	ah.RefreshGraph()
 end
-end a.bu=function()local ab=a.cache.bu if not ab then ab={c=aa()}a.cache.bu=ab end return ab.c end end do local function aa()
+end a.bz=function()local ab=a.cache.bz if not ab then ab={c=aa()}a.cache.bz=ab end return ab.c end end do local function aa()
 local ab = "https://www.roblox.com/Thumbs/Asset.ashx?width=420&height=420&assetId=4731371541"
 local ac = "rbxassetid://10734950309"
 local ad = "rbxassetid://10709812485"
@@ -46681,7 +47534,7 @@ Tween08 = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	Tween16 = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	LayoutTween = TweenInfo.new(0.08, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
 }
-end a.bv=function()local ab=a.cache.bv if not ab then ab={c=aa()}a.cache.bv=ab end return ab.c end end do local function aa()
+end a.bA=function()local ab=a.cache.bA if not ab then ab={c=aa()}a.cache.bA=ab end return ab.c end end do local function aa()
 local ab = a.h().State
 local ac = a.i()
 local ad = a.J()
@@ -46880,7 +47733,7 @@ return {
 	FollowPlayer = k,
 	Send = j,
 }
-end a.bw=function()local ab=a.cache.bw if not ab then ab={c=aa()}a.cache.bw=ab end return ab.c end end do local function aa()a.b()
+end a.bB=function()local ab=a.cache.bB if not ab then ab={c=aa()}a.cache.bB=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().State
 
@@ -47068,8 +47921,8 @@ hookfunction(h, newcclosure(v))
 		end
 	end
 end
-end a.bx=function()local ab=a.cache.bx if not ab then ab={c=aa()}a.cache.bx=ab end return ab.c end end do local function aa()
-local ab = a.bv()
+end a.bC=function()local ab=a.cache.bC if not ab then ab={c=aa()}a.cache.bC=ab end return ab.c end end do local function aa()
+local ab = a.bA()
 local ac = a.f()
 local ad = a.h()
 local ae = ad.OnChange
@@ -47086,8 +47939,8 @@ local f = a.d()
 local g = a.bn().Toggle
 local h = a.br()
 local i = a.bq()
-local j = a.bw()
-local k = a.bx()
+local j = a.bB()
+local k = a.bC()
 
 ae("enable_websocket", j.Connect)
 
@@ -47298,7 +48151,7 @@ local p = f.Cache()
 	end)
 end
 return true
-end a.by=function()local ab=a.cache.by if not ab then ab={c=aa()}a.cache.by=ab end return ab.c end end do local function aa()
+end a.bD=function()local ab=a.cache.bD if not ab then ab={c=aa()}a.cache.bD=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h()
 
@@ -47529,11 +48382,11 @@ Select = l,
 LoadPlayerConfig = n,
 	Redirect = o,
 }
-end a.bz=function()local ab=a.cache.bz if not ab then ab={c=aa()}a.cache.bz=ab end return ab.c end end do local function aa()
+end a.bE=function()local ab=a.cache.bE if not ab then ab={c=aa()}a.cache.bE=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h()
 
-local ad = a.bz()
+local ad = a.bE()
 local ae = a.j()
 .FieldNames
 local af = a.a()
@@ -47775,14 +48628,14 @@ SaveToConfig = m,
 	ImportJSON = n,
 	LoadConfig = o,
 }
-end a.bA=function()local ab=a.cache.bA if not ab then ab={c=aa()}a.cache.bA=ab end return ab.c end end do local function aa()
+end a.bF=function()local ab=a.cache.bF if not ab then ab={c=aa()}a.cache.bF=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h()
 local ad = ac.GetUpdateEvent
 local ae = ac.OnChange
 
-local af = a.bz()
-local ag = a.bA()
+local af = a.bE()
+local ag = a.bF()
 
 local function ah()
 	ac.Set("config_select", ab.SelectedConfig, true)
@@ -47910,8 +48763,8 @@ c(
 )
 
 return ah
-end a.bB=function()local ab=a.cache.bB if not ab then ab={c=aa()}a.cache.bB=ab end return ab.c end end do local function aa()
-local ab = a.bv()
+end a.bG=function()local ab=a.cache.bG if not ab then ab={c=aa()}a.cache.bG=ab end return ab.c end end do local function aa()
+local ab = a.bA()
 local ac = ab.AddCorner
 
 local ad = a.a()
@@ -48037,13 +48890,13 @@ i.Activated:Connect(function()
 e.Parent = b
 	return e, j
 end
-end a.bC=function()local ab=a.cache.bC if not ab then ab={c=aa()}a.cache.bC=ab end return ab.c end end do local function aa()
+end a.bH=function()local ab=a.cache.bH if not ab then ab={c=aa()}a.cache.bH=ab end return ab.c end end do local function aa()
 local ab = a.a()
 local ac = ab.TweenService
 local ad = ab.UserInputService
 
-local ae = a.bC()
-local af = a.bv()
+local ae = a.bH()
+local af = a.bA()
 
 local ag = 0.5
 local ah = 2
@@ -48215,8 +49068,8 @@ SetSize = D,
 		GetExpandedSize = J,
 	}
 end
-end a.bD=function()local ab=a.cache.bD if not ab then ab={c=aa()}a.cache.bD=ab end return ab.c end end do local function aa()
-local ab = a.bv()
+end a.bI=function()local ab=a.cache.bI if not ab then ab={c=aa()}a.cache.bI=ab end return ab.c end end do local function aa()
+local ab = a.bA()
 local ac
 
 return function(ad, ae, af)
@@ -48241,17 +49094,17 @@ local ag = ac:Clone()
 	ag.Parent = ad
 	return ag
 end
-end a.bE=function()local ab=a.cache.bE if not ab then ab={c=aa()}a.cache.bE=ab end return ab.c end end do local function aa()
+end a.bJ=function()local ab=a.cache.bJ if not ab then ab={c=aa()}a.cache.bJ=ab end return ab.c end end do local function aa()
 local ab = a.a()
 local ac = ab.GuiService
 
-local ad = a.bv()
+local ad = a.bA()
 local ae = ad.AddCorner
 local af = ad.AddPadding
 local ag = ad.AddListLayout
 
-local ah = a.bD()
-local b = a.bE()
+local ah = a.bI()
+local b = a.bJ()
 
 local c = 8
 local d
@@ -48333,12 +49186,12 @@ return {
 		Bar = m.Bar,
 	}
 end
-end a.bF=function()local ab=a.cache.bF if not ab then ab={c=aa()}a.cache.bF=ab end return ab.c end end do local function aa()a.b()
+end a.bK=function()local ab=a.cache.bK if not ab then ab={c=aa()}a.cache.bK=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 local ad = a.a()
 .TweenService
-local ae = a.bv()
+local ae = a.bA()
 
 local af= setmetatable({}, { __mode = "k" })
 
@@ -48517,13 +49370,13 @@ return {
 	Track = b,
 	SetVisible = ag,
 }
-end a.bG=function()local ab=a.cache.bG if not ab then ab={c=aa()}a.cache.bG=ab end return ab.c end end do local function aa()a.b()
+end a.bL=function()local ab=a.cache.bL if not ab then ab={c=aa()}a.cache.bL=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 local ad = ac.GetSliderValue
 
-local ae = a.bG()
-local af = a.bv()
+local ae = a.bL()
+local af = a.bA()
 local ag = af.AddCorner
 
 local ah = 56
@@ -48710,7 +49563,7 @@ ae.Bind(A, k and k.ShowIf)
 	A.Parent = d
 	return A
 end
-end a.bH=function()local ab=a.cache.bH if not ab then ab={c=aa()}a.cache.bH=ab end return ab.c end end do local function aa()a.b()
+end a.bM=function()local ab=a.cache.bM if not ab then ab={c=aa()}a.cache.bM=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 
@@ -48737,7 +49590,7 @@ d(ad, b, { Type = "warning" })
 		return false
 	end
 end
-end a.bI=function()local ab=a.cache.bI if not ab then ab={c=aa()}a.cache.bI=ab end return ab.c end end do local function aa()a.b()
+end a.bN=function()local ab=a.cache.bN if not ab then ab={c=aa()}a.cache.bN=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.a()
@@ -48745,9 +49598,9 @@ local ad = a.a()
 
 local ae = a.h()
 local af = a.ba()
-local ag = a.bI()
-local ah = a.bG()
-local b = a.bv()
+local ag = a.bN()
+local ah = a.bL()
+local b = a.bA()
 local c = b.AddCorner
 
 local d
@@ -48916,11 +49769,11 @@ ah.Bind(l, k and k.ShowIf)
 	l.Parent = f
 	return l
 end
-end a.bJ=function()local ab=a.cache.bJ if not ab then ab={c=aa()}a.cache.bJ=ab end return ab.c end end do local function aa()a.b()
+end a.bO=function()local ab=a.cache.bO if not ab then ab={c=aa()}a.cache.bO=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
-local ad = a.bG()
-local ae = a.bv()
+local ad = a.bL()
+local ae = a.bA()
 
 local af
 
@@ -48976,17 +49829,17 @@ ad.Bind(e, c and c.ShowIf)
 	e.Parent = ag
 	return d
 end
-end a.bK=function()local ab=a.cache.bK if not ab then ab={c=aa()}a.cache.bK=ab end return ab.c end end do local function aa()a.b()
+end a.bP=function()local ab=a.cache.bP if not ab then ab={c=aa()}a.cache.bP=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 
-local ad = a.bF()
-local ae = a.bH()
-local af = a.bJ()
-local ag = a.bK()
+local ad = a.bK()
+local ae = a.bM()
+local af = a.bO()
+local ag = a.bP()
 
-local ah = a.bG()
-local b = a.bv()
+local ah = a.bL()
+local b = a.bA()
 local c = b.AddListLayout
 
 local d = 4
@@ -49080,7 +49933,7 @@ j.Instance.Destroying:Once(function()
 		end)
 	end
 end
-end a.bL=function()local ab=a.cache.bL if not ab then ab={c=aa()}a.cache.bL=ab end return ab.c end end do local function aa()
+end a.bQ=function()local ab=a.cache.bQ if not ab then ab={c=aa()}a.cache.bQ=ab end return ab.c end end do local function aa()
 return {
 	{
 		Version = "v1.3.0",
@@ -49089,10 +49942,10 @@ return {
 		},
 	},
 }
-end a.bM=function()local ab=a.cache.bM if not ab then ab={c=aa()}a.cache.bM=ab end return ab.c end end do local function aa()a.b()
+end a.bR=function()local ab=a.cache.bR if not ab then ab={c=aa()}a.cache.bR=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bF()
-local ad = a.bM()
+local ac = a.bK()
+local ad = a.bR()
 
 local function ae(af, ag, ah)
 	local b = Instance.new"TextLabel"
@@ -49131,7 +49984,7 @@ for e, f in d.Changes do
 		end
 	end
 end
-end a.bN=function()local ab=a.cache.bN if not ab then ab={c=aa()}a.cache.bN=ab end return ab.c end end do local function aa()
+end a.bS=function()local ab=a.cache.bS if not ab then ab={c=aa()}a.cache.bS=ab end return ab.c end end do local function aa()
 
 local ab= {
 	{
@@ -49172,15 +50025,15 @@ Stats = {
 }
 
 return ab
-end a.bO=function()local ab=a.cache.bO if not ab then ab={c=aa()}a.cache.bO=ab end return ab.c end end do local function aa()a.b()
+end a.bT=function()local ab=a.cache.bT if not ab then ab={c=aa()}a.cache.bT=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
-local ad = a.bO()
+local ad = a.bT()
 
-local ae = a.bF()
-local af = a.bH()
-local ag = a.bJ()
-local ah = a.bK()
+local ae = a.bK()
+local af = a.bM()
+local ag = a.bO()
+local ah = a.bP()
 
 local b
 
@@ -49235,7 +50088,7 @@ h.Instance.Destroying:Once(function()
 		return
 	end
 end
-end a.bP=function()local ab=a.cache.bP if not ab then ab={c=aa()}a.cache.bP=ab end return ab.c end end do local function aa()
+end a.bU=function()local ab=a.cache.bU if not ab then ab={c=aa()}a.cache.bU=ab end return ab.c end end do local function aa()
 local ab= {
 
 { Name = "Inspire", Icon = "2000457501" },
@@ -49265,13 +50118,13 @@ local ab= {
 }
 
 return ab
-end a.bQ=function()local ab=a.cache.bQ if not ab then ab={c=aa()}a.cache.bQ=ab end return ab.c end end do local function aa()a.b()
+end a.bV=function()local ab=a.cache.bV if not ab then ab={c=aa()}a.cache.bV=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
-local ad = a.bF()
-local ae = a.bJ()
+local ad = a.bK()
+local ae = a.bO()
 
-local af = a.bQ()
+local af = a.bV()
 local ag
 
 return function(ah)
@@ -49327,7 +50180,7 @@ c.Instance.Destroying:Once(function()
 		h()
 	end)
 end
-end a.bR=function()local ab=a.cache.bR if not ab then ab={c=aa()}a.cache.bR=ab end return ab.c end end do local function aa()
+end a.bW=function()local ab=a.cache.bW if not ab then ab={c=aa()}a.cache.bW=ab end return ab.c end end do local function aa()
 local ab= {
 	Basic = "Memory Match",
 	BadgeGuild = "Mega Memory Match",
@@ -49337,15 +50190,15 @@ local ab= {
 }
 
 return ab
-end a.bS=function()local ab=a.cache.bS if not ab then ab={c=aa()}a.cache.bS=ab end return ab.c end end do local function aa()a.b()
+end a.bX=function()local ab=a.cache.bX if not ab then ab={c=aa()}a.cache.bX=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 
 local ad = a.a()
 local ae = ad.TweenService
 
-local af = a.bG()
-local ag = a.bv()
+local af = a.bL()
+local ag = a.bA()
 local ah = ag.AddCorner
 local b = ag.AddPadding
 local c = ag.AddListLayout
@@ -49580,7 +50433,7 @@ if f then
 	end
 	return K
 end
-end a.bT=function()local ab=a.cache.bT if not ab then ab={c=aa()}a.cache.bT=ab end return ab.c end end do local function aa()a.b()
+end a.bY=function()local ab=a.cache.bY if not ab then ab={c=aa()}a.cache.bY=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 local ad = a.a()
@@ -49590,12 +50443,12 @@ local ae = a.d()
 local af = ae.MemoryMatchGameTypes
 local ag = ae.StickerTypes
 
-local ah = a.bS()
-local b = a.bG()
-local c = a.bv()
-local d = a.bF()
-local e = a.bT()
-local f = a.bJ()
+local ah = a.bX()
+local b = a.bL()
+local c = a.bA()
+local d = a.bK()
+local e = a.bY()
+local f = a.bO()
 
 local g = {
 	"Basic",
@@ -49713,7 +50566,7 @@ j.Instance.Destroying:Once(function()
 		end
 	end)
 end
-end a.bU=function()local ab=a.cache.bU if not ab then ab={c=aa()}a.cache.bU=ab end return ab.c end end do local function aa()a.b()
+end a.bZ=function()local ab=a.cache.bZ if not ab then ab={c=aa()}a.cache.bZ=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.h().Values
@@ -49863,7 +50716,7 @@ return {
 	ConfigPrefix = b,
 	Run = e,
 }
-end a.bV=function()local ab=a.cache.bV if not ab then ab={c=aa()}a.cache.bV=ab end return ab.c end end do local function aa()a.b()
+end a.b_=function()local ab=a.cache.b_ if not ab then ab={c=aa()}a.cache.b_=ab end return ab.c end end do local function aa()a.b()
 
 local function ac(
 	ad,
@@ -50017,10 +50870,10 @@ return {
 	TextBox = e,
 	ColorPicker = f,
 }
-end a.bW=function()local ab=a.cache.bW if not ab then ab={c=aa()}a.cache.bW=ab end return ab.c end end do local function aa()a.b()
+end a.b0=function()local ab=a.cache.b0 if not ab then ab={c=aa()}a.cache.b0=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
-local ad = a.bV()
+local ac = a.b0()
+local ad = a.b_()
 
 local ae = {
 	{ Suffix = "pop", Name = "Pop Star" },
@@ -50058,19 +50911,19 @@ table.insert(af, ac.Folder(b, e))
 end
 
 return ac.Tab("Materials", "", af, "materials_open")
-end a.bX=function()local ab=a.cache.bX if not ab then ab={c=aa()}a.cache.bX=ab end return ab.c end end do local function aa()a.b()
+end a.b1=function()local ab=a.cache.b1 if not ab then ab={c=aa()}a.cache.b1=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
-local ad = a.bV()
-local ae = a.bX().Children
+local ad = a.b_()
+local ae = a.b1().Children
 local af = a.a()
 .ReplicatedStorage.EggTypes
 
-local ag = a.bF()
-local ah = a.bH()
-local b = a.bJ()
+local ag = a.bK()
+local ah = a.bM()
+local b = a.bO()
 
-local c = a.bv()
+local c = a.bA()
 local d = c.AddListLayout
 
 local e = 4
@@ -50178,7 +51031,7 @@ i.Instance.Destroying:Once(function()
 		f = nil
 	end)
 end
-end a.bY=function()local ab=a.cache.bY if not ab then ab={c=aa()}a.cache.bY=ab end return ab.c end end do local function aa()a.b()
+end a.b2=function()local ab=a.cache.b2 if not ab then ab={c=aa()}a.cache.b2=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.d()
 .StickerTypes
@@ -50203,7 +51056,7 @@ table.sort(ad, function(ae, af)
 
 return ad
 end
-end a.bZ=function()local ab=a.cache.bZ if not ab then ab={c=aa()}a.cache.bZ=ab end return ab.c end end do local function aa()a.b()
+end a.b3=function()local ab=a.cache.b3 if not ab then ab={c=aa()}a.cache.b3=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 
@@ -50211,8 +51064,8 @@ local ad = a.a()
 local ae = ad.TweenService
 
 local af = a.bb()
-local ag = a.bG()
-local ah = a.bv()
+local ag = a.bL()
+local ah = a.bA()
 local b = ah.AddCorner
 local c = ah.AddPadding
 local d = ah.AddListLayout
@@ -50702,16 +51555,16 @@ ai.Update = function(aj)
 A.Parent = m
 	return A
 end
-end a.b_=function()local ab=a.cache.b_ if not ab then ab={c=aa()}a.cache.b_=ab end return ab.c end end do local function aa()a.b()
+end a.b4=function()local ab=a.cache.b4 if not ab then ab={c=aa()}a.cache.b4=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 local ad = a.d()
 .StickerTypes
-local ae = a.bZ()
+local ae = a.b3()
 
-local af = a.bv()
-local ag = a.bF()
-local ah = a.b_()
+local af = a.bA()
+local ag = a.bK()
+local ah = a.b4()
 
 local ai = a.a()
 local aj = ai.TextService
@@ -50899,15 +51752,15 @@ n.Instance.Destroying:Once(function()
 		s:Destroy()
 	end)
 end
-end a.b0=function()local ab=a.cache.b0 if not ab then ab={c=aa()}a.cache.b0=ab end return ab.c end end do local function aa()a.b()
+end a.b5=function()local ab=a.cache.b5 if not ab then ab={c=aa()}a.cache.b5=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 local ad = a.d()
 .BeequipTypes
 
-local ae = a.bG()
-local af = a.bF()
-local ag = a.bJ()
+local ae = a.bL()
+local af = a.bK()
+local ag = a.bO()
 
 local ah= {}
 
@@ -50987,13 +51840,13 @@ d.Instance.Destroying:Once(function()
 		k()
 	end)
 end
-end a.b1=function()local ab=a.cache.b1 if not ab then ab={c=aa()}a.cache.b1=ab end return ab.c end end do local function aa()a.b()
+end a.b6=function()local ab=a.cache.b6 if not ab then ab={c=aa()}a.cache.b6=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.h().Values
 
 local ae = a.d()
-local af = a.bV()
+local af = a.b_()
 
 local ag = 1
 local ah = 10
@@ -51068,10 +51921,10 @@ return {
 	DefaultRound = ah,
 	Run = b,
 }
-end a.b2=function()local ab=a.cache.b2 if not ab then ab={c=aa()}a.cache.b2=ab end return ab.c end end do local function aa()a.b()
+end a.b7=function()local ab=a.cache.b7 if not ab then ab={c=aa()}a.cache.b7=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
-local ad = a.b2()
+local ac = a.b0()
+local ad = a.b7()
 
 local ae= {}
 for af, ag in ad.List do
@@ -51089,7 +51942,7 @@ for af, ag in ad.List do
 end
 
 return ac.Tab("RBC Materials", "", ae)
-end a.b3=function()local ab=a.cache.b3 if not ab then ab={c=aa()}a.cache.b3=ab end return ab.c end end do local function aa()
+end a.b8=function()local ab=a.cache.b8 if not ab then ab={c=aa()}a.cache.b8=ab end return ab.c end end do local function aa()
 
 local ab = {
 	Legendary = {
@@ -51145,10 +51998,10 @@ UpgradeID = function(af)return ae("rbc_upgrade_", af) end,
 	BeeID = function(af)return ae("rbc_bee_", af) end,
 
 }
-end a.b4=function()local ab=a.cache.b4 if not ab then ab={c=aa()}a.cache.b4=ab end return ab.c end end do local function aa()a.b()
+end a.b9=function()local ab=a.cache.b9 if not ab then ab={c=aa()}a.cache.b9=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
-local ad = a.b4()
+local ac = a.b0()
+local ad = a.b9()
 
 local ae= {}
 for af, ag in ad.Bees do
@@ -51163,10 +52016,10 @@ for af, ag in ad.Bees do
 end
 
 return ac.Tab("RBC Bee Priority", "", ae)
-end a.b5=function()local ab=a.cache.b5 if not ab then ab={c=aa()}a.cache.b5=ab end return ab.c end end do local function aa()a.b()
+end a.ca=function()local ab=a.cache.ca if not ab then ab={c=aa()}a.cache.ca=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
-local ad = a.b4()
+local ac = a.b0()
+local ad = a.b9()
 
 local ae= {}
 for af, ag in ad.Upgrades do
@@ -51179,7 +52032,7 @@ for af, ag in ad.Upgrades do
 end
 
 return ac.Tab("RBC Upgrades", "", ae)
-end a.b6=function()local ab=a.cache.b6 if not ab then ab={c=aa()}a.cache.b6=ab end return ab.c end end do local function aa()
+end a.cb=function()local ab=a.cache.cb if not ab then ab={c=aa()}a.cache.cb=ab end return ab.c end end do local function aa()
 
 local function ab(ac, ad, ae, af, ag)
 local ah= ag or {}
@@ -51278,10 +52131,10 @@ return {
 	Score = ah,
 	Decide = ai,
 }
-end a.b7=function()local ab=a.cache.b7 if not ab then ab={c=aa()}a.cache.b7=ab end return ab.c end end do local function aa()a.b()
+end a.cc=function()local ab=a.cache.cc if not ab then ab={c=aa()}a.cache.cc=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
-local ad = a.b7().Stats
+local ac = a.b0()
+local ad = a.cc().Stats
 
 local ae= {}
 for af, ag in ad do
@@ -51294,38 +52147,38 @@ for af, ag in ad do
 end
 
 return ac.Tab("Cog Amulet", "", ae)
-end a.b8=function()local ab=a.cache.b8 if not ab then ab={c=aa()}a.cache.b8=ab end return ab.c end end do local function aa()a.b()
+end a.cd=function()local ab=a.cache.cd if not ab then ab={c=aa()}a.cache.cd=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 local ad = a.a()
 .ReplicatedStorage.EggTypes
 
-local ae = a.bF()
-local af = a.bH()
-local ag = a.bJ()
-local ah = a.bK()
+local ae = a.bK()
+local af = a.bM()
+local ag = a.bO()
+local ah = a.bP()
 
-local ai = a.bG()
-local aj = a.bv()
+local ai = a.bL()
+local aj = a.bA()
 local ak = aj.AddListLayout
 
 local b = 4
 
 local c= {
 	materials = {
-		Schema = a.b3(),
+		Schema = a.b8(),
 		Text = { "Used from the chosen round on.", "Drives are used once per round." },
 	},
 	bees = {
-		Schema = a.b5(),
+		Schema = a.ca(),
 		Text = { "Higher priority is chosen first.", "0 = decided by color and level." },
 	},
 	upgrades = {
-		Schema = a.b6(),
+		Schema = a.cb(),
 		Text = { "0 = never, 1 = if it helps the preset,", "2 - 10 = always, highest first." },
 	},
 	cog_amulet = {
-		Schema = a.b8(),
+		Schema = a.cd(),
 		Text = { "How important a stat is, 0 = ignored.", "All 0 = only take higher ranks." },
 	},
 }
@@ -51438,8 +52291,8 @@ k.Instance.Destroying:Once(function()
 		d[h] = nil
 	end)
 end
-end a.b9=function()local ab=a.cache.b9 if not ab then ab={c=aa()}a.cache.b9=ab end return ab.c end end do local function aa()
-local ab = a.bW()
+end a.ce=function()local ab=a.cache.ce if not ab then ab={c=aa()}a.cache.ce=ab end return ab.c end end do local function aa()
+local ab = a.b0()
 local ac = a.aI()
 
 local ad= { ["Swirled Wax"] = true, ["Caustic Wax"] = true }
@@ -51457,18 +52310,18 @@ return ab.Tab("Monthly Planter Rewards", "", {
 		ab.Dropdown("Other Rewards", "planters_rewards_other", ae, nil, { Multiple = true, Width = 250 }),
 	}),
 }, "planters_rewards_open")
-end a.ca=function()local ab=a.cache.ca if not ab then ab={c=aa()}a.cache.ca=ab end return ab.c end end do local function aa()a.b()
+end a.cf=function()local ab=a.cache.cf if not ab then ab={c=aa()}a.cache.cf=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
-local ad = a.ca()
+local ad = a.cf()
 
 local ae = a.aJ()
-local af = a.bv()
-local ag = a.bF()
-local ah = a.bT()
-local ai = a.bK()
-local aj = a.bJ()
-local ak = a.bG()
+local af = a.bA()
+local ag = a.bK()
+local ah = a.bY()
+local ai = a.bP()
+local aj = a.bO()
+local ak = a.bL()
 
 local b = "planters_rewards_other"
 local c
@@ -51565,7 +52418,7 @@ f.Instance.Destroying:Once(function()
 		m()
 	end)
 end
-end a.cb=function()local ab=a.cache.cb if not ab then ab={c=aa()}a.cache.cb=ab end return ab.c end end do local function aa()
+end a.cg=function()local ab=a.cache.cg if not ab then ab={c=aa()}a.cache.cg=ab end return ab.c end end do local function aa()
 
 local ab= {
 	{ title = "Bear morph", value = "morph" },
@@ -51580,10 +52433,10 @@ local ab= {
 }
 
 return ab
-end a.cc=function()local ab=a.cache.cc if not ab then ab={c=aa()}a.cache.cc=ab end return ab.c end end do local function aa()a.b()
+end a.ch=function()local ab=a.cache.ch if not ab then ab={c=aa()}a.cache.ch=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
-local ad = a.cc()
+local ac = a.b0()
+local ad = a.ch()
 
 local ae= {}
 local af = "smiley_"
@@ -51612,7 +52465,7 @@ table.insert(ae, ac.Folder(ai, ak))
 end
 
 return ac.Tab("Smiley Conditions", "", ae, "smiley_open")
-end a.cd=function()local ab=a.cache.cd if not ab then ab={c=aa()}a.cache.cd=ab end return ab.c end end do local function aa()
+end a.ci=function()local ab=a.cache.ci if not ab then ab={c=aa()}a.cache.ci=ab end return ab.c end end do local function aa()
 return {
 	"Red",
 	"Blue",
@@ -51628,11 +52481,11 @@ return {
 	"Merigold",
 	"Periwinkle",
 }
-end a.ce=function()local ab=a.cache.ce if not ab then ab={c=aa()}a.cache.ce=ab end return ab.c end end do local function aa()a.b()
+end a.cj=function()local ab=a.cache.cj if not ab then ab={c=aa()}a.cache.cj=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
+local ac = a.b0()
 
-local ad = a.ce()
+local ad = a.cj()
 local ae = #ad
 
 local af= {}
@@ -51655,11 +52508,11 @@ table.insert(af, ac.Folder(ai, ak))
 end
 
 return ac.Tab("Bloom Priorities", "", af, "blooms_open")
-end a.cf=function()local ab=a.cache.cf if not ab then ab={c=aa()}a.cache.cf=ab end return ab.c end end do local function aa()a.b()
+end a.ck=function()local ab=a.cache.ck if not ab then ab={c=aa()}a.cache.ck=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
+local ac = a.b0()
 
-local ad = a.ce()
+local ad = a.cj()
 local ae = #ad
 
 local af= {}
@@ -51682,7 +52535,7 @@ table.insert(af, ac.Folder(ai, ak))
 end
 
 return ac.Tab("Petal Priorities", "", af, "petals_open")
-end a.cg=function()local ab=a.cache.cg if not ab then ab={c=aa()}a.cache.cg=ab end return ab.c end end do local function aa()
+end a.cl=function()local ab=a.cache.cl if not ab then ab={c=aa()}a.cache.cl=ab end return ab.c end end do local function aa()
 local ab= {
 	{ Name = "Inspire", Icon = "rbxassetid://2000457501" },
 	{ Name = "Glob", Icon = "rbxassetid://177997841" },
@@ -51707,11 +52560,11 @@ local ab= {
 }
 
 return ab
-end a.ch=function()local ab=a.cache.ch if not ab then ab={c=aa()}a.cache.ch=ab end return ab.c end end do local function aa()a.b()
+end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
+local ac = a.b0()
 
-local ad = a.ch()
+local ad = a.cm()
 local ae = #ad
 
 local af= {}
@@ -51735,10 +52588,10 @@ table.insert(af, ac.Folder(aj, b))
 end
 
 return ac.Tab("Lob Priorities", "", af, "lobs_open")
-end a.ci=function()local ab=a.cache.ci if not ab then ab={c=aa()}a.cache.ci=ab end return ab.c end end do local function aa()a.b()
+end a.cn=function()local ab=a.cache.cn if not ab then ab={c=aa()}a.cache.cn=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
-local ad = a.bO()
+local ac = a.b0()
+local ad = a.bT()
 
 local ae= {}
 
@@ -51752,9 +52605,9 @@ for af, ag in ad do
 end
 
 return ac.Tab("Amulets", "", ae)
-end a.cj=function()local ab=a.cache.cj if not ab then ab={c=aa()}a.cache.cj=ab end return ab.c end end do local function aa()
-local ab = a.bW()
-local ac = a.bQ()
+end a.co=function()local ab=a.cache.co if not ab then ab={c=aa()}a.cache.co=ab end return ab.c end end do local function aa()
+local ab = a.b0()
+local ac = a.bV()
 
 local ad= {}
 for ae, af in ac do
@@ -51772,10 +52625,10 @@ return ab.Tab("Duped Tokens", "", {
 		}),
 	}),
 }, "duped_tokens_open")
-end a.ck=function()local ab=a.cache.ck if not ab then ab={c=aa()}a.cache.ck=ab end return ab.c end end do local function aa()a.b()
+end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
-local ad = a.bS()
+local ac = a.b0()
+local ad = a.bX()
 local ae = a.d()
 .MemoryMatchGameTypes
 
@@ -51802,7 +52655,7 @@ table.sort(af, function(ag, ah)
 end)
 
 return ac.Tab("Memory Match Items Blacklist", "", af, "memorymatch_bl_open")
-end a.cl=function()local ab=a.cache.cl if not ab then ab={c=aa()}a.cache.cl=ab end return ab.c end end do local function aa()local ab = a.bW()
+end a.cq=function()local ab=a.cache.cq if not ab then ab={c=aa()}a.cache.cq=ab end return ab.c end end do local function aa()local ab = a.b0()
 
 return ab.Tab("Beequips", "", {
 	ab.Folder("Beequips", {
@@ -51810,69 +52663,69 @@ return ab.Tab("Beequips", "", {
 		ab.Dropdown("Beequips To Delete", "delete_beequips", {}, nil, { Multiple = true }),
 	}),
 })
-end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local function aa()
-local ab = a.bW()
-local ac = a.bZ()
+end a.cr=function()local ab=a.cache.cr if not ab then ab={c=aa()}a.cache.cr=ab end return ab.c end end do local function aa()
+local ab = a.b0()
+local ac = a.b3()
 
 return ab.Tab("Stacker Stickers", "", {
 	ab.Folder("Stacker Stickers", {
 		ab.Dropdown("Stacker Stickers", "stacker_stickers", ac(), nil, { Multiple = true }),
 	}),
 }, "sticker_stacker_open")
-end a.cn=function()local ab=a.cache.cn if not ab then ab={c=aa()}a.cache.cn=ab end return ab.c end end do local function aa()
-local ab = a.bW()
-local ac = a.bZ()
+end a.cs=function()local ab=a.cache.cs if not ab then ab={c=aa()}a.cache.cs=ab end return ab.c end end do local function aa()
+local ab = a.b0()
+local ac = a.b3()
 
 return ab.Tab("Discard Stickers", "", {
 	ab.Folder("Discard Stickers", {
 		ab.Dropdown("Discard Stickers", "discard_stickers", ac(), nil, { Multiple = true }),
 	}),
 }, "sticker_discard_open")
-end a.co=function()local ab=a.cache.co if not ab then ab={c=aa()}a.cache.co=ab end return ab.c end end do local function aa()
-local ab = a.bL()
+end a.ct=function()local ab=a.cache.ct if not ab then ab={c=aa()}a.cache.ct=ab end return ab.c end end do local function aa()
+local ab = a.bQ()
 
 return {
 
-Changelogs = a.bN(),
+Changelogs = a.bS(),
 
-Amulets = a.bP(),
-	DupedTokens = a.bR(),
-	MemoryMatch = a.bU(),
-	Materials = a.bY(),
-	Stickers = a.b0(),
-	Beequips = a.b1(),
-	RBC = a.b9(),
-	PlanterRewards = a.cb(),
+Amulets = a.bU(),
+	DupedTokens = a.bW(),
+	MemoryMatch = a.bZ(),
+	Materials = a.b2(),
+	Stickers = a.b5(),
+	Beequips = a.b6(),
+	RBC = a.ce(),
+	PlanterRewards = a.cg(),
 	Smiley = ab(
-a.cd(),
+a.ci(),
 		"Will always collect if smiley expires in less than 6 seconds"
 	),
-	Blooms = ab(a.cf()),
-	Petals = ab(a.cg()),
-	Lobs = ab(a.ci()),
+	Blooms = ab(a.ck()),
+	Petals = ab(a.cl()),
+	Lobs = ab(a.cn()),
 
 Schemas = {
-a.cj(),
+a.co(),
+a.cp(),
+a.cq(),
+a.b1(),
+a.cr(),
+a.cs(),
+a.ct(),
+a.ci(),
 a.ck(),
 a.cl(),
-a.bX(),
-a.cm(),
 a.cn(),
-a.co(),
-a.cd(),
-a.cf(),
-a.cg(),
-a.ci(),
-a.b3(),
-a.b5(),
-a.b6(),
 a.b8(),
-a.ca()
+a.ca(),
+a.cb(),
+a.cd(),
+a.cf()
 ,
 	},
 }
-end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end do local function aa()a.b()
-local ac = a.cp()
+end a.cu=function()local ab=a.cache.cu if not ab then ab={c=aa()}a.cache.cu=ab end return ab.c end end do local function aa()a.b()
+local ac = a.cu()
 
 local ad = a.h()
 local ae = ad.State
@@ -51989,20 +52842,20 @@ af("changelogs_open", function()
 		ac.Changelogs(ag)
 	end)
 end
-end a.cq=function()local ab=a.cache.cq if not ab then ab={c=aa()}a.cache.cq=ab end return ab.c end end do local function aa()a.I()
+end a.cv=function()local ab=a.cache.cv if not ab then ab={c=aa()}a.cache.cv=ab end return ab.c end end do local function aa()a.I()
 a._()
 a.aa()
 a.ab()
 a.aL()
 a.a6()
 a.a7()
-a.bu()
-a.by()
-a.bB()
+a.bz()
+a.bD()
+a.bG()
 
-return a.cq()
-end a.cr=function()local ab=a.cache.cr if not ab then ab={c=aa()}a.cache.cr=ab end return ab.c end end do local function aa()a.b()
-local ac = a.bW()
+return a.cv()
+end a.cw=function()local ab=a.cache.cw if not ab then ab={c=aa()}a.cache.cw=ab end return ab.c end end do local function aa()a.b()
+local ac = a.b0()
 local ad = a.bc()
 
 local ae= {}
@@ -52023,7 +52876,7 @@ return ac.Tab("Home", "rbxassetid://10723415903", {
 
 ac.Folder("Credits", ae, { Right = true, Enabled = true }),
 }, nil, { Local = true })
-end a.cs=function()local ab=a.cache.cs if not ab then ab={c=aa()}a.cache.cs=ab end return ab.c end end do local function aa()local ab= {
+end a.cx=function()local ab=a.cache.cx if not ab then ab={c=aa()}a.cache.cx=ab end return ab.c end end do local function aa()local ab= {
 	{ Name = "Impale", Icon = "2319083910" },
 	{ Name = "Smile Token", Icon = "5877939956" },
 	{ Name = "Festive Nymph Blessing", Icon = "6299503651" },
@@ -52065,10 +52918,10 @@ end a.cs=function()local ab=a.cache.cs if not ab then ab={c=aa()}a.cache.cs=ab e
 }
 
 return ab
-end a.ct=function()local ab=a.cache.ct if not ab then ab={c=aa()}a.cache.ct=ab end return ab.c end end do local function aa()local ab = a.bW()
+end a.cy=function()local ab=a.cache.cy if not ab then ab={c=aa()}a.cache.cy=ab end return ab.c end end do local function aa()local ab = a.b0()
 local ac = a.j()
-local ad = a.bQ()
-local ae = a.ct()
+local ad = a.bV()
+local ae = a.cy()
 local af = a.d()
 .IsBeesmas
 
@@ -52411,7 +53264,7 @@ ab.Dropdown("Rare Hunt Rarity", "puffs_hunt_rarity", {
 		}, { Right = true, Enabled_D = true }),
 	}),
 })
-end a.cu=function()local ab=a.cache.cu if not ab then ab={c=aa()}a.cache.cu=ab end return ab.c end end do local function aa()local ab = a.bW()
+end a.cz=function()local ab=a.cache.cz if not ab then ab={c=aa()}a.cache.cz=ab end return ab.c end end do local function aa()local ab = a.b0()
 local ac = a.d()
 .IsBeesmas
 
@@ -52547,7 +53400,7 @@ ab.Folder("Beesmas", {
 		}, nil, { Multiple = true, Blacklist = true }),
 	}, { Right = true, ShowIf = { Id = ac } }),
 })
-end a.cv=function()local ab=a.cache.cv if not ab then ab={c=aa()}a.cache.cv=ab end return ab.c end end do local function aa()
+end a.cA=function()local ab=a.cache.cA if not ab then ab={c=aa()}a.cache.cA=ab end return ab.c end end do local function aa()
 return {
 	"Paper Planter",
 	"Plastic Planter",
@@ -52561,10 +53414,10 @@ return {
 	"Hydroponic Planter",
 	"The Planter Of Plenty",
 }
-end a.cw=function()local ab=a.cache.cw if not ab then ab={c=aa()}a.cache.cw=ab end return ab.c end end do local function aa()
-local ab = a.bW()
+end a.cB=function()local ab=a.cache.cB if not ab then ab={c=aa()}a.cache.cB=ab end return ab.c end end do local function aa()
+local ab = a.b0()
 local ac = a.j()
-local ad = a.cw()
+local ad = a.cB()
 local ae = a.z()
 
 local af = {}
@@ -52744,7 +53597,7 @@ ab.Folder("Beesmas Tasks", {
 ab.Folder("Beesmas Bears", af, { Enabled_D = true }),
 	}),
 })
-end a.cx=function()local ab=a.cache.cx if not ab then ab={c=aa()}a.cache.cx=ab end return ab.c end end do local function aa()
+end a.cC=function()local ab=a.cache.cC if not ab then ab={c=aa()}a.cache.cC=ab end return ab.c end end do local function aa()
 return {
 	"Paper Planter",
 	"Ticket Planter",
@@ -52761,7 +53614,7 @@ return {
 	"Hydroponic Planter",
 	"The Planter Of Plenty",
 }
-end a.cy=function()local ab=a.cache.cy if not ab then ab={c=aa()}a.cache.cy=ab end return ab.c end end do local function aa()
+end a.cD=function()local ab=a.cache.cD if not ab then ab={c=aa()}a.cache.cD=ab end return ab.c end end do local function aa()
 return {
 	"Plastic Planter",
 	"Candy Planter",
@@ -52773,14 +53626,14 @@ return {
 	"Hydroponic Planter",
 	"Petal Planter",
 }
-end a.cz=function()local ab=a.cache.cz if not ab then ab={c=aa()}a.cache.cz=ab end return ab.c end end do local function aa()a.b()
+end a.cE=function()local ab=a.cache.cE if not ab then ab={c=aa()}a.cache.cE=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.bW()
+local ac = a.b0()
 local ad = a.j()
 
 local ae = a.bi()
-local af = a.cy()
-local ag = a.cz()
+local af = a.cD()
+local ag = a.cE()
 
 local ah = { "None" }
 for ai, aj in af do
@@ -52937,8 +53790,8 @@ aj(1),
 	ak(4),
 	ak(5),
 })
-end a.cA=function()local ab=a.cache.cA if not ab then ab={c=aa()}a.cache.cA=ab end return ab.c end end do local function aa()
-local ab = a.bW()
+end a.cF=function()local ab=a.cache.cF if not ab then ab={c=aa()}a.cache.cF=ab end return ab.c end end do local function aa()
+local ab = a.b0()
 local ac = a.j()
 local ad = a.bi()
 local ae = a.a3()
@@ -53162,8 +54015,8 @@ ab.Folder("Hive", {
 	}),
 
 })
-end a.cB=function()local ab=a.cache.cB if not ab then ab={c=aa()}a.cache.cB=ab end return ab.c end end do local function aa()
-local ab = a.bW()
+end a.cG=function()local ab=a.cache.cG if not ab then ab={c=aa()}a.cache.cG=ab end return ab.c end end do local function aa()
+local ab = a.b0()
 local ac = a.j()
 
 return ab.Tab("RBC", "rbxassetid://113324128574355", {
@@ -53318,8 +54171,8 @@ ab.Folder("Amulet Settings", {
 		ab.Button("Configure Amulet (Cog)", "amulet_cog_open"),
 	}, { Right = true }),
 })
-end a.cC=function()local ab=a.cache.cC if not ab then ab={c=aa()}a.cache.cC=ab end return ab.c end end do local function aa()
-local ab = a.bW()
+end a.cH=function()local ab=a.cache.cH if not ab then ab={c=aa()}a.cache.cH=ab end return ab.c end end do local function aa()
+local ab = a.b0()
 
 return ab.Tab("Webhook", "rbxassetid://10723426722", {
 	ab.Folder("Webhook", {
@@ -53355,15 +54208,30 @@ ab.Folder("Graph Settings", {
 		ab.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
 
+ab.Folder("Website Dashboard", {
+		ab.Switch("Enable Website", "website", false, {
+			Tooltip = "Shows honey, the hive, planters, quests and logs on a website",
+		}),
+		ab.Switch("Allow Control", "website_control", false, {
+			Indent = true,
+			Tooltip = "Whoever has the link can also change settings",
+			ShowIf = { Id = "website" },
+		}),
+		ab.Button("Copy Link", "website_copy"),
+		ab.TextBox("Key", "website_key", "", { Local = true }),
+		ab.Label"Use the same key on another device to see both on one page",
+		ab.Button("New Key", "website_new_key", { Confirm = "The old link will stop working" }),
+	}, { Local = true, Enabled = true }),
+
 ab.Folder("Dashboard", {
 		ab.Switch("Enable Dashboard", "dashboard", false),
 		ab.TextBox("API Key", "dashboard_key", ""),
 		ab.Button("Copy Link", "dashboard_copy"),
 	}, { Local = true }),
 })
-end a.cD=function()local ab=a.cache.cD if not ab then ab={c=aa()}a.cache.cD=ab end return ab.c end end do local function aa()
-local ab = a.bW()
-local ac = a.bv()
+end a.cI=function()local ab=a.cache.cI if not ab then ab={c=aa()}a.cache.cI=ab end return ab.c end end do local function aa()
+local ab = a.b0()
+local ac = a.bA()
 
 return ab.Tab("Settings", ac.SettingsIcon, {
 	ab.Folder("Movement", {
@@ -53450,12 +54318,12 @@ ab.Switch("Hide Duped Tokens", "hide_duped_tokens", false),
 		ab.Switch("Anti Lag", "hide_main", false),
 	}, { Right = true, Enabled_D = true }),
 })
-end a.cE=function()local ab=a.cache.cE if not ab then ab={c=aa()}a.cache.cE=ab end return ab.c end end do local function aa()
-local ab = a.bW()
+end a.cJ=function()local ab=a.cache.cJ if not ab then ab={c=aa()}a.cache.cJ=ab end return ab.c end end do local function aa()
+local ab = a.b0()
 local ac = a.f()
 
-local ad = a.bz()
-local ae = a.bA()
+local ad = a.bE()
+local ae = a.bF()
 
 return ab.Tab("Config", "rbxassetid://10747372167", {
 	ab.Folder("Config", {
@@ -53501,22 +54369,22 @@ ab.Folder("Import & Export", {
 		ab.TextBox("Import config", "config_import", nil, { Clear = true }),
 	}, { Right = true, Enabled_D = true }),
 })
-end a.cF=function()local ab=a.cache.cF if not ab then ab={c=aa()}a.cache.cF=ab end return ab.c end end do local function aa()
+end a.cK=function()local ab=a.cache.cK if not ab then ab={c=aa()}a.cache.cK=ab end return ab.c end end do local function aa()
 return {
-a.cs(),
-a.cu(),
-a.cv(),
 a.cx(),
+a.cz(),
 a.cA(),
-a.cB(),
 a.cC(),
-a.cD(),
-a.cE(),
 a.cF(),
+a.cG(),
+a.cH(),
+a.cI(),
+a.cJ(),
+a.cK(),
 nil,
 }
-end a.cG=function()local ab=a.cache.cG if not ab then ab={c=aa()}a.cache.cG=ab end return ab.c end end do local function aa()
-local ab = a.bv()
+end a.cL=function()local ab=a.cache.cL if not ab then ab={c=aa()}a.cache.cL=ab end return ab.c end end do local function aa()
+local ab = a.bA()
 
 local ac = Color3.fromRGB(44, 47, 61)
 local ad = 8
@@ -53633,11 +54501,11 @@ return {
 	CloneNotification = ah,
 	CreateAction = ai,
 }
-end a.cH=function()local ab=a.cache.cH if not ab then ab={c=aa()}a.cache.cH=ab end return ab.c end end do local function aa()
-local ab = a.cH()
+end a.cM=function()local ab=a.cache.cM if not ab then ab={c=aa()}a.cache.cM=ab end return ab.c end end do local function aa()
+local ab = a.cM()
 local ac = a.a()
 .RunService
-local ad = a.bv()
+local ad = a.bA()
 
 local ae = {
 	info = ad.OriginalColor,
@@ -53745,9 +54613,9 @@ m.ImageButton.Activated:Once(n)
 
 return aj
 end
-end a.cI=function()local ab=a.cache.cI if not ab then ab={c=aa()}a.cache.cI=ab end return ab.c end end do local function aa()
-local ab = a.bv()
-local ac = a.bE()
+end a.cN=function()local ab=a.cache.cN if not ab then ab={c=aa()}a.cache.cN=ab end return ab.c end end do local function aa()
+local ab = a.bA()
+local ac = a.bJ()
 
 local ad
 
@@ -53820,7 +54688,7 @@ return {
 	CreateConsole = af,
 	CloneLogLabel = ag,
 }
-end a.cJ=function()local ab=a.cache.cJ if not ab then ab={c=aa()}a.cache.cJ=ab end return ab.c end end do local function aa()
+end a.cO=function()local ab=a.cache.cO if not ab then ab={c=aa()}a.cache.cO=ab end return ab.c end end do local function aa()
 
 local ab = { spaces = 4, highlighting = true }
 local ac = clonefunction
@@ -54096,236 +54964,241 @@ f(d(v) == "table", "invalid argument #1 to 'UpdateConfig' (table expected)")
 end
 
 return u
-end a.cK=function()local ab=a.cache.cK if not ab then ab={c=aa()}a.cache.cK=ab end return ab.c end end do local function aa()
+end a.cP=function()local ab=a.cache.cP if not ab then ab={c=aa()}a.cache.cP=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.a()
 .RunService
 
-local ad = a.cK()
-local ae = a.cJ()
+local ad = a.cP()
+local ae = a.cO()
+local af = a.bw()
 
-local af = 30
-local ag = Color3.new(1, 1, 1)
-local ah = Color3.fromRGB(255, 230, 30)
-local ai = Color3.fromRGB(255, 0, 0)
-local aj = Color3.fromRGB(200, 200, 255)
+local ag = 30
+local ah = Color3.new(1, 1, 1)
+local ai = Color3.fromRGB(255, 230, 30)
+local aj = Color3.fromRGB(255, 0, 0)
+local ak = Color3.fromRGB(200, 200, 255)
 
-local function ak(...)
-	local b = select("#", ...)
-	if b == 1 then return tostring((...)) end
+local function b(...)
+	local c = select("#", ...)
+	if c == 1 then return tostring((...)) end
 
-local c = table.create(b)
+local d = table.create(c)
 
-for d = 1, b do
-		c[d] = tostring(select(d, ...))
+for e = 1, c do
+		d[e] = tostring(select(e, ...))
 	end
 
-return table.concat(c, " ")
+return table.concat(d, " ")
 end
 
-return function(b, c)
-	local d= {}
+return function(c, d)
 	local e= {}
+	local f= {}
 
-local f
 local g
-local h = false
+local h
+local i = false
 
-local function i()
-return table.remove(d) or ae.CloneLogLabel()
+local function j()
+return table.remove(e) or ae.CloneLogLabel()
 	end
 
-local j = true
-	local k = false
-
-local function l()
-return b.CanvasPosition.Y >= b.AbsoluteCanvasSize.Y - b.AbsoluteWindowSize.Y - 1
-	end
-
-b:GetPropertyChangedSignal"CanvasPosition":Connect(function()
-		j = l()
-	end)
+local k = true
+	local l = false
 
 local function m()
-		if k then
+return c.CanvasPosition.Y >= c.AbsoluteCanvasSize.Y - c.AbsoluteWindowSize.Y - 1
+	end
+
+c:GetPropertyChangedSignal"CanvasPosition":Connect(function()
+		k = m()
+	end)
+
+local function n()
+		if l then
 			return
 		end
 
-k = true
+l = true
 		ac.Heartbeat:Once(function()
-			k = false
-			local n = math.max(0, c.AbsoluteContentSize.Y - b.AbsoluteWindowSize.Y)
-			b.CanvasPosition = Vector2.new(b.CanvasPosition.X, n)
-			j = true
+			l = false
+			local o = math.max(0, d.AbsoluteContentSize.Y - c.AbsoluteWindowSize.Y)
+			c.CanvasPosition = Vector2.new(c.CanvasPosition.X, o)
+			k = true
 		end)
 	end
 
-local function n()
-return j or l()
-	end
-
 local function o()
-		for p, q in e do
-			q.Parent = nil
-			table.insert(d, q)
-		end
-		table.clear(e)
-
-if f then
-			f.Parent = nil
-			table.insert(d, f)
-			f = nil
-
-g = nil
-			h = false
-		end
+return k or m()
 	end
 
 local function p()
-local q = table.create(#e)
-
-for r, s in e do
-			local t = string.gsub(s.Text, '<font color="#00ff00">', "")
-			t = string.gsub(t, '<font color="#ffff00">', "")
-			t = string.gsub(t, "</font>", "")
-			q[r] = t
+		for q, r in f do
+			r.Parent = nil
+			table.insert(e, r)
 		end
-		return q
+		table.clear(f)
+
+if g then
+			g.Parent = nil
+			table.insert(e, g)
+			g = nil
+
+h = nil
+			af.SetStatus(nil)
+			i = false
+		end
 	end
 
 local function q()
-		local r = ab.Notify
-local s = p()
+local r = table.create(#f)
 
-if #s == 0 then
-			r("Console", "There is nothing to copy", { Type = "warning" })
+for s, t in f do
+			local u = string.gsub(t.Text, '<font color="#00ff00">', "")
+			u = string.gsub(u, '<font color="#ffff00">', "")
+			u = string.gsub(u, "</font>", "")
+			r[s] = u
+		end
+		return r
+	end
+
+local function r()
+		local s = ab.Notify
+local t = q()
+
+if #t == 0 then
+			s("Console", "There is nothing to copy", { Type = "warning" })
 			return
 		end
 
-local t, u = pcall(setclipboard, table.concat(s, "\n"))
-		if t then
-			r("Console", "Console output copied", { Type = "success" })
+local u, v = pcall(setclipboard, table.concat(t, "\n"))
+		if u then
+			s("Console", "Console output copied", { Type = "success" })
 		else
-			r("Console", `Copy failed: {u}`, { Type = "error" })
+			s("Console", `Copy failed: {v}`, { Type = "error" })
 		end
 	end
 
-local function r(s, t)
-		local u = n()
-		local v = if #e == 0 then 1 else e[#e].LayoutOrder + 1
+local function s(t, u)
+		local v = o()
+		local w = if #f == 0 then 1 else f[#f].LayoutOrder + 1
 
-for w, x in s do
-			local y = if #e == af then table.remove(e, 1) else nil
-			local z = y or i()
+for x, y in t do
+			local z = if #f == ag then table.remove(f, 1) else nil
+			local A = z or j()
 
-z.LayoutOrder = v
-			v += 1
+A.LayoutOrder = w
+			w += 1
 
-z.TextColor3 = t
-			z.Text = x
+A.TextColor3 = u
+			A.Text = y
 
-if not y then z.Parent = b end
-			table.insert(e, z)
+if not z then A.Parent = c end
+			table.insert(f, A)
 		end
 
-if f then
-			f.LayoutOrder = v
+if g then
+			g.LayoutOrder = w
 		end
 
-if u then
-			m()
+if v then
+			n()
 		end
 	end
 
-local function s(t, u, ...)
-		local v = `[{os.date"%X"}] [{t}] `
-		local w = ak(...):split"\n"
-w[1] = v .. w[1]
-		r(w, u)
+local function t(u, v, ...)
+		local w = `[{os.date"%X"}] [{u}] `
+		local x = b(...)
+		af.Add(u, x)
+		local y = x:split"\n"
+y[1] = w .. y[1]
+		s(y, v)
 	end
 
-local function t(...)
+local function u(...)
 
-local u = select("#", ...)
-		if u == 0 then return end
+local v = select("#", ...)
+		if v == 0 then return end
 
-local v = `[{os.date"%X"}] [Table] `
-		local w= {}
+local w = `[{os.date"%X"}] [Table] `
+		local x= {}
 
-for x = 1, u do
-			local y = select(x, ...)
-			local z = tostring(if type(y) == "table" then ad.Serialize(y) else y)
-			local A = z:split"\n"
-A[1] = v .. A[1]
+for y = 1, v do
+			local z = select(y, ...)
+			local A = tostring(if type(z) == "table" then ad.Serialize(z) else z)
+			local B = A:split"\n"
+B[1] = w .. B[1]
 
-if #A >= af then
+if #B >= ag then
 
-table.move(A, #A - af + 1, #A, 1, w)
+table.move(B, #B - ag + 1, #B, 1, x)
 			else
-				local B = math.max(0, #w + #A - af)
-				local C = #w - B
+				local C = math.max(0, #x + #B - ag)
+				local D = #x - C
 
-if B > 0 then
+if C > 0 then
 
-table.move(w, B + 1, #w, 1)
+table.move(x, C + 1, #x, 1)
 				end
 
-table.move(A, 1, #A, C + 1, w)
+table.move(B, 1, #B, D + 1, x)
 			end
 		end
 
-r(w, aj)
+s(x, ak)
 	end
 
-local function u(v, ...)
+local function v(w, ...)
 
-local w = if ab.Task2 then nil else ab.QuestNote
-		local x = if w then `{ak(...)} {w}` else ak(...)
-		if f and g == x then
-			h = not v
+local x = if ab.Task2 then nil else ab.QuestNote
+		local y = if x then `{b(...)} {x}` else b(...)
+		if g and h == y then
+			i = not w
 			return
 		end
 
-if h and g then
-			s("Info", ag, g)
+if i and h then
+			t("Info", ah, h)
 		end
 
-local y = f or i()
-		if not f then
-			y.LayoutOrder = if #e == 0 then 1 else e[#e].LayoutOrder + 1
-			y.TextColor3 = ag
-			f = y
+local z = g or j()
+		if not g then
+			z.LayoutOrder = if #f == 0 then 1 else f[#f].LayoutOrder + 1
+			z.TextColor3 = ah
+			g = z
 		end
 
-y.Text = x
-		h = not v
-		g = x
+z.Text = y
+		af.SetStatus(y)
+		i = not w
+		h = y
 
-if not y.Parent then
-			local z = n()
-			y.Parent = b
+if not z.Parent then
+			local A = o()
+			z.Parent = c
 
-if z then
-				m()
+if A then
+				n()
 			end
 		end
 	end
 
 return {
-		Clear = o,
-		Copy = q,
-		GetLines = p,
-		Log = function(...) s("Info", ag, ...) end,
-		Warn = function(...) s("Warn", ah, ...) end,
-		Error = function(...) s("Error", ai, ...) end,
-		Table = t,
-		Status = u,
+		Clear = p,
+		Copy = r,
+		GetLines = q,
+		Log = function(...) t("Info", ah, ...) end,
+		Warn = function(...) t("Warn", ai, ...) end,
+		Error = function(...) t("Error", aj, ...) end,
+		Table = u,
+		Status = v,
 	}
 end
-end a.cL=function()local ab=a.cache.cL if not ab then ab={c=aa()}a.cache.cL=ab end return ab.c end end do local function aa()
-local ab = a.bD()
-local ac = a.cJ()
-local ad = a.cL()
+end a.cQ=function()local ab=a.cache.cQ if not ab then ab={c=aa()}a.cache.cQ=ab end return ab.c end end do local function aa()
+local ab = a.bI()
+local ac = a.cO()
+local ad = a.cQ()
 
 local ae = a.a()
 local af = ae.GuiService
@@ -54372,13 +55245,13 @@ Log = d.Log,
 ak.Parent = ah
 	return f
 end
-end a.cM=function()local ab=a.cache.cM if not ab then ab={c=aa()}a.cache.cM=ab end return ab.c end end do local function aa()a.b()
+end a.cR=function()local ab=a.cache.cR if not ab then ab={c=aa()}a.cache.cR=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.a()
 .TweenService
 
-local ae = a.bv()
+local ae = a.bA()
 local af = ae.AddCorner
 local ag = ae.AddPadding
 local ah = ae.AddListLayout
@@ -54737,8 +55610,8 @@ B(ac.Desktop)
 	table.insert(r, I)
 	return I
 end
-end a.cN=function()local ab=a.cache.cN if not ab then ab={c=aa()}a.cache.cN=ab end return ab.c end end do local function aa()
-local ab = a.bv()
+end a.cS=function()local ab=a.cache.cS if not ab then ab={c=aa()}a.cache.cS=ab end return ab.c end end do local function aa()
+local ab = a.bA()
 local ac = ab.AddCorner
 local ad = ab.AddPadding
 local ae
@@ -54864,7 +55737,7 @@ return {
 	CreateContents = af,
 	CloneResult = ag,
 }
-end a.cO=function()local ab=a.cache.cO if not ab then ab={c=aa()}a.cache.cO=ab end return ab.c end end do local function aa()a.b()
+end a.cT=function()local ab=a.cache.cT if not ab then ab={c=aa()}a.cache.cT=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.h().Values
@@ -54873,11 +55746,11 @@ local ae = a.a()
 .UserInputService
 local af = a.e()
 
-local ag = a.cN()
-local ah = a.bT()
+local ag = a.cS()
+local ah = a.bY()
 
-local ai = a.bv()
-local aj = a.cO()
+local ai = a.bA()
+local aj = a.cT()
 
 local ak = 50
 
@@ -55113,8 +55986,8 @@ Toggle = v,
 		SetItems = w,
 	}
 end
-end a.cP=function()local ab=a.cache.cP if not ab then ab={c=aa()}a.cache.cP=ab end return ab.c end end do local function aa()
-local ab = a.bv()
+end a.cU=function()local ab=a.cache.cU if not ab then ab={c=aa()}a.cache.cU=ab end return ab.c end end do local function aa()
+local ab = a.bA()
 
 local function ac(ad)
 local ae = ad:match"^%s*(.-)%s*$"or ""
@@ -55149,8 +56022,8 @@ return function(af)
 		ae.Visible = ag ~= ""
 	end
 end
-end a.cQ=function()local ab=a.cache.cQ if not ab then ab={c=aa()}a.cache.cQ=ab end return ab.c end end do local function aa()
-local ab = a.bv()
+end a.cV=function()local ab=a.cache.cV if not ab then ab={c=aa()}a.cache.cV=ab end return ab.c end end do local function aa()
+local ab = a.bA()
 
 return function(ac, ad)
 local ae = Instance.new"ImageButton"
@@ -55196,10 +56069,10 @@ if ae.Visible and not ai then
 ae.Visible = ai
 	end
 end
-end a.cR=function()local ab=a.cache.cR if not ab then ab={c=aa()}a.cache.cR=ab end return ab.c end end do local function aa()
+end a.cW=function()local ab=a.cache.cW if not ab then ab={c=aa()}a.cache.cW=ab end return ab.c end end do local function aa()
 local ab = a.a()
 .TweenService
-local ac = a.bv()
+local ac = a.bA()
 
 return function(ad)
 	local ae = Instance.new"UIStroke"	ae.Name = "SearchHighlight"
@@ -55221,7 +56094,7 @@ af.Completed:Once(function() ae:Destroy() end)
 		af:Play()
 	end)
 end
-end a.cS=function()local ab=a.cache.cS if not ab then ab={c=aa()}a.cache.cS=ab end return ab.c end end do local function aa()
+end a.cX=function()local ab=a.cache.cX if not ab then ab={c=aa()}a.cache.cX=ab end return ab.c end end do local function aa()
 local ab
 
 return function(ac, ad)
@@ -55241,12 +56114,12 @@ local ae = ab:Clone()
 ae.Parent = ac
 	return ae
 end
-end a.cT=function()local ab=a.cache.cT if not ab then ab={c=aa()}a.cache.cT=ab end return ab.c end end do local function aa()a.b()
+end a.cY=function()local ab=a.cache.cY if not ab then ab={c=aa()}a.cache.cY=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 
-local ad = a.bG()
-local ae = a.bv()
+local ad = a.bL()
+local ae = a.bA()
 local af = ae.AddCorner
 local ag
 
@@ -55360,7 +56233,7 @@ ad.Bind(l, d and d.ShowIf)
 	l.Parent = ai
 	return l
 end
-end a.cU=function()local ab=a.cache.cU if not ab then ab={c=aa()}a.cache.cU=ab end return ab.c end end do local function aa()a.b()
+end a.cZ=function()local ab=a.cache.cZ if not ab then ab={c=aa()}a.cache.cZ=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 
@@ -55368,9 +56241,9 @@ local ad = a.a()
 local ae = ad.TextService
 local af = ad.TweenService
 
-local ag = a.bI()
-local ah = a.bG()
-local ai = a.bv()
+local ag = a.bN()
+local ah = a.bL()
+local ai = a.bA()
 local aj = ai.AddCorner
 
 local ak = "rbxassetid://266543268"
@@ -55430,22 +56303,22 @@ ah.Bind(g, f and f.ShowIf)
 	g.Parent = c
 	return g
 end
-end a.cV=function()local ab=a.cache.cV if not ab then ab={c=aa()}a.cache.cV=ab end return ab.c end end do local function aa()a.b()
+end a.c_=function()local ab=a.cache.c_ if not ab then ab={c=aa()}a.cache.c_=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
 
 local ad = a.a()
 local ae = ad.GuiService
 
-local af = a.bE()
-local ag = a.cV()
-local ah = a.bF()
-local ai = a.bH()
-local aj = a.cT()
-local ak = a.cU()
+local af = a.bJ()
+local ag = a.c_()
+local ah = a.bK()
+local ai = a.bM()
+local aj = a.cY()
+local ak = a.cZ()
 
-local b = a.bG()
-local c = a.bv()
+local b = a.bL()
+local c = a.bA()
 local d = c.OriginalColor
 local e
 
@@ -55662,22 +56535,22 @@ if s then
 
 return r
 end
-end a.cW=function()local ab=a.cache.cW if not ab then ab={c=aa()}a.cache.cW=ab end return ab.c end end do local function aa()a.b()
+end a.c0=function()local ab=a.cache.c0 if not ab then ab={c=aa()}a.cache.c0=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h()
-local ad = a.bv()
+local ad = a.bA()
 
-local ae = a.cS()
-local af = a.cN()
-local ag = a.bT()
-local ah = a.cT()
-local ai = a.bK()
-local aj = a.bJ()
-local ak = a.b_()
-local b = a.bH()
-local c = a.cU()
-local d = a.cV()
-local e = a.cW()
+local ae = a.cX()
+local af = a.cS()
+local ag = a.bY()
+local ah = a.cY()
+local ai = a.bP()
+local aj = a.bO()
+local ak = a.b4()
+local b = a.bM()
+local c = a.cZ()
+local d = a.c_()
+local e = a.c0()
 
 local function f(g, h, i)
 	ac.Set(g, h, i)
@@ -55891,7 +56764,7 @@ for r, s in l.Children do
 
 return j
 end
-end a.cX=function()local ab=a.cache.cX if not ab then ab={c=aa()}a.cache.cX=ab end return ab.c end end do local function aa()a.b()
+end a.c1=function()local ab=a.cache.c1 if not ab then ab={c=aa()}a.cache.c1=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 
@@ -55904,25 +56777,25 @@ local ah = a.e()
 local ai = a.J()
 local aj = a.y().List
 local ak = a.bn().Toggle
-local b = a.bw()
+local b = a.bB()
 .Close
 local c = a.be()
 .Close
 
-local d = a.bv()
+local d = a.bA()
 local e = d.AddCorner
 local f = d.AddPadding
 local g = d.AddListLayout
 
-local h = a.bE()
-local i = a.cI()
-local j = a.cM()
-local k = a.cP()
-local l = a.cQ()
-local m = a.cR()
+local h = a.bJ()
+local i = a.cN()
+local j = a.cR()
+local k = a.cU()
+local l = a.cV()
+local m = a.cW()
 
-local n = a.bD()
-local o = a.cX()
+local n = a.bI()
+local o = a.c1()
 
 return function(p)	if _G.atlas then
 		_G.atlas:Destroy()
@@ -56101,7 +56974,7 @@ SetTitle = D,
 		Load = I,
 	}
 end
-end a.cY=function()local ab=a.cache.cY if not ab then ab={c=aa()}a.cache.cY=ab end return ab.c end end do local function aa()
+end a.c2=function()local ab=a.cache.c2 if not ab then ab={c=aa()}a.cache.c2=ab end return ab.c end end do local function aa()
 local ab = a.h()
 local ac = a.J()
 
@@ -56142,7 +57015,7 @@ for ag, ah in ad do
 end)
 
 return true
-end a.cZ=function()local ab=a.cache.cZ if not ab then ab={c=aa()}a.cache.cZ=ab end return ab.c end end do local function aa()
+end a.c3=function()local ab=a.cache.c3 if not ab then ab={c=aa()}a.cache.c3=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.a()
 
@@ -56226,7 +57099,7 @@ af(function()
 		return ae.SpawnPos.Value.Position.Y < 0
 	end, 4)
 end
-end a.c_=function()local ab=a.cache.c_ if not ab then ab={c=aa()}a.cache.c_=ab end return ab.c end end do local function aa()a.b()
+end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().State
 local ad = a.y().Items
@@ -56443,7 +57316,7 @@ Ignored = i,
 	FindKind = s,
 	FireflyField = r,
 }
-end a.c0=function()local ab=a.cache.c0 if not ab then ab={c=aa()}a.cache.c0=ab end return ab.c end end do local function aa()a.b()
+end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.d()
 .Events
@@ -56459,7 +57332,7 @@ local aj = ah.BrambleWave
 local ak = ah.BrambleThorns
 local b = ah.Firefly
 
-local c = a.c0()
+local c = a.c5()
 
 local d= {}
 
@@ -56643,7 +57516,7 @@ for o, p in m:GetChildren() do
 end
 
 return true
-end a.c1=function()local ab=a.cache.c1 if not ab then ab={c=aa()}a.cache.c1=ab end return ab.c end end do local function aa()
+end a.c6=function()local ab=a.cache.c6 if not ab then ab={c=aa()}a.cache.c6=ab end return ab.c end end do local function aa()
 local ab = a.h().State
 local ac = a.h()
 local ad = a.D()
@@ -56701,7 +57574,7 @@ return {
 	Possible = ag,
 	OnToggle = ah,
 }
-end a.c2=function()local ab=a.cache.c2 if not ab then ab={c=aa()}a.cache.c2=ab end return ab.c end end do local function aa()a.b()
+end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().State
 local ad = a.y().Items
@@ -56717,7 +57590,7 @@ local ai = a.a()
 local aj = a.e()
 local ak = a.j()
 .Find
-local b = a.c2()
+local b = a.c7()
 
 local c = a.D()
 .State.Wanted
@@ -56930,7 +57803,7 @@ for p, q in n:GetChildren() do
 end
 
 return true
-end a.c3=function()local ab=a.cache.c3 if not ab then ab={c=aa()}a.cache.c3=ab end return ab.c end end do local function aa()
+end a.c8=function()local ab=a.cache.c8 if not ab then ab={c=aa()}a.cache.c8=ab end return ab.c end end do local function aa()
 local ab = a.h().State
 local ac = a.y().Items
 local ad = a.e()
@@ -57038,7 +57911,7 @@ for l, m in k:GetChildren() do
 	end
 end
 return true
-end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local function aa()
+end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h().State
 local ad = a.bn().Hide
@@ -57078,7 +57951,7 @@ if ai then
 	ag[ai] = true
 end
 return true
-end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local function aa()
+end a.da=function()local ab=a.cache.da if not ab then ab={c=aa()}a.cache.da=ab end return ab.c end end do local function aa()
 local ab = a.a()
 .LocalPlayer.UserId
 
@@ -57135,14 +58008,14 @@ return {
 	DailyKills = aj,
 	RecordKill = b,
 }
-end a.c6=function()local ab=a.cache.c6 if not ab then ab={c=aa()}a.cache.c6=ab end return ab.c end end do local function aa()a.b()
+end a.db=function()local ab=a.cache.db if not ab then ab={c=aa()}a.cache.db=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().State
 
 local ad = a.y()
 local ae = ad.List
 local af = ad.Items.KillTime
-local ag = a.c6().RecordKill
+local ag = a.db().RecordKill
 
 local ah = a.d()
 .Events
@@ -57176,7 +58049,7 @@ if ai then
 end
 
 return true
-end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local function aa()
+end a.dc=function()local ab=a.cache.dc if not ab then ab={c=aa()}a.cache.dc=ab end return ab.c end end do local function aa()
 local ab = a.f()
 .Context
 local ac = a.y().List
@@ -57194,7 +58067,7 @@ if ad then
 	ac[ad] = true
 end
 return true
-end a.c8=function()local ab=a.cache.c8 if not ab then ab={c=aa()}a.cache.c8=ab end return ab.c end end do local function aa()a.b()
+end a.dd=function()local ab=a.cache.dd if not ab then ab={c=aa()}a.cache.dd=ab end return ab.c end end do local function aa()a.b()
 local ac = a.g()
 local ad = a.D()
 .State.Tasks
@@ -57573,7 +58446,7 @@ if v then
 	c[v] = true
 end
 return true
-end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local function aa()
+end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local function aa()
 local ab= {
 	["Mythic Egg"] = "rbxassetid://4520739302",
 	["Gifted Diamond Egg"] = "rbxassetid://1987257040",
@@ -57586,13 +58459,13 @@ local ab= {
 }
 
 return ab
-end a.da=function()local ab=a.cache.da if not ab then ab={c=aa()}a.cache.da=ab end return ab.c end end do local function aa()a.b()
+end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cache.df=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().State
 
-local ad = a.bQ()
-local ae = a.ct()
-local af = a.da()
+local ad = a.bV()
+local ae = a.cy()
+local af = a.df()
 local ag = a.X()
 local ah = a.j()
 .Find
@@ -57746,7 +58619,7 @@ if l then
 	aj[l] = true
 end
 return true
-end a.db=function()local ab=a.cache.db if not ab then ab={c=aa()}a.cache.db=ab end return ab.c end end do local function aa()
+end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local function aa()
 local ab = a.y().Items
 local ac = a.e()
 local ad = a.J()
@@ -57879,14 +58752,14 @@ if q <= 0 then
 ai(ak(k, 0.05, 1))
 	end
 end)
-a.c1()
-a.c3()
-a.c4()
-a.c5()
-a.c7()
+a.c6()
 a.c8()
 a.c9()
-a.db()
+a.da()
+a.dc()
+a.dd()
+a.de()
+a.dg()
 
 local ah = a.S()
 ah()
@@ -57900,10 +58773,10 @@ aj()
 local ak = a.Y()
 ak()
 
-local b = a.bw()
+local b = a.bB()
 b.Connect()
 return true
-end a.dc=function()local ab=a.cache.dc if not ab then ab={c=aa()}a.cache.dc=ab end return ab.c end end do local function aa()
+end a.dh=function()local ab=a.cache.dh if not ab then ab={c=aa()}a.cache.dh=ab end return ab.c end end do local function aa()
 local ab = a.bh()
 local ac = a.a()
 .LocalPlayer
@@ -58004,7 +58877,7 @@ k = 1
 end)
 
 return true
-end a.dd=function()local ab=a.cache.dd if not ab then ab={c=aa()}a.cache.dd=ab end return ab.c end end do local function aa()a.b()
+end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.J()
 local ad = a.g()
@@ -58050,13 +58923,13 @@ ae.OnChange("autofarm", c)
 c(af.autofarm)
 
 return true
-end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local function aa()
+end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cache.dj=ab end return ab.c end end do local function aa()
 local ab = a.J()
 local ac = a.h().GetUpdateEvent
 
 local ad = a.d()
 .GetPlanters
-local ae = a.bm()
+local ae = a.bm().GetText
 local af = a.aJ()
 .Track
 
@@ -58081,7 +58954,7 @@ af()
 end)
 
 return true
-end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cache.df=ab end return ab.c end end do local function aa()local ab = a.J()
+end a.dk=function()local ab=a.cache.dk if not ab then ab={c=aa()}a.cache.dk=ab end return ab.c end end do local function aa()local ab = a.J()
 local ac = a.h().GetUpdateEvent
 local ad = a.f()
 local ae = a.j()
@@ -58122,10 +58995,10 @@ if ag.unlocks_enabled then
 end)
 
 return true
-end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local function aa()local ab = a.bu()
+end a.dl=function()local ab=a.cache.dl if not ab then ab={c=aa()}a.cache.dl=ab end return ab.c end end do local function aa()local ab = a.bz()
 ab()
 return true
-end a.dh=function()local ab=a.cache.dh if not ab then ab={c=aa()}a.cache.dh=ab end return ab.c end end do local function aa()a.b()
+end a.dm=function()local ab=a.cache.dm if not ab then ab={c=aa()}a.cache.dm=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.a()
 .LocalPlayer
@@ -58319,11 +59192,11 @@ ag(af.hide_textures)
 ae.OnChange("hide_decorations", ah)
 ah(af.hide_decorations)
 return nil
-end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local function aa()
-local ab = a.bB()
+end a.dn=function()local ab=a.cache.dn if not ab then ab={c=aa()}a.cache.dn=ab end return ab.c end end do local function aa()
+local ab = a.bG()
 ab()
 return true
-end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cache.dj=ab end return ab.c end end do local function aa()
+end a.dp=function()local ab=a.cache.dp if not ab then ab={c=aa()}a.cache.dp=ab end return ab.c end end do local function aa()
 
 local ab = { "Bronze", "Silver", "Gold", "Diamond", "Supreme" }
 
@@ -58422,7 +59295,7 @@ return {
 	Score = ah,
 	ShouldTake = ai,
 }
-end a.dk=function()local ab=a.cache.dk if not ab then ab={c=aa()}a.cache.dk=ab end return ab.c end end do local function aa()
+end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cache.dq=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h().Values
 
@@ -58431,8 +59304,8 @@ local ae = a.a()
 local af = ae.ReplicatedStorage
 local ag = ae.LocalPlayer
 
-local ah = a.dk()
-local ai = a.bO()
+local ah = a.dq()
+local ai = a.bT()
 
 local aj = af.Gui.RewardsPopUp
 local ak = (require(aj) )
@@ -58532,12 +59405,12 @@ return {
 	IsOpen = g,
 	Answer = h,
 }
-end a.dl=function()local ab=a.cache.dl if not ab then ab={c=aa()}a.cache.dl=ab end return ab.c end end do local function aa()
+end a.dr=function()local ab=a.cache.dr if not ab then ab={c=aa()}a.cache.dr=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h()
 local ad = ac.State
 local ae = a.f()
-local af = a.dl()
+local af = a.dr()
 
 local ag = { "amulet_kb", "amulet_kb_old", "amulet_snail", "amulet_snail_old", "amulet_ant", "amulet_ant_old" }
 
@@ -58575,7 +59448,7 @@ for ak, b in ag do
 end
 
 return nil
-end a.dm=function()local ab=a.cache.dm if not ab then ab={c=aa()}a.cache.dm=ab end return ab.c end end do local function aa()a.b()
+end a.ds=function()local ab=a.cache.ds if not ab then ab={c=aa()}a.cache.ds=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.h().State
@@ -58673,7 +59546,7 @@ return {
 	Spare = d,
 	Beequip = e,
 }
-end a.dn=function()local ab=a.cache.dn if not ab then ab={c=aa()}a.cache.dn=ab end return ab.c end end do local function aa()
+end a.dt=function()local ab=a.cache.dt if not ab then ab={c=aa()}a.cache.dt=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h().State
 
@@ -58769,13 +59642,13 @@ assert(ab.Console).Log(`Using {l} ({g} boost x{h})`)
 	ak = os.clock() + ai
 	ad.Event.PlayerActivesCommand{ Name = l }
 end
-end a.dp=function()local ab=a.cache.dp if not ab then ab={c=aa()}a.cache.dp=ab end return ab.c end end do local function aa()
+end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cache.du=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h()
 local ad = ac.State
 
-local ae = a.dn()
-local af = a.dp()
+local ae = a.dt()
+local af = a.du()
 
 local ag = 3
 local ah = 0
@@ -58806,7 +59679,7 @@ for aj, ak in { "toys_enabled", "boosters_enabled", "stacker_discard", "bq_del" 
 end
 
 return nil
-end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cache.dq=ab end return ab.c end end do local function aa()
+end a.dv=function()local ab=a.cache.dv if not ab then ab={c=aa()}a.cache.dv=ab end return ab.c end end do local function aa()
 local ab = a.g()
 
 local ac = a.f()
@@ -58831,7 +59704,7 @@ end)
 ab.EnabledTasks.boostfirst = true
 
 return nil
-end a.dr=function()local ab=a.cache.dr if not ab then ab={c=aa()}a.cache.dr=ab end return ab.c end end do local function aa()a.b()
+end a.dw=function()local ab=a.cache.dw if not ab then ab={c=aa()}a.cache.dw=ab end return ab.c end end do local function aa()a.b()
 local _=a.h()
 .State
 
@@ -58952,7 +59825,7 @@ return {
 	CanEquip = aj,
 
 }
-end a.ds=function()local ab=a.cache.ds if not ab then ab={c=aa()}a.cache.ds=ab end return ab.c end end do local function aa()
+end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cache.dx=ab end return ab.c end end do local function aa()
 
 local ab= {
 	Quests = {},
@@ -59001,7 +59874,7 @@ return {
 	Clear = ac,
 	Add = ad,
 }
-end a.dt=function()local ab=a.cache.dt if not ab then ab={c=aa()}a.cache.dt=ab end return ab.c end end do local function aa()
+end a.dy=function()local ab=a.cache.dy if not ab then ab={c=aa()}a.cache.dy=ab end return ab.c end end do local function aa()
 local ab = a.f()
 .Context
 local ac = a.e()
@@ -59070,11 +59943,11 @@ ac.Add(
 )
 
 return nil
-end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cache.du=ab end return ab.c end end do local function aa()
+end a.dz=function()local ab=a.cache.dz if not ab then ab={c=aa()}a.cache.dz=ab end return ab.c end end do local function aa()
 local ab = a.h()
 local ac = a.f()
 local ad = a.e()
-local ae = a.b7()
+local ae = a.cc()
 
 local af = a.d()
 local ag = a.a()
@@ -59156,7 +60029,7 @@ end
 
 ad.Add("cog_amulet", (af.Events ).ServerOfferReward.OnClientEvent:Connect(f))
 return nil
-end a.dv=function()local ab=a.cache.dv if not ab then ab={c=aa()}a.cache.dv=ab end return ab.c end end do local function aa()a.b()
+end a.dA=function()local ab=a.cache.dA if not ab then ab={c=aa()}a.cache.dA=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.bj()
@@ -59176,19 +60049,19 @@ local b = ak.Event
 local c = a.aC().Move
 local d = a.af()
 local e = a.j()
-local f = a.ds().Equip
+local f = a.dx().Equip
 local g = a.a1()
 
 local h = a.E()local i = h.State
-local j = a.dt().Wanted
-local k = a.b2()
-local l = a.b4()
+local j = a.dy().Wanted
+local k = a.b7()
+local l = a.b9()
 
 local m = game:GetService"ReplicatedStorage"
 local n = m.HiveCombos
 local o = (require(n) )
-local p = (require(m.Gui.RoboBearGui) )a.du()
-a.dv()
+local p = (require(m.Gui.RoboBearGui) )a.dz()
+a.dA()
 
 local q = 0.5
 local r = 15
@@ -60058,7 +60931,7 @@ end
 aN()
 ae.OnChange("rbc_enabled", aN)
 return nil
-end a.dw=function()local ab=a.cache.dw if not ab then ab={c=aa()}a.cache.dw=ab end return ab.c end end do local function aa()
+end a.dB=function()local ab=a.cache.dB if not ab then ab={c=aa()}a.cache.dB=ab end return ab.c end end do local function aa()
 
 local ab = a.aB().Closest
 
@@ -60144,7 +61017,7 @@ return {
 	Good = ak,
 	Circle = al,
 }
-end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cache.dx=ab end return ab.c end end do local function aa()a.b()
+end a.dC=function()local ab=a.cache.dC if not ab then ab={c=aa()}a.cache.dC=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = ac.Context
@@ -60156,9 +61029,9 @@ local ah = af.LocalPlayer
 
 local ai = a.y().Items
 local aj = a.aC().FarmParticle
-local ak = a.bV()
+local ak = a.b_()
 .Run
-local al = a.dx()
+local al = a.dC()
 
 local am = 0.6
 local an = 2
@@ -60453,7 +61326,7 @@ return {
 	Stopped = as,
 	UseMaterials = av,
 }
-end a.dy=function()local ab=a.cache.dy if not ab then ab={c=aa()}a.cache.dy=ab end return ab.c end end do local function aa()
+end a.dD=function()local ab=a.cache.dD if not ab then ab={c=aa()}a.cache.dD=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.d()
 local ad = a.a1()
@@ -60513,7 +61386,7 @@ return {
 	Cooldown = aj,
 	Use = ak,
 }
-end a.dz=function()local ab=a.cache.dz if not ab then ab={c=aa()}a.cache.dz=ab end return ab.c end end do local function aa()
+end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -60527,9 +61400,9 @@ local ai = ah.WaitWhile
 local aj = a.d()
 local ak = a.y().Items.Mob
 
-local al = a.dy()
-local am = a.dz()
-local an = a.c2()
+local al = a.dD()
+local am = a.dE()
+local an = a.c7()
 
 local ao = "Ant Challenge"
 local ap = "Ant Pass Dispenser"
@@ -60737,7 +61610,7 @@ end
 ad.Subscribe("quest_enabled", aJ)
 
 return nil
-end a.dA=function()local ab=a.cache.dA if not ab then ab={c=aa()}a.cache.dA=ab end return ab.c end end do local function aa()
+end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h().State
 local ad = ab.Context
@@ -60804,7 +61677,7 @@ if al(am) then
 	end
 	return true
 end
-end a.dB=function()local ab=a.cache.dB if not ab then ab={c=aa()}a.cache.dB=ab end return ab.c end end do local function aa()
+end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cache.dG=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -60820,9 +61693,9 @@ local ak = a.j()
 local al = a.aC()local am = a.aA().GetPath
 local an = a.aF().Farm
 
-local ao = a.dy()
-local ap = a.dB()
-local aq = a.c2()
+local ao = a.dD()
+local ap = a.dG()
+local aq = a.c7()
 
 local ar = 3
 local as = 900
@@ -61069,7 +61942,7 @@ end
 aq.OnToggle(aH)
 
 return nil
-end a.dC=function()local ab=a.cache.dC if not ab then ab={c=aa()}a.cache.dC=ab end return ab.c end end do local function aa()
+end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cache.dH=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -61084,9 +61957,9 @@ local aj = a.d()
 local ak = a.y().Items.Snowbear
 local al = a.j()
 
-local am = a.dy()
-local an = a.dz()
-local ao = a.c2()
+local am = a.dD()
+local an = a.dE()
+local ao = a.c7()
 
 local ap = "Snowbear"
 
@@ -61214,7 +62087,7 @@ ad.OnChange("snowbear", ay)
 ad.Subscribe("quest_enabled", ay)
 
 return nil
-end a.dD=function()local ab=a.cache.dD if not ab then ab={c=aa()}a.cache.dD=ab end return ab.c end end do local function aa()
+end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cache.dI=ab end return ab.c end end do local function aa()
 local ab = a.d()
 local ac = a.f()
 
@@ -61252,7 +62125,7 @@ table.sort(af, function(ag, ah)
 	end)
 	return af
 end
-end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local function aa()
+end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -61267,10 +62140,10 @@ local aj = a.d()
 local ak = a.aC()
 local al = a.aA().GetPath
 
-local am = a.dy()
-local an = a.dE()
-local ao = a.dz()
-local ap = a.c2()
+local am = a.dD()
+local an = a.dJ()
+local ao = a.dE()
+local ap = a.c7()
 
 local aq = "Robo Party Cake"
 local ar = 2
@@ -61452,7 +62325,7 @@ for aJ, aK in { "roboparty", "roboparty_spawn", "roboparty_mobs_bl" } do
 end
 
 return nil
-end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local function aa()
+end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cache.dK=ab end return ab.c end end do local function aa()
 local ab = a.a()
 local ac = `atlas/_vicious_{ab.LocalPlayer.UserId}.txt`
 
@@ -61482,7 +62355,7 @@ return {
 return ae == ad()
 	end,
 }
-end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cache.dG=ab end return ab.c end end do local function aa()
+end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cache.dL=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -61491,12 +62364,12 @@ local af = a.f()
 local ag = a.j()
 local ah = a.y().Items
 local ai = a.aC()
-local aj = a.dG()
+local aj = a.dL()
 local ak = a.e()
 local al = a.d()
 .Events
 a.b()
-local an = a.c2()
+local an = a.c7()
 
 local ao = 3
 
@@ -61648,7 +62521,7 @@ ad.Subscribe("vicious", ay)
 an.OnToggle(ay)
 ay()
 return nil
-end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cache.dH=ab end return ab.c end end do local function aa()a.b()
+end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cache.dM=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.bj()
@@ -61967,7 +62840,7 @@ aL.Status(nil, "Farming", aK.RarityName, "Sprout in", aK.Field)
 return aF(aJ, aK)
 end)
 return nil
-end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cache.dI=ab end return ab.c end end do local function aa()
+end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cache.dN=ab end return ab.c end end do local function aa()
 
 local ab= {
 	Common = 1,
@@ -62073,12 +62946,12 @@ IsWanted = ad,
 	IsEligible = ae,
 	Pick = ai,
 }
-end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local function aa()a.b()
+end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cache.dO=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().State
 local ad = a.f()
 
-local ae = a.dJ()
+local ae = a.dO()
 local af = a.D()
 local ag = a.j()
 local ah = a.C()
@@ -62240,7 +63113,7 @@ return {
 	Ignore = aC,
 	AddBreak = aD,
 }
-end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cache.dK=ab end return ab.c end end do local function aa()
+end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cache.dP=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = ab.Context
 
@@ -62252,8 +63125,8 @@ local af = a.j()
 local ag = a.g()
 local ah = ag.EnabledTasks
 
-local ai = a.dJ()
-local aj = a.dK()
+local ai = a.dO()
+local aj = a.dP()
 
 local ak = a.y().Items
 local al = ak.Puffshroom
@@ -62393,7 +63266,7 @@ local at = ab.Task1
 		ac.Cancelled = true
 	end
 end
-end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cache.dL=ab end return ab.c end end do local function aa()a.b()
+end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cache.dQ=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.bj()
@@ -62407,8 +63280,8 @@ local ah = ag.Context
 local ai = a.y().Items
 local aj = ai.Puffshroom
 
-local ak = a.dK()
-local al = a.dL()
+local ak = a.dP()
+local al = a.dQ()
 local am = a.a()
 .RunService
 
@@ -62527,7 +63400,7 @@ ae.Subscribe("quest_enabled", al)
 
 al()
 return nil
-end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cache.dM=ab end return ab.c end end do local function aa()
+end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cache.dR=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -62557,7 +63430,7 @@ end)
 
 ab.EnabledTasks.interrupt = ad.scorching or ad.pop_star or ad.gummy_star or nil
 return nil
-end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cache.dN=ab end return ab.c end end do local function aa()a.b()
+end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cache.dS=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.bj()
@@ -62575,9 +63448,9 @@ local al = ai.WaitWhile
 local am = a.y().Items.WindyMob
 local an = a.j()
 local ao = a.C()
-local ap = a.dB()
+local ap = a.dG()
 local aq = a.aF().Farm
-local ar = a.c6()
+local ar = a.db()
 local as = a.D()
 .State.Wanted
 
@@ -62783,7 +63656,7 @@ for aI, aJ in { "windy", "windy_min", "windy_max", "windy_degrade", "windy_max_k
 end
 
 return nil
-end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cache.dO=ab end return ab.c end end do local function aa()
+end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cache.dT=ab end return ab.c end end do local function aa()
 
 local ab= {
 	Blue = {
@@ -62810,7 +63683,7 @@ local ab= {
 }
 
 return ab
-end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cache.dP=ab end return ab.c end end do local function aa()a.b()
+end a.dU=function()local ab=a.cache.dU if not ab then ab={c=aa()}a.cache.dU=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.j()
 local ad = a.d()
@@ -62952,7 +63825,7 @@ return {
 	Harvest = ao,
 	Plant = aq,
 }
-end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cache.dQ=ab end return ab.c end end do local function aa()a.b()
+end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cache.dV=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().Values
 
@@ -63094,7 +63967,7 @@ return {
 	Harvest = ao,
 	Plant = ap,
 }
-end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cache.dR=ab end return ab.c end end do local function aa()a.b()
+end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cache.dW=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().Values
 
@@ -63194,7 +64067,7 @@ return {
 	Harvest = ai,
 	Plant = aj,
 }
-end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cache.dS=ab end return ab.c end end do local function aa()a.b()
+end a.dX=function()local ab=a.cache.dX if not ab then ab={c=aa()}a.cache.dX=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 
@@ -63214,12 +64087,12 @@ local ak = a.bl()
 local al = a.aJ()
 
 local am = a.bi()
-local an = a.dP()
+local an = a.dU()
 
 local ao= {
-	Nectar = a.dQ(),
-	Cycles = a.dR(),
-	Manual = a.dS(),
+	Nectar = a.dV(),
+	Cycles = a.dW(),
+	Manual = a.dX(),
 }
 
 local ap = 1
@@ -63364,7 +64237,7 @@ end
 
 as()
 return nil
-end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cache.dT=ab end return ab.c end end do local function aa()a.b()
+end a.dY=function()local ab=a.cache.dY if not ab then ab={c=aa()}a.cache.dY=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = ac.Context
@@ -63412,7 +64285,7 @@ aq.Error("Failed to open", al, "dialog")
 
 return true
 end
-end a.dU=function()local ab=a.cache.dU if not ab then ab={c=aa()}a.cache.dU=ab end return ab.c end end do local function aa()a.b()
+end a.dZ=function()local ab=a.cache.dZ if not ab then ab={c=aa()}a.cache.dZ=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 
@@ -63423,7 +64296,7 @@ local af = a.h()
 local ag = af.State
 
 local ah = a.d()
-local ai = a.dU()
+local ai = a.dZ()
 
 local aj = a.D()
 local ak = a.z()
@@ -63602,7 +64475,7 @@ af.OnChange("quest_presents", ay)
 af.Subscribe("quest_enabled", ay)
 
 return nil
-end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cache.dV=ab end return ab.c end end do local function aa()
+end a.d_=function()local ab=a.cache.d_ if not ab then ab={c=aa()}a.cache.d_=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -63618,8 +64491,8 @@ local aj = ah.LocalPlayer
 local ak = a.y().Items
 local al = a.j()
 local am = a.aF().Farm
-local an = a.dB()
-local ao = a.c2()
+local an = a.dG()
+local ao = a.c7()
 
 local ap = "Mountain Top Field"
 local aq = 900
@@ -63759,160 +64632,7 @@ end
 ao.OnToggle(aG)
 
 return nil
-end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cache.dW=ab end return ab.c end end do local function aa()
-
-local ab = 60
-local ac = 1800
-
-local ad= {
-	Basic = true,
-	Bomber = true,
-	Brave = true,
-	Bumble = true,
-	Cool = true,
-	Hasty = true,
-	Looker = true,
-	Rad = true,
-	Rascal = true,
-	Stubborn = true,
-}
-
-local function ae(af)
-return `{af.Type}:{af.Item or af.Toy or af.Tool or af.Level or ""}:{af.BeeType or ""}`
-end
-
-local function af(ag)
-local ah = ag.Amount
-
-return if type(ah) == "number" and ah > 0 and ah < math.huge then math.ceil(ah) else 0
-end
-
-local function ag(ah)
-return math.min(ab * 2 ^ math.max(ah - 1, 0), ac)
-end
-
-local function ah(ai)
-return ai ~= nil and next(ai) ~= nil
-end
-
-local function ai(aj)
-return aj.Traits ~= nil and table.find(aj.Traits, "Gifted") ~= nil
-end
-
-local function aj(ak)
-local al = {}
-	for am = 1, 5 do
-		local an = ak[`x{am}`]
-		if not an then
-			continue
-		end
-
-for ao = 1, 10 do
-			local ap = an[`y{ao}`]
-			if ap and type(ap.Type) == "string" then
-				table.insert(al, { X = am, Y = ao, Bee = ap })
-			end
-		end
-	end
-	return al
-end
-
-local function ak(al, am, an)
-local ao
-for ap, aq in al do
-		local ar = aq.Bee
-		if ar.Lvl < am and (not an or ar.Type == an) and (not ao or ar.Lvl < ao.Bee.Lvl) then
-			ao = aq
-		end
-	end
-	return ao
-end
-
-local function al(am)
-local an
-for ao, ap in am do
-		if an then
-			local aq, ar = ah(ap.Bee.Mutas ), ah(an.Bee.Mutas )
-			if aq ~= ar then
-				if aq then
-					continue
-				end
-			elseif ap.Bee.Lvl >= an.Bee.Lvl then
-				continue
-			end
-		end
-		an = ap
-	end
-	return an
-end
-
-local function am(an, ao, ap)
-local aq = an.Bee
-	return ad[aq.Type] == true
-		and not ao[`{aq.Type}Bee`]
-		and not ai(aq)
-		and not ah(aq.Mutas )
-		and not ah(aq.Equips)
-		and not ap(an.X, an.Y)
-end
-
-local function an(ao, ap, aq, ar)
-local as = ap * (if ar then 2 else 1) * aq
-	return if as > 0 then math.ceil(ao / as) else 0
-end
-
-local ao = {
-	{ "Gumdrops" },
-	{ "MoonCharm" },
-	{ "RedExtract", "BlueExtract", "Enzymes", "Oil", "Glue" },
-}
-
-local function ap(
-	aq,
-	ar,
-	as,
-	at
-)
-for au, av in ao do
-		local aw
-local ax = 0
-
-for ay, az in av do
-			local aA = aq[az]
-			if not aA or not as(aA) then
-				continue
-			end
-
-local aB = math.huge
-			for aC, aD in aA.Ingredients do
-				aB = math.min(aB, math.floor((ar[aD.Type] or 0) / aD.Amount))
-			end
-
-if aB >= 1 and aB < math.huge and aB > ax then
-				aw, ax = az, aB
-			end
-		end
-
-if aw then
-			return aw, math.min(ax, at)
-		end
-	end
-	return nil, 0
-end
-
-return {
-	Key = ae,
-	Remaining = af,
-	Backoff = ag,
-	Cells = aj,
-	IsGifted = ai,
-	LevelTarget = ak,
-	FeedTarget = al,
-	CanRJ = am,
-	TreatsNeeded = an,
-	PickRecipe = ap,
-}
-end a.dX=function()local ab=a.cache.dX if not ab then ab={c=aa()}a.cache.dX=ab end return ab.c end end do local function aa()a.b()
+end a.d0=function()local ab=a.cache.d0 if not ab then ab={c=aa()}a.cache.d0=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.d()
@@ -63920,8 +64640,7 @@ local ae = a.j()
 local af = a.a()
 .LocalPlayer
 
-local ag = a.dX()
-local ah = a.aR()
+local ag = a.bv()local ah = a.aR()
 
 local ai = 6
 
@@ -64008,7 +64727,7 @@ return {
 	Wait = am,
 	Run = an,
 }
-end a.dY=function()local ab=a.cache.dY if not ab then ab={c=aa()}a.cache.dY=ab end return ab.c end end do local function aa()a.b()
+end a.d1=function()local ab=a.cache.d1 if not ab then ab={c=aa()}a.cache.d1=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.d()
@@ -64021,7 +64740,7 @@ local ai = a.a()
 local aj = ai.LocalPlayer
 local ak = ai.WaitWhile
 
-local al = a.dX()
+local al = a.bv()
 local am = a.aR()
 
 local an = 3
@@ -64152,15 +64871,15 @@ return {
 	Wait = at,
 	Run = av,
 }
-end a.dZ=function()local ab=a.cache.dZ if not ab then ab={c=aa()}a.cache.dZ=ab end return ab.c end end do local function aa()a.b()
+end a.d2=function()local ab=a.cache.d2 if not ab then ab={c=aa()}a.cache.d2=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.h().State
 local ad = a.a()
 .LocalPlayer
 local ae = a.a1()
 
-local af = a.dX()
-local ag = a.aR()
+local af = a.bv()local ag = a.aR()
+
 local ah = ad.PlayerGui.ScreenGui.MinigameLayer
 local ai = 0.01
 
@@ -64229,7 +64948,7 @@ return {
 	Wait = am,
 	Run = an,
 }
-end a.d_=function()local ab=a.cache.d_ if not ab then ab={c=aa()}a.cache.d_=ab end return ab.c end end do local function aa()a.b()
+end a.d3=function()local ab=a.cache.d3 if not ab then ab={c=aa()}a.cache.d3=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.d()
@@ -64242,7 +64961,7 @@ local ai = ah.Players
 local aj = ah.LocalPlayer
 local ak = ah.RunService.Heartbeat
 
-local al = a.dX()
+local al = a.bv()
 local am = a.aR()
 
 local an = "Jelly Beans"
@@ -64361,7 +65080,7 @@ return {
 	Wait = aw,
 	Run = ay,
 }
-end a.d0=function()local ab=a.cache.d0 if not ab then ab={c=aa()}a.cache.d0=ab end return ab.c end end do local function aa()a.b()
+end a.d4=function()local ab=a.cache.d4 if not ab then ab={c=aa()}a.cache.d4=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.d()
@@ -64371,7 +65090,7 @@ local af = a.a()
 local ag = af.WaitWhile
 local ah = af.ReplicatedStorage:FindFirstChild"WindShrineCooldown"
 
-local ai = a.dX()
+local ai = a.bv()
 local aj = a.aR()
 
 local function ak(al)
@@ -64434,7 +65153,7 @@ return {
 	Wait = am,
 	Run = an,
 }
-end a.d1=function()local ab=a.cache.d1 if not ab then ab={c=aa()}a.cache.d1=ab end return ab.c end end do local function aa()a.b()
+end a.d5=function()local ab=a.cache.d5 if not ab then ab={c=aa()}a.cache.d5=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.d()
@@ -64442,7 +65161,7 @@ local ae = a.aC()
 local af = a.D()
 local ag = game:GetService"ReplicatedStorage"
 
-local ah = a.dX()
+local ah = a.bv()
 local ai = a.aR()
 
 local aj = (debug.getupvalue(require(ag.BlenderRecipes).Get, 1) )
@@ -64548,11 +65267,11 @@ Moves = true,
 	Wait = am,
 	Run = an,
 }
-end a.d2=function()local ab=a.cache.d2 if not ab then ab={c=aa()}a.cache.d2=ab end return ab.c end end do local function aa()a.b()
+end a.d6=function()local ab=a.cache.d6 if not ab then ab={c=aa()}a.cache.d6=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 
-local ad = a.dX()
+local ad = a.bv()
 local ae = a.aR()
 
 local function af(ag)
@@ -64591,12 +65310,12 @@ return {
 	Wait = ag,
 	Run = ah,
 }
-end a.d3=function()local ab=a.cache.d3 if not ab then ab={c=aa()}a.cache.d3=ab end return ab.c end end do local function aa()a.b()
+end a.d7=function()local ab=a.cache.d7 if not ab then ab={c=aa()}a.cache.d7=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.h().State
 
-local ae = a.dX()
+local ae = a.bv()
 local af = a.aR()
 
 local ag = "RoyalJelly"
@@ -64660,7 +65379,7 @@ Moves = true,
 	Wait = ak,
 	Run = al,
 }
-end a.d4=function()local ab=a.cache.d4 if not ab then ab={c=aa()}a.cache.d4=ab end return ab.c end end do local function aa()a.b()
+end a.d8=function()local ab=a.cache.d8 if not ab then ab={c=aa()}a.cache.d8=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.h().State
@@ -64669,7 +65388,7 @@ local af = a.aC()
 local ag = a.af()
 local ah = game:GetService"ReplicatedStorage"
 
-local ai = a.dX()
+local ai = a.bv()
 local aj = a.aR()
 
 local ak = "Treat"
@@ -64786,7 +65505,7 @@ return {
 	Wait = at,
 	Run = av,
 }
-end a.d5=function()local ab=a.cache.d5 if not ab then ab={c=aa()}a.cache.d5=ab end return ab.c end end do local function aa()a.b()
+end a.d9=function()local ab=a.cache.d9 if not ab then ab={c=aa()}a.cache.d9=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.bj()
@@ -64796,7 +65515,7 @@ local af = ae.State
 local ag = a.f()
 local ah = a.d()
 local ai = a.D()
-local aj = a.dX()
+local aj = a.bv()
 
 local ak = 0.5
 
@@ -64809,15 +65528,15 @@ return { Type = ao, Setting = aq, Moves = ar.Moves, Wait = ar.Wait, Run = ar.Run
 end
 
 local ao= {
-	an("Items", "quest_items", a.dY()),
-	an("Toy", "quest_toys", a.dZ()),
-	an("Match", "quest_memory_match", a.d_()),
-	an("Share", "quest_share_beans", a.d0()),
-	an("Donate", "quest_windshrine", a.d1()),
-	an("Craft", "quest_craft", a.d2()),
-	an("Feed", "quest_feed_bees", a.d3()),
-	an("RJ", "quest_rj", a.d4()),
-	an("Level", "quest_level_bees", a.d5()),
+	an("Items", "quest_items", a.d1()),
+	an("Toy", "quest_toys", a.d2()),
+	an("Match", "quest_memory_match", a.d3()),
+	an("Share", "quest_share_beans", a.d4()),
+	an("Donate", "quest_windshrine", a.d5()),
+	an("Craft", "quest_craft", a.d6()),
+	an("Feed", "quest_feed_bees", a.d7()),
+	an("RJ", "quest_rj", a.d8()),
+	an("Level", "quest_level_bees", a.d9()),
 }
 
 local aq, ar = 0, 0
@@ -64915,7 +65634,7 @@ for ax, ay in ao do
 end
 
 return nil
-end a.d6=function()local ab=a.cache.d6 if not ab then ab={c=aa()}a.cache.d6=ab end return ab.c end end do local function aa()
+end a.ea=function()local ab=a.cache.ea if not ab then ab={c=aa()}a.cache.ea=ab end return ab.c end end do local function aa()
 
 local ab= {
 	MushroomBush = { Setting = "ladybug", Field = "Mushroom Field" },
@@ -65026,7 +65745,7 @@ return {
 	WantedMobs = ad,
 	MobNames = ae,
 }
-end a.d7=function()local ab=a.cache.d7 if not ab then ab={c=aa()}a.cache.d7=ab end return ab.c end end do local function aa()
+end a.eb=function()local ab=a.cache.eb if not ab then ab={c=aa()}a.cache.eb=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.a()
 .LocalPlayer
@@ -65059,7 +65778,7 @@ and not (al and al.Health <= 0)
 	end
 	return ah
 end
-end a.d8=function()local ab=a.cache.d8 if not ab then ab={c=aa()}a.cache.d8=ab end return ab.c end end do local function aa()
+end a.ec=function()local ab=a.cache.ec if not ab then ab={c=aa()}a.cache.ec=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -65075,9 +65794,9 @@ local aj = ah.LocalPlayer
 local ak = a.d()
 local al = a.j()
 local am = a.aF().Farm
-local an = a.dB()
-local ao = a.d7()
-local aq = a.d8()
+local an = a.dG()
+local ao = a.eb()
+local aq = a.ec()
 local ar = a.D()
 local as = ao.WantedMobs
 
@@ -65237,7 +65956,7 @@ ad.Subscribe("quest_enabled", aG)
 ad.OnChange("quest_mobs", aG)
 
 return nil
-end a.d9=function()local ab=a.cache.d9 if not ab then ab={c=aa()}a.cache.d9=ab end return ab.c end end do local function aa()a.b()
+end a.ed=function()local ab=a.cache.ed if not ab then ab={c=aa()}a.cache.ed=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.bj()
@@ -65255,7 +65974,7 @@ local al = a.D()
 .State.Wanted
 
 local am = a.d()
-local an = a.dU()
+local an = a.dZ()
 
 local ao = a.j()
 local aq = a.C()
@@ -65430,7 +66149,7 @@ return false
 end, nil, { "Passive" })
 
 return nil
-end a.ea=function()local ab=a.cache.ea if not ab then ab={c=aa()}a.cache.ea=ab end return ab.c end end do local function aa()
+end a.ee=function()local ab=a.cache.ee if not ab then ab={c=aa()}a.cache.ee=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h().State
 local ad = a.j()
@@ -65480,7 +66199,7 @@ local an = math.huge
 	end
 	return am
 end
-end a.eb=function()local ab=a.cache.eb if not ab then ab={c=aa()}a.cache.eb=ab end return ab.c end end do local function aa()a.b()
+end a.ef=function()local ab=a.cache.ef if not ab then ab={c=aa()}a.cache.ef=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.d()
@@ -65521,7 +66240,7 @@ local aq = math.max(ao // 1, 1)
 
 ag(af, `Gingerbread Bears ready: {aq}\nNext one in {ar}`)
 end
-end a.ec=function()local ab=a.cache.ec if not ab then ab={c=aa()}a.cache.ec=ab end return ab.c end end do local function aa()a.b()
+end a.eg=function()local ab=a.cache.eg if not ab then ab={c=aa()}a.cache.eg=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.f()
@@ -65536,7 +66255,7 @@ local ai = a.af()
 local aj = a.d()
 local ak = a.a1()
 local al = a.aM()
-local am = a.eb()
+local am = a.ef()
 local an = a.j()
 local ao = a.a0()
 local aq = a.a()
@@ -65849,10 +66568,10 @@ ae.OnChange("windshrine_item", function(aJ, aK, aL)
 	aH()
 end)
 
-ae.OnChange("check_gingerbread_house", a.ec())
+ae.OnChange("check_gingerbread_house", a.eg())
 
 return nil
-end a.ed=function()local ab=a.cache.ed if not ab then ab={c=aa()}a.cache.ed=ab end return ab.c end end do local function aa()
+end a.eh=function()local ab=a.cache.eh if not ab then ab={c=aa()}a.cache.eh=ab end return ab.c end end do local function aa()
 
 local ab = 24
 local ac = 2
@@ -66008,7 +66727,7 @@ return {
 	Steer = am,
 	WaveHazards = an,
 }
-end a.ee=function()local ab=a.cache.ee if not ab then ab={c=aa()}a.cache.ee=ab end return ab.c end end do local function aa()a.b()
+end a.ei=function()local ab=a.cache.ei if not ab then ab={c=aa()}a.cache.ei=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.bj()
@@ -66028,9 +66747,9 @@ local an = a.y().Items
 local ao = a.j()
 local aq = a.M()
 local ar = a.aF().Farm
-local as = a.dB()
-local at = a.c0()
-local au = a.ee()
+local as = a.dG()
+local at = a.c5()
+local au = a.ei()
 
 local av = 1
 local aw = 3
@@ -66608,7 +67327,7 @@ for l, m in { "runes", "runes_bl", "runes_change" } do
 end
 
 return nil
-end a.ef=function()local ab=a.cache.ef if not ab then ab={c=aa()}a.cache.ef=ab end return ab.c end end do local function aa()
+end a.ej=function()local ab=a.cache.ej if not ab then ab={c=aa()}a.cache.ej=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h().State
 local ad = a.f()
@@ -66616,7 +67335,7 @@ local ad = a.f()
 local ae = a.d()
 .Cache
 local af = a.a1()
-local ag = a.ds().Equip
+local ag = a.dx().Equip
 local ah = a.aC().GummyLeave
 
 local ai = "Honey Wreath"
@@ -66670,7 +67389,7 @@ end, nil, { "Passive" })
 return {
 	Ready = am,
 }
-end a.eg=function()local ab=a.cache.eg if not ab then ab={c=aa()}a.cache.eg=ab end return ab.c end end do local function aa()
+end a.ek=function()local ab=a.cache.ek if not ab then ab={c=aa()}a.cache.ek=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -66686,7 +67405,7 @@ local aj = ah.LocalPlayer
 local ak = a.y().Items.Firefly
 local al = a.j()
 local am = a.aF().Farm
-local an = a.c0()
+local an = a.c5()
 
 local ao = 4
 local aq = 6
@@ -66818,7 +67537,7 @@ ad.OnChange("fireflies", function()
 end)
 
 return nil
-end a.eh=function()local ab=a.cache.eh if not ab then ab={c=aa()}a.cache.eh=ab end return ab.c end end do local function aa()a.b()
+end a.el=function()local ab=a.cache.el if not ab then ab={c=aa()}a.cache.el=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.h().State
@@ -66828,9 +67547,9 @@ local af = a.aC()
 local ag = a.aS()
 local ah = a.aQ()
 local ai = a.aR()
-local aj = a.d2()
-local ak = a.d5()
-local al = a.d4()
+local aj = a.d6()
+local ak = a.d9()
+local al = a.d8()
 
 local am = "Auto Progression"
 
@@ -67026,16 +67745,15 @@ local aD= {
 }
 
 return { au, ay, aB, aD }
-end a.ei=function()local ab=a.cache.ei if not ab then ab={c=aa()}a.cache.ei=ab end return ab.c end end do local function aa()
+end a.em=function()local ab=a.cache.em if not ab then ab={c=aa()}a.cache.em=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h()
 local ad = ac.State
 
 local ae = a.f()
 local af = a.aS()
-local ag = a.ei()
-local ah = a.dX()
-.Backoff
+local ag = a.em()
+local ah = a.bv().Backoff
 
 local ai = 5
 
@@ -67057,7 +67775,8 @@ local function aq(ar, as)
 	end
 end
 
-local function ar(as, at)	local au = getthreadidentity()
+local function ar(as, at)
+local au = getthreadidentity()
 	local av, aw = pcall(at)
 	setthreadidentity(au)
 	if av then
@@ -67142,7 +67861,7 @@ for av, aw in ag do
 end
 
 return nil
-end a.ej=function()local ab=a.cache.ej if not ab then ab={c=aa()}a.cache.ej=ab end return ab.c end end do local function aa()
+end a.en=function()local ab=a.cache.en if not ab then ab={c=aa()}a.cache.en=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.g()
 local ad = a.j()
@@ -67153,7 +67872,7 @@ local af = ae.State
 local ag = a.a()
 .Players
 local ah = a.i()
-local ai = a.bw()
+local ai = a.bB()
 
 ac.Add("follow", function(aj)
 	if not ah.Field or not ah.Following then
@@ -67199,7 +67918,7 @@ aj()
 end)
 
 return nil
-end a.ek=function()local ab=a.cache.ek if not ab then ab={c=aa()}a.cache.ek=ab end return ab.c end end do local function aa()
+end a.eo=function()local ab=a.cache.eo if not ab then ab={c=aa()}a.cache.eo=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -67220,7 +67939,7 @@ local an = (require(aj.Stickers.StickerFile) )
 local ao = a.D()
 local aq = ao.State.Wanted
 local ar = a.A()
-local as = a.dn()
+local as = a.dt()
 
 local at = a.aC().Move
 local au = a.aA().GetPath
@@ -67538,7 +68257,7 @@ ad.Subscribe("quest_enabled", aU)
 ad.Subscribe("quest_stickers", aU)
 
 return nil
-end a.el=function()local ab=a.cache.el if not ab then ab={c=aa()}a.cache.el=ab end return ab.c end end do local function aa()
+end a.ep=function()local ab=a.cache.ep if not ab then ab={c=aa()}a.cache.ep=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h()
 local ad = ac.State
@@ -67610,7 +68329,7 @@ ak()
 ac.OnChange("guiding", ak)
 ac.OnChange("guidingfieldsbl", ak)
 return nil
-end a.em=function()local ab=a.cache.em if not ab then ab={c=aa()}a.cache.em=ab end return ab.c end end do local function aa()
+end a.eq=function()local ab=a.cache.eq if not ab then ab={c=aa()}a.cache.eq=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.bj()
 local ad = a.h()
@@ -67619,8 +68338,8 @@ local af = a.f()
 
 local ag = a.d()
 local ah = a.j()
-local ai = a.dB()
-local aj = a.c2()
+local ai = a.dG()
+local aj = a.c7()
 
 local ak = "Stump Field"
 local al = "StumpSnail"
@@ -67665,21 +68384,20 @@ ad.OnChange("snail", an)
 aj.OnToggle(an)
 
 return nil
-end a.en=function()local ab=a.cache.en if not ab then ab={c=aa()}a.cache.en=ab end return ab.c end end do local function aa()a.b()
+end a.er=function()local ab=a.cache.er if not ab then ab={c=aa()}a.cache.er=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.bj()
 local ae = a.h().State
 local af = a.d()
 local ag = a.D()
-local ah = a.ds()
+local ah = a.dx()
 local ai = a.j()
 local aj = a.C()
 local ak = a.a()
 .WaitWhile
 
-local al = a.dX()
-local am = a.aR()
+local al = a.bv()local am = a.aR()
 
 local an = 600
 local ao = 3600
@@ -67826,11 +68544,11 @@ return {
 	Active = aC,
 	Run = aD,
 }
-end a.eo=function()local ab=a.cache.eo if not ab then ab={c=aa()}a.cache.eo=ab end return ab.c end end do local function aa()
+end a.es=function()local ab=a.cache.es if not ab then ab={c=aa()}a.cache.es=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h()
 local ad = a.f()
-local ae = a.eo()
+local ae = a.es()
 
 ab.Add("quest_tool", function()
 	local af = ae.Run()
@@ -67849,7 +68567,7 @@ ac.Subscribe("quest_enabled", af)
 ac.Subscribe("quest_tools", af)
 
 return nil
-end a.ep=function()local ab=a.cache.ep if not ab then ab={c=aa()}a.cache.ep=ab end return ab.c end end do local function aa()
+end a.et=function()local ab=a.cache.et if not ab then ab={c=aa()}a.cache.et=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 local ad = a.h().State
@@ -67883,7 +68601,7 @@ return true
 end)
 
 return nil
-end a.eq=function()local ab=a.cache.eq if not ab then ab={c=aa()}a.cache.eq=ab end return ab.c end end do local function aa()
+end a.eu=function()local ab=a.cache.eu if not ab then ab={c=aa()}a.cache.eu=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = a.h().State
 
@@ -67933,7 +68651,7 @@ an, al, am = ao, aq, ar
 
 return an, al
 end
-end a.er=function()local ab=a.cache.er if not ab then ab={c=aa()}a.cache.er=ab end return ab.c end end do local function aa()
+end a.ev=function()local ab=a.cache.ev if not ab then ab={c=aa()}a.cache.ev=ab end return ab.c end end do local function aa()
 local ab= {
 
 White = { "Dandelion Field", "Spider Field", "Coconut Field" },
@@ -67951,7 +68669,7 @@ White = { "Dandelion Field", "Spider Field", "Coconut Field" },
 }
 
 return ab
-end a.es=function()local ab=a.cache.es if not ab then ab={c=aa()}a.cache.es=ab end return ab.c end end do local function aa()a.b()
+end a.ew=function()local ab=a.cache.ew if not ab then ab={c=aa()}a.cache.ew=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.bj()
@@ -67969,8 +68687,8 @@ local al = ak.FieldNames
 local am = a.y().Items.WindyMob
 
 local an = a.C()
-local ao = a.er()
-local aq = a.es()
+local ao = a.ev()
+local aq = a.ew()
 local ar = a.z()
 
 local as= {
@@ -68057,8 +68775,8 @@ local az = if ay.Type == "Petals" then "petals" else "pollen"
 	return if ay.Color then `{string.lower(ay.Color)} {az}` else az
 end
 
-local ay = a.c0()
-local az = a.dt()
+local ay = a.c5()
+local az = a.dy()
 local aA = a.T()
 local aB = a.V()
 local aC
@@ -68204,13 +68922,13 @@ end
 
 aG()
 return nil
-end a.et=function()local ab=a.cache.et if not ab then ab={c=aa()}a.cache.et=ab end return ab.c end end do local function aa()
+end a.ex=function()local ab=a.cache.ex if not ab then ab={c=aa()}a.cache.ex=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h()
 
 local ad = a.f()
 local ae = a.j()
-local af = a.er()
+local af = a.ev()
 
 ab.Add("winds", function()
 	local ag, ah = af()
@@ -68234,7 +68952,7 @@ end
 ag()
 ac.OnChange("winds_farm", ag)
 return nil
-end a.eu=function()local ab=a.cache.eu if not ab then ab={c=aa()}a.cache.eu=ab end return ab.c end end do local function aa()
+end a.ey=function()local ab=a.cache.ey if not ab then ab={c=aa()}a.cache.ey=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h().State
 local ad = a.j()
@@ -68256,7 +68974,7 @@ end)
 
 ab.EnabledTasks.set_field = true
 return true
-end a.ev=function()local ab=a.cache.ev if not ab then ab={c=aa()}a.cache.ev=ab end return ab.c end end do local function aa()a.b()
+end a.ez=function()local ab=a.cache.ez if not ab then ab={c=aa()}a.cache.ez=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.h().State
@@ -68265,14 +68983,14 @@ local ae = a.d()
 local af = ae.Cache
 
 local ag = a.af()
-local ah = a.bV()
+local ah = a.b_()
 .Run
 local ai = a.j()
 .Find
-local aj = a.ds().Equip
+local aj = a.dx().Equip
 local ak = a.a0()
 local al = a.aC().Move
-local am = a.eg()
+local am = a.ek()
 .Ready
 
 local an = a.f()
@@ -68612,9 +69330,9 @@ end, true, { "ComboField", "IgnoreField", "IgnoreConvert" })
 
 ac.EnabledTasks.convert = true
 return nil
-end a.ew=function()local ab=a.cache.ew if not ab then ab={c=aa()}a.cache.ew=ab end return ab.c end end do local function aa()
+end a.eA=function()local ab=a.cache.eA if not ab then ab={c=aa()}a.cache.eA=ab end return ab.c end end do local function aa()
 local ab = a.g()
-local ac = a.ds().Equip
+local ac = a.dx().Equip
 
 local ad = a.f()
 local ae = a.h()
@@ -68637,7 +69355,7 @@ ag()
 ae.OnChange("convert_honey_mask", ag)
 ae.OnChange("convert_honey_mask_wreath", ag)
 return nil
-end a.ex=function()local ab=a.cache.ex if not ab then ab={c=aa()}a.cache.ex=ab end return ab.c end end do local function aa()
+end a.eB=function()local ab=a.cache.eB if not ab then ab={c=aa()}a.cache.eB=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -68677,7 +69395,7 @@ end, true, { "IgnoreField" })
 
 ab.EnabledTasks.movetofield = true
 return nil
-end a.ey=function()local ab=a.cache.ey if not ab then ab={c=aa()}a.cache.ey=ab end return ab.c end end do local function aa()a.b()
+end a.eC=function()local ab=a.cache.eC if not ab then ab={c=aa()}a.cache.eC=ab end return ab.c end end do local function aa()a.b()
 
 return function(ac)
 local ad = ac.Avoid or {}
@@ -68692,7 +69410,7 @@ ac.IgnoreMask = true
 
 return ad
 end
-end a.ez=function()local ab=a.cache.ez if not ab then ab={c=aa()}a.cache.ez=ab end return ab.c end end do local function aa()
+end a.eD=function()local ab=a.cache.eD if not ab then ab={c=aa()}a.cache.eD=ab end return ab.c end end do local function aa()
 local ab = a.f()
 local ac = ab.Context
 local ad = a.a()
@@ -68749,17 +69467,17 @@ local aw = Vector3.new(av.X - at.X, 0, av.Z - at.Z)
 	end
 	return not aq
 end
-end a.eA=function()local ab=a.cache.eA if not ab then ab={c=aa()}a.cache.eA=ab end return ab.c end end do local function aa()
+end a.eE=function()local ab=a.cache.eE if not ab then ab={c=aa()}a.cache.eE=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
 local ad = a.h().State
 local ae = a.y().Items
 
-local af = a.bV()
+local af = a.b_()
 .Run
-local ag = a.ez()
-local ah = a.eA()
+local ag = a.eD()
+local ah = a.eE()
 
 local ai = 40
 
@@ -68808,7 +69526,7 @@ ak.Range = nil
 	return ah({ aj }, ai)
 end, true, { "IgnoreField" })
 return nil
-end a.eB=function()local ab=a.cache.eB if not ab then ab={c=aa()}a.cache.eB=ab end return ab.c end end do local function aa()
+end a.eF=function()local ab=a.cache.eF if not ab then ab={c=aa()}a.cache.eF=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 local ad = a.h().State
@@ -68816,9 +69534,9 @@ local ae = a.y().Items
 local af = a.a()
 .LocalPlayer
 
-local ag = a.bV()
+local ag = a.b_()
 .Run
-local ah = a.ez()
+local ah = a.eD()
 
 local ai
 ab.Add("avoidsnail", function(aj)
@@ -68873,7 +69591,7 @@ aj.Range = nil
 	return true
 end, true, { "IgnoreField" })
 return nil
-end a.eC=function()local ab=a.cache.eC if not ab then ab={c=aa()}a.cache.eC=ab end return ab.c end end do local function aa()a.b()
+end a.eG=function()local ab=a.cache.eG if not ab then ab={c=aa()}a.cache.eG=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.j()
 
@@ -68909,12 +69627,12 @@ for ak = 0, 15 do
 end
 
 return ae
-end a.eD=function()local ab=a.cache.eD if not ab then ab={c=aa()}a.cache.eD=ab end return ab.c end end do local function aa()
+end a.eH=function()local ab=a.cache.eH if not ab then ab={c=aa()}a.cache.eH=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 local ad = a.j()
 local ae = a.y().Items
-local af = a.eD()
+local af = a.eH()
 
 local ag = a.e()
 local ah = a.h().State
@@ -68978,11 +69696,11 @@ local an = af(ac.Root.Position, al, ae.Avoid) or af(ac.Root.Position, al, am)
 	return true
 end, true, { "IgnoreField" })
 return nil
-end a.eE=function()local ab=a.cache.eE if not ab then ab={c=aa()}a.cache.eE=ab end return ab.c end end do local function aa()a.b()
+end a.eI=function()local ab=a.cache.eI if not ab then ab={c=aa()}a.cache.eI=ab end return ab.c end end do local function aa()a.b()
 local ac = a.g()
 local ad = a.f()
 
-local ae = a.ez()
+local ae = a.eD()
 local af = a.y().Items.Aphid
 
 local ag
@@ -69020,15 +69738,15 @@ ai.Origin = ak.Root.Position
 return true
 end, true, { "IgnoreField" })
 return nil
-end a.eF=function()local ab=a.cache.eF if not ab then ab={c=aa()}a.cache.eF=ab end return ab.c end end do local function aa()
+end a.eJ=function()local ab=a.cache.eJ if not ab then ab={c=aa()}a.cache.eJ=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.h()
 local ad = ac.State
 
 local ae = a.f()
-local af = a.d8()
+local af = a.ec()
 local ag = a.j()
-local ah = a.eA()
+local ah = a.eE()
 
 local ai = 18
 
@@ -69064,7 +69782,7 @@ ac.OnChange("avoid_mobs", function(aj)
 end)
 
 return nil
-end a.eG=function()local ab=a.cache.eG if not ab then ab={c=aa()}a.cache.eG=ab end return ab.c end end do local function aa()a.b()
+end a.eK=function()local ab=a.cache.eK if not ab then ab={c=aa()}a.cache.eK=ab end return ab.c end end do local function aa()a.b()
 
 return function(ac, ad, ae)
 local af, ag, ah = ad.X, ad.Y, ad.Z
@@ -69103,7 +69821,7 @@ if aA * aA + aB * aB + aC * aC < aq then
 
 return false
 end
-end a.eH=function()local ab=a.cache.eH if not ab then ab={c=aa()}a.cache.eH=ab end return ab.c end end do local function aa()a.b()
+end a.eL=function()local ab=a.cache.eL if not ab then ab={c=aa()}a.cache.eL=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
 local ad = a.a()
@@ -69163,7 +69881,7 @@ while not ae.Cancelled and not ae.Cancelled2 and af[ag] do
 
 return true
 end
-end a.eI=function()local ab=a.cache.eI if not ab then ab={c=aa()}a.cache.eI=ab end return ab.c end end do local function aa()
+end a.eM=function()local ab=a.cache.eM if not ab then ab={c=aa()}a.cache.eM=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -69171,11 +69889,11 @@ local ad = a.h().State
 local ae = a.y().Items.ComboCoconut
 
 local af = a.O()
-local ag = a.eH()
+local ag = a.eL()
 
 local ah = a.d()
 .GetBuffInfo
-local ai = a.eI()
+local ai = a.eM()
 
 ab.Add("combo", function(aj, ak)
 	if not next(ae) then
@@ -69232,7 +69950,7 @@ if not aq then
 return ai(aj, ae, aq, 64, ak)
 end, true, { "Loot", "NoWait" })
 return nil
-end a.eJ=function()local ab=a.cache.eJ if not ab then ab={c=aa()}a.cache.eJ=ab end return ab.c end end do local function aa()
+end a.eN=function()local ab=a.cache.eN if not ab then ab={c=aa()}a.cache.eN=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -69295,7 +70013,7 @@ ad.OnChange("precise_mark_stand", an)
 ad.Subscribe("precise", an)
 an()
 return nil
-end a.eK=function()local ab=a.cache.eK if not ab then ab={c=aa()}a.cache.eK=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.eO=function()local ab=a.cache.eO if not ab then ab={c=aa()}a.cache.eO=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 local ad = a.h().State
 local ae = a.i()
@@ -69386,9 +70104,9 @@ ac.SprinklersField = am
 	return true
 end, true, { "ComboField", "Loot", "IgnoreSprinklers" })
 return nil
-end a.eL=function()local ab=a.cache.eL if not ab then ab={c=aa()}a.cache.eL=ab end return ab.c end end do local function aa()
+end a.eP=function()local ab=a.cache.eP if not ab then ab={c=aa()}a.cache.eP=ab end return ab.c end end do local function aa()
 local ab = a.g()
-local ac = a.bV()
+local ac = a.b_()
 .Run
 
 local ad = a.f()
@@ -69412,7 +70130,7 @@ end
 ag()
 ae.OnChange("materials", ag)
 return nil
-end a.eM=function()local ab=a.cache.eM if not ab then ab={c=aa()}a.cache.eM=ab end return ab.c end end do local function aa()
+end a.eQ=function()local ab=a.cache.eQ if not ab then ab={c=aa()}a.cache.eQ=ab end return ab.c end end do local function aa()
 return function(ab, ac, ad)
 	if ac and ad then
 		local ae = ab.X - ac.X
@@ -69426,7 +70144,7 @@ if ag > ad * ad then
 
 return true
 end
-end a.eN=function()local ab=a.cache.eN if not ab then ab={c=aa()}a.cache.eN=ab end return ab.c end end do local function aa()
+end a.eR=function()local ab=a.cache.eR if not ab then ab={c=aa()}a.cache.eR=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -69434,8 +70152,8 @@ local ad = a.y().Items
 local ae = ad.Flame
 
 local af = a.O()
-local ag = a.eN()
-local ah = a.eH()
+local ag = a.eR()
+local ah = a.eL()
 
 local ai = a.h().State
 local aj = a.d()
@@ -69595,7 +70313,7 @@ if
 return if aD then ak(aD, 5) else true
 end, true, { "Loot" })
 return nil
-end a.eO=function()local ab=a.cache.eO if not ab then ab={c=aa()}a.cache.eO=ab end return ab.c end end do local function aa()
+end a.eS=function()local ab=a.cache.eS if not ab then ab={c=aa()}a.cache.eS=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -69603,7 +70321,7 @@ local ad = a.y().Items
 local ae = ad.Precise
 
 local af = a.h().State
-local ag = a.eH()
+local ag = a.eL()
 
 local ah = a.aC().FarmParticle
 local ai = a.d()
@@ -69692,7 +70410,7 @@ aj(function()
 return true
 end, true, { "Avoid", "Loot", "Range", "Origin" })
 return nil
-end a.eP=function()local ab=a.cache.eP if not ab then ab={c=aa()}a.cache.eP=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.eT=function()local ab=a.cache.eT if not ab then ab={c=aa()}a.cache.eT=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 
 local ad = a.h().State
@@ -69704,8 +70422,8 @@ local ag = af.PreciseCollected
 local ah = af.PreciseGroup
 local ai = af.Precise
 
-local aj = a.eN()
-local ak = a.eH()
+local aj = a.eR()
+local ak = a.eL()
 
 local al = a.a()
 local am = al.LocalPlayer.CoreStats
@@ -69827,7 +70545,7 @@ if az and aA and aB then
 return true
 end, true, { "Loot" })
 return nil
-end a.eQ=function()local ab=a.cache.eQ if not ab then ab={c=aa()}a.cache.eQ=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.eU=function()local ab=a.cache.eU if not ab then ab={c=aa()}a.cache.eU=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 local ad = a.d()
 .GetBuffInfo
@@ -69851,13 +70569,13 @@ for ah, ai in ab.Fallback do
 return true
 end, true, { "Loot" })
 return nil
-end a.eR=function()local ab=a.cache.eR if not ab then ab={c=aa()}a.cache.eR=ab end return ab.c end end do local function aa()a.b()
+end a.eV=function()local ab=a.cache.eV if not ab then ab={c=aa()}a.cache.eV=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.f()
-local ad = a.eI()
+local ad = a.eM()
 local ae = a.O()
-local af = a.eN()
-local ag = a.eH()
+local af = a.eR()
+local ag = a.eL()
 
 local function ah(ai, aj)
 local ak, al = aj.X - ai.X, aj.Z - ai.Z
@@ -69994,12 +70712,12 @@ if not ad(ak, al, aF, ao, ar) then
 
 return true
 end
-end a.eS=function()local ab=a.cache.eS if not ab then ab={c=aa()}a.cache.eS=ab end return ab.c end end do local function aa()
+end a.eW=function()local ab=a.cache.eW if not ab then ab={c=aa()}a.cache.eW=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
 local ad = a.y().Items.Shower
-local ae = a.eS()
+local ae = a.eW()
 
 ab.Add("showers", function(af, ag)
 	if not next(ad) then
@@ -70013,7 +70731,7 @@ local ah = ac.FieldName
 return ae(af, ad, ah, 1.75, 25, true, ag)
 end, true, { "Loot", "NoWait" })
 return nil
-end a.eT=function()local ab=a.cache.eT if not ab then ab={c=aa()}a.cache.eT=ab end return ab.c end end do local function aa()a.b()
+end a.eX=function()local ab=a.cache.eX if not ab then ab={c=aa()}a.cache.eX=ab end return ab.c end end do local function aa()a.b()
 
 local ac = 3
 local ad = (ac * 2) ^ 2
@@ -70177,9 +70895,9 @@ if aJ * aJ + aK * aK + aL * aL < ad then
 
 return ar, as
 end
-end a.eU=function()local ab=a.cache.eU if not ab then ab={c=aa()}a.cache.eU=ab end return ab.c end end do local function aa()a.b()
+end a.eY=function()local ab=a.cache.eY if not ab then ab={c=aa()}a.cache.eY=ab end return ab.c end end do local function aa()a.b()
 
-local ac = a.eU()
+local ac = a.eY()
 
 local ad
 
@@ -70245,19 +70963,19 @@ local ao= {
 ad = ao
 	return ao
 end
-end a.eV=function()local ab=a.cache.eV if not ab then ab={c=aa()}a.cache.eV=ab end return ab.c end end do local function aa()
+end a.eZ=function()local ab=a.cache.eZ if not ab then ab={c=aa()}a.cache.eZ=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
 local ad = a.h().State
 local ae = a.aC().FarmParticle
-local af = a.eH()
+local af = a.eL()
 
 local ag = a.y().Items
 local ah = ag.Precise
 local ai = ag.PreciseCollected
 
-local aj = a.eV()
+local aj = a.eZ()
 local ak = a.aA().GetPath
 local al = a.d()
 .GetBuffInfo
@@ -70386,7 +71104,7 @@ return true
 return true
 end, true, { "Loot" })
 return nil
-end a.eW=function()local ab=a.cache.eW if not ab then ab={c=aa()}a.cache.eW=ab end return ab.c end end do local function aa()
+end a.e_=function()local ab=a.cache.e_ if not ab then ab={c=aa()}a.cache.e_=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -70394,7 +71112,7 @@ local ad = a.y().Items
 local ae = ad.DupedSmiley
 
 local af = a.h()
-local ag = a.cc()
+local ag = a.ch()
 local ah = a.X()
 
 local ai = a.aC().FarmParticle
@@ -70402,8 +71120,8 @@ local aj = a.d()
 .GetBuffInfo
 
 local ak = a.O()
-local al = a.eN()
-local am = a.eH()
+local al = a.eR()
+local am = a.eL()
 
 local an = a.a()
 local ao = an.RunService
@@ -70547,7 +71265,7 @@ while
 return not as.Cancelled and not as.Cancelled2
 end, true, { "Loot" })
 return nil
-end a.eX=function()local ab=a.cache.eX if not ab then ab={c=aa()}a.cache.eX=ab end return ab.c end end do local function aa()
+end a.e0=function()local ab=a.cache.e0 if not ab then ab={c=aa()}a.cache.e0=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -70563,8 +71281,8 @@ local ai = a.d()
 .GetBuffInfo
 
 local aj = a.O()
-local ak = a.eN()
-local al = a.eH()
+local ak = a.eR()
+local al = a.eL()
 
 local am = a.a()
 local an = am.RunService
@@ -70649,7 +71367,7 @@ while
 return true
 end, true, { "Loot" })
 return nil
-end a.eY=function()local ab=a.cache.eY if not ab then ab={c=aa()}a.cache.eY=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.e1=function()local ab=a.cache.e1 if not ab then ab={c=aa()}a.cache.e1=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.h().Values
 local ad = a.f()
 
@@ -70658,8 +71376,8 @@ local ae = a.D()
 local af = a.y().Items.Field
 local ag = a.aC().FarmParticle
 
-local ah = a.eN()
-local ai = a.eH()
+local ah = a.eR()
+local ai = a.eL()
 
 ab.Add("petals", function(aj)
 	local ak = ae.Petals
@@ -70712,20 +71430,20 @@ ar = av
 return if as and ar then ag(as, 5, an, ar, true) else true
 end, true, { "Loot" })
 return nil
-end a.eZ=function()local ab=a.cache.eZ if not ab then ab={c=aa()}a.cache.eZ=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.e2=function()local ab=a.cache.e2 if not ab then ab={c=aa()}a.cache.e2=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 
 local ad = a.D()
 .State.Tasks
 local ae = a.y().Items.DupedTokens
-local af = a.bQ()
+local af = a.bV()
 
 local ag = a.aC().FarmParticle
 local ah = a.h().State
 
 local ai = a.O()
-local aj = a.eN()
-local ak = a.eH()
+local aj = a.eR()
+local ak = a.eL()
 
 local al = a.a()
 local am = al.RunService
@@ -70814,13 +71532,13 @@ while
 return true
 end, true, { "Loot" })
 return nil
-end a.e_=function()local ab=a.cache.e_ if not ab then ab={c=aa()}a.cache.e_=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.e3=function()local ab=a.cache.e3 if not ab then ab={c=aa()}a.cache.e3=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 
 local ad = a.h().State
 local ae = a.y().Items.Coconut
 
-local af = a.eS()
+local af = a.eW()
 
 local ag = a.a()
 local ah = ag.LocalPlayer.CoreStats
@@ -70855,12 +71573,12 @@ return af(
 	)
 end, true, { "Loot", "NoWait" })
 return nil
-end a.e0=function()local ab=a.cache.e0 if not ab then ab={c=aa()}a.cache.e0=ab end return ab.c end end do local function aa()
+end a.e4=function()local ab=a.cache.e4 if not ab then ab={c=aa()}a.cache.e4=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
 local ad = a.y().Items.Lob
-local ae = a.ch()
+local ae = a.cm()
 
 local af = a.a()
 .WaitWhile
@@ -70868,8 +71586,8 @@ local ag = a.aC().FarmParticle
 local ah = a.h().Values
 
 local ai = a.O()
-local aj = a.eN()
-local ak = a.eH()
+local aj = a.eR()
+local ak = a.eL()
 local al = a.D()
 .State.Tasks
 
@@ -70942,12 +71660,12 @@ af(function()
 return not an.Cancelled and not an.Cancelled2
 end, true, { "Loot" })
 return nil
-end a.e1=function()local ab=a.cache.e1 if not ab then ab={c=aa()}a.cache.e1=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.e5=function()local ab=a.cache.e5 if not ab then ab={c=aa()}a.cache.e5=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 
 local ad = a.aC().FarmParticle
-local ae = a.eN()
-local af = a.eH()
+local ae = a.eR()
+local af = a.eL()
 
 local ag = a.y().Items
 local ah = ag.Field
@@ -71007,13 +71725,13 @@ end, true, { "IgnorePrio" })
 
 ab.EnabledTasks.tokenlink = true
 return nil
-end a.e2=function()local ab=a.cache.e2 if not ab then ab={c=aa()}a.cache.e2=ab end return ab.c end end do local function aa()
+end a.e6=function()local ab=a.cache.e6 if not ab then ab={c=aa()}a.cache.e6=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
 local ad = a.aC().FarmParticle
-local ae = a.eN()
-local af = a.eH()
+local ae = a.eR()
+local af = a.eL()
 local ag = a.d()
 .GetBuffTile
 
@@ -71161,13 +71879,13 @@ end, true, { "IgnorePrio" })
 
 ab.EnabledTasks.prioritytoken = true
 return nil
-end a.e3=function()local ab=a.cache.e3 if not ab then ab={c=aa()}a.cache.e3=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.e7=function()local ab=a.cache.e7 if not ab then ab={c=aa()}a.cache.e7=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 
 local ad = a.y().Items.Cloud
 local ae = a.O()
-local af = a.eN()
-local ag = a.eH()
+local af = a.eR()
+local ag = a.eL()
 
 local ah = a.aC().FarmParticle
 local ai = a.d()
@@ -71226,7 +71944,7 @@ ao = as
 return if aq and ao then ah(aq, 8, ad, ao, nil, nil, true, true) else true
 end, true, { "Loot" })
 return nil
-end a.e4=function()local ab=a.cache.e4 if not ab then ab={c=aa()}a.cache.e4=ab end return ab.c end end do local function aa()
+end a.e8=function()local ab=a.cache.e8 if not ab then ab={c=aa()}a.cache.e8=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -71236,7 +71954,7 @@ local ae = a.y().Items.Bloom
 local af = a.h().Values
 
 local ag = a.O()
-local ah = a.eH()
+local ah = a.eL()
 
 local function ai(aj)	if not aj or #aj == 0 then
 		return 0
@@ -71315,13 +72033,13 @@ if an then
 return true
 end, true, { "Avoid", "Loot", "Range", "Origin", "Passive" })
 return nil
-end a.e5=function()local ab=a.cache.e5 if not ab then ab={c=aa()}a.cache.e5=ab end return ab.c end end do local function aa()
+end a.e9=function()local ab=a.cache.e9 if not ab then ab={c=aa()}a.cache.e9=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
 local ad = a.O()
-local ae = a.eN()
-local af = a.eH()
+local ae = a.eR()
+local af = a.eL()
 
 local ag = a.y().Items.Fuzzbomb
 local ah = a.aC().FarmParticle
@@ -71368,7 +72086,7 @@ am = aq
 return if an and am then ah(an, 2, ag, am, true, nil, true) else true
 end, true, { "Loot" })
 return nil
-end a.e6=function()local ab=a.cache.e6 if not ab then ab={c=aa()}a.cache.e6=ab end return ab.c end end do local function aa()
+end a.fa=function()local ab=a.cache.fa if not ab then ab={c=aa()}a.cache.fa=ab end return ab.c end end do local function aa()
 
 local ab = 4
 local ac = 4
@@ -71477,7 +72195,7 @@ for aO, aP in aJ do
 ar(af.X, af.Z, 0, 0, nil, 1)
 	return ao
 end
-end a.e7=function()local ab=a.cache.e7 if not ab then ab={c=aa()}a.cache.e7=ab end return ab.c end end do local function aa()
+end a.fb=function()local ab=a.cache.fb if not ab then ab={c=aa()}a.cache.fb=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -71491,9 +72209,9 @@ local ah = a.d()
 .GetBuffInfo
 
 local ai = a.O()
-local aj = a.eN()
-local ak = a.eH()
-local al = a.e7()
+local aj = a.eR()
+local ak = a.eL()
+local al = a.fb()
 
 local am = 8.5
 local an = 3
@@ -71539,15 +72257,15 @@ local ax = if af.bubbles_gold then an else 1
 return if ay then ag(ay.pos, am, ad, ay.id, true) else true
 end, true, { "Loot" })
 return nil
-end a.e8=function()local ab=a.cache.e8 if not ab then ab={c=aa()}a.cache.e8=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.fc=function()local ab=a.cache.fc if not ab then ab={c=aa()}a.cache.fc=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 
 local ad = a.y().Items.Flame
 local ae = a.h().State
 
 local af = a.O()
-local ag = a.eN()
-local ah = a.eH()
+local ag = a.eR()
+local ah = a.eL()
 local ai = a.D()
 .State.Tasks
 
@@ -71637,7 +72355,7 @@ if
 return if aB then ak(aB, 5) else true
 end, true, { "Loot" })
 return nil
-end a.e9=function()local ab=a.cache.e9 if not ab then ab={c=aa()}a.cache.e9=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.fd=function()local ab=a.cache.fd if not ab then ab={c=aa()}a.cache.fd=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 
 local ad = a.h().State
@@ -71858,16 +72576,16 @@ ak = ar(ao(au))
 end, true, { "Loot" })
 
 return as
-end a.fa=function()local ab=a.cache.fa if not ab then ab={c=aa()}a.cache.fa=ab end return ab.c end end do local function aa()a.b()
+end a.fe=function()local ab=a.cache.fe if not ab then ab={c=aa()}a.cache.fe=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.g()
 local ad = a.f()
 
 local ae = a.h().State
-local af = a.fa()
-local ag = a.eN()
+local af = a.fe()
+local ag = a.eR()
 local ah = a.aC().FarmParticle
-local ai = a.eH()
+local ai = a.eL()
 
 local aj = a.y().Items
 local ak = aj.Field
@@ -72054,7 +72772,7 @@ end, true)
 
 ac.EnabledTasks.token = true
 return nil
-end a.fb=function()local ab=a.cache.fb if not ab then ab={c=aa()}a.cache.fb=ab end return ab.c end end do local function aa()
+end a.ff=function()local ab=a.cache.ff if not ab then ab={c=aa()}a.cache.ff=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = a.f()
 
@@ -72065,11 +72783,11 @@ local af = a.aC().FarmParticle
 local ag = a.a()
 .RunService
 
-local ah = a.fa()
-local ai = a.eN()
+local ah = a.fe()
+local ai = a.eR()
 
 local aj = a.O()
-local ak = a.eH()
+local ak = a.eL()
 
 ab.Add("leaves", function(al)
 	if not next(ad) then
@@ -72127,15 +72845,15 @@ while not al.Cancelled and not al.Cancelled2 and aq and ad[aq] do
 return true
 end, true, { "Loot" })
 return nil
-end a.fc=function()local ab=a.cache.fc if not ab then ab={c=aa()}a.cache.fc=ab end return ab.c end end do local function aa()local ab = a.g()
+end a.fg=function()local ab=a.cache.fg if not ab then ab={c=aa()}a.cache.fg=ab end return ab.c end end do local function aa()local ab = a.g()
 local ac = a.f()
 
-local ad = a.fa()
-local ae = a.eN()
+local ad = a.fe()
+local ae = a.eR()
 local af = a.a()
 .WaitWhile
 
-local ag = a.eV()
+local ag = a.eZ()
 local ah = a.aA().GetPath
 local ai = a.aC().FarmParticle
 
@@ -72224,68 +72942,64 @@ end, true, { "IgnoreFlower" })
 
 ab.EnabledTasks.flower = true
 return nil
-end a.fd=function()local ab=a.cache.fd if not ab then ab={c=aa()}a.cache.fd=ab end return ab.c end end do local function aa()a.dd()
-a.de()
-a.cZ()
-a.df()
-a.dg()
-a.dh()
-a.di()
+end a.fh=function()local ab=a.cache.fh if not ab then ab={c=aa()}a.cache.fh=ab end return ab.c end end do local function aa()a.di()
 a.dj()
+a.c3()
+a.dk()
+a.dl()
 a.dm()
-a.dq()
-a.G()a.dr()
-a.dw()
-a.dA()
-a.dC()
-a.dD()
+a.dn()
+a.dp()
+a.ds()
+a.dv()
+a.G()a.dw()
+a.dB()
 a.dF()
 a.dH()
 a.dI()
+a.dK()
 a.dM()
 a.dN()
-a.dO()
+a.dR()
+a.dS()
 a.dT()
-a.dV()
-a.dW()
-a.d6()
-a.d9()
+a.dY()
+a.d_()
+a.d0()
 a.ea()
 a.ed()
-a.ef()
-a.eg()
+a.ee()
 a.eh()
 a.ej()
 a.ek()
 a.el()
-a.em()
 a.en()
+a.eo()
 a.ep()
 a.eq()
+a.er()
 a.et()
 a.eu()
-a.ev()
-a.ew()
 a.ex()
 a.ey()
+a.ez()
+a.eA()
 a.eB()
 a.eC()
-a.eE()
 a.eF()
 a.eG()
+a.eI()
 a.eJ()
 a.eK()
-a.eL()
-a.eM()
+a.eN()
 a.eO()
 a.eP()
 a.eQ()
-a.eR()
+a.eS()
 a.eT()
-a.eW()
+a.eU()
+a.eV()
 a.eX()
-a.eY()
-a.eZ()
 a.e_()
 a.e0()
 a.e1()
@@ -72294,15 +73008,19 @@ a.e3()
 a.e4()
 a.e5()
 a.e6()
+a.e7()
 a.e8()
 a.e9()
 a.fa()
-a.fb()
 a.fc()
 a.fd()
+a.fe()
+a.ff()
+a.fg()
+a.fh()
 
 return true
-end a.fe=function()local ab=a.cache.fe if not ab then ab={c=aa()}a.cache.fe=ab end return ab.c end end end
+end a.fi=function()local ab=a.cache.fi if not ab then ab={c=aa()}a.cache.fi=ab end return ab.c end end end
 
 while not game:IsLoaded() do
 	task.wait()
@@ -72324,32 +73042,34 @@ if not a.H()() then
 	return
 end
 
-local ac = a.cr()
+local ac = a.cw()
 a.j()
 .Load()
 
-local ad = a.cG()
-local ae = a.cp()
+local ad = a.cL()
+local ae = a.cu()
 .Schemas
 local af = a.h()af.GenerateDefaults(ad)
 af.GenerateDefaults(ae)
-a.bz()
-.LoadPlayerConfig(a.bA()
+a.bE()
+.LoadPlayerConfig(a.bF()
 .LoadConfig)
 
 local ag = a.a9()
-local ah = a.cY()(ag)
+local ah = a.c2()(ag)
 ah:Load(ad)
 ac(ah)
-a.cZ()
+a.c3()
 _G.loading = nil
 
-local ai = a.c_()
+local ai = a.c4()
 ai()
-a.dc()
-a.fe()
+a.dh()
+a.fi()
 a.be()
 .Start(ad, ae)
+a.by()
+.Start()
 local aj = a.aF()aj.Start()
 a.aE()
 .Start(aj.Start)

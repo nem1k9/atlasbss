@@ -100,18 +100,18 @@ const function owned_planters(owned: { [string]: boolean? }): { [string]: boolea
 	return list
 end
 
---- Uses the best planters of the account in the current method
-const function use_best_planters(owned: { [string]: boolean? })
+--- Uses the best planters of the account in the current method, `new` are the ones it didn't have before
+const function use_best_planters(owned: { [string]: boolean? }, new: { string })
 	const color = planter_color()
 	const best = Core.BestPlanters(owned, Planters :: any, color, MAX_PLANTERS)
 	if not best[1] then
 		return
 	end
 
-	--quests ask for certain planters, so they can use all of them
-	if StateConfig.quest_planters then
+	--quests ask for certain planters, so more than 3 can be useful
+	if StateConfig.quest_planters and new[1] then
 		const allowed = table.clone(StateConfig.quest_allowed_planters)
-		for name in owned do
+		for _, name in new do
 			allowed[name] = true
 		end
 		Config.Set("quest_allowed_planters", allowed)
@@ -224,19 +224,20 @@ const function Check()
 		end
 	end
 
-	local new_planter = false
+	const new_planters: { string } = {}
 	for name in planters do
 		if not state.Planters[name] then
 			state.Planters[name] = true
-			new_planter, changed = true, true
+			table.insert(new_planters, name)
+			changed = true
 		end
 	end
 
 	if changed then
 		save()
 	end
-	if new_planter and not first and is_allowed("Planters") then
-		use_best_planters(planters)
+	if new_planters[1] and not first and is_allowed("Planters") then
+		use_best_planters(planters, new_planters)
 	end
 end
 
@@ -259,7 +260,7 @@ const function TurnOnAll(): { string }
 
 	const planters = owned_planters(owned)
 	if next(planters) and is_allowed("Planters") then
-		use_best_planters(planters)
+		use_best_planters(planters, {})
 		table.insert(names, "Planters")
 	end
 	return names

@@ -113,20 +113,26 @@ const function InHiveCombo(): (number, number) -> boolean
 	end
 end
 
-const AutoJellyTools = require(ReplicatedStorage.AutoJellyTools) :: any
-const AUTO_JELLY = { "RollToLegendary", "RollToGifted", "RollToMythic", "RollToMutation", "RollToBeeType" }
+const AUTO_JELLY = {
+	"RollToLegendary",
+	"RollToGifted",
+	"RollToMythic",
+	"RollToMutation",
+	"RollToBeeType",
+	"RollToRarity",
+}
 
---- With auto jelly one call can use every jelly
+--- With auto jelly one call can use every jelly.
+--- Only reads what is saved, the function of the game for this can error
 const function AutoJellyOn(): boolean
-	const data = Remotes.Cache()
+	const settings = Remotes.Cache().Settings :: any
 	for _, name in AUTO_JELLY do
-		if (data.Settings :: any)[name] then
+		const value = settings[name]
+		if value and value ~= "" then
 			return true
 		end
 	end
-
-	const settings = SecureCall(AutoJellyTools.GetSettings, HoneycombTools, data)
-	return SecureCall(AutoJellyTools.IsOn, HoneycombTools, settings) ~= false
+	return false
 end
 
 const StatTools = Remotes.StatTools :: any

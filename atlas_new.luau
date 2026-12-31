@@ -43618,7 +43618,9 @@ return not ah.Gate or ad.IsGateOpen(ah.Gate, ag)
 end
 end a.a2=function()local ab=a.cache.a2 if not ab then ab={c=aa()}a.cache.a2=ab end return ab.c end end do local function aa()
 
-local ab = {
+local ab = 2
+
+local ac = {
 	"Beesmas Toys",
 	"Toys",
 	"Dispensers",
@@ -43628,9 +43630,12 @@ local ab = {
 	"Planters",
 	"Quests",
 	"Bosses",
+	"Mobs",
+	"Sprouts And Events",
+	"Bee Abilities",
 }
 
-local ac= {
+local ad= {
 	{ Group = "Beesmas Toys", Name = "Beesmas Feast", Toy = "Beesmas Feast", On = { "beesmas_feast" } },
 	{ Group = "Beesmas Toys", Name = "Stockings", Toy = "Stockings", On = { "stockings" } },
 	{ Group = "Beesmas Toys", Name = "Samovar", Toy = "Samovar", On = { "samovar" } },
@@ -43675,17 +43680,88 @@ local ac= {
 		On = { "memorymatch_extreme" },
 	},
 
-{ Group = "Gear", Name = "Red Cannon", Toy = "Red Cannon", On = { "cannon" } },
-	{ Group = "Gear", Name = "Glider", Item = "Glider", On = { "glider" } },
+{ Group = "Gear", Name = "Red Cannon", Toy = "Red Cannon", On = { "cannon" }, Always = true },
+	{ Group = "Gear", Name = "Glider", Item = "Glider", On = { "glider" }, Always = true },
 	{ Group = "Gear", Name = "Honey Mask", Item = "Honey Mask", On = { "convert_honey_mask" } },
+
+{
+		Group = "Gear",
+		Name = "Diamond Mask",
+		Item = "Diamond Mask",
+		Color = "Blue",
+		Set = { convert_default_mask = "Diamond Mask" },
+		Since = 2,
+	},
+	{
+		Group = "Gear",
+		Name = "Demon Mask",
+		Item = "Demon Mask",
+		Color = "Red",
+		Set = { convert_default_mask = "Demon Mask" },
+		Since = 2,
+	},
+	{
+		Group = "Gear",
+		Name = "Gummy Mask",
+		Item = "Gummy Mask",
+		Color = "White",
+		Set = { convert_default_mask = "Gummy Mask" },
+		Since = 2,
+	},
+	{ Group = "Gear", Name = "Petal Wand", Item = "Petal Wand", On = { "petals" }, Since = 2 },
+	{
+		Group = "Gear",
+		Name = "Coconut Canister",
+		Item = "Coconut Canister",
+		On = { "coconuts", "showers" },
+		Since = 2,
+	},
+
+{ Group = "Mobs", Name = "Ladybugs", Bees = 5, On = { "ladybug" }, Since = 2 },
+	{ Group = "Mobs", Name = "Rhino Beetles", Bees = 5, On = { "beetle" }, Since = 2 },
+	{ Group = "Mobs", Name = "Spider", Bees = 10, On = { "spider" }, Since = 2 },
+	{ Group = "Mobs", Name = "Mantises", Bees = 15, On = { "mantis" }, Since = 2 },
+	{ Group = "Mobs", Name = "Scorpions", Bees = 20, On = { "scorpion" }, Since = 2 },
+	{ Group = "Mobs", Name = "Werewolf", Bees = 20, On = { "werewolf" }, Since = 2 },
+	{ Group = "Mobs", Name = "Vicious Bee", Bees = 25, On = { "vicious" }, Since = 2 },
+	{ Group = "Mobs", Name = "Windy Bee", Bees = 35, On = { "windy" }, Since = 2 },
+
+{ Group = "Sprouts And Events", Name = "Sprouts", Bees = 5, On = { "sprouts_enabled" }, Since = 2 },
+	{ Group = "Sprouts And Events", Name = "Fireflies", Bees = 10, On = { "fireflies" }, Since = 2 },
+	{ Group = "Sprouts And Events", Name = "Puffshrooms", Bees = 15, On = { "puffs_enabled" }, Since = 2 },
+
+{ Group = "Bee Abilities", Name = "Duped Tokens", Types = { "Digital" }, On = { "duped_tokens" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Fuzz Bombs", Types = { "Fuzzy" }, On = { "fuzzbombs" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Clouds", Types = { "Windy" }, On = { "clouds" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Balloons", Types = { "Buoyant" }, On = { "balloons" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Precise Crosshairs", Types = { "Precise" }, On = { "precise" }, Since = 2 },
+
+{
+		Group = "Bee Abilities",
+		Name = "Bubbles",
+		Types = { "Bubble", "Tadpole" },
+		Count = 2,
+		On = { "bubbles" },
+		Since = 2,
+	},
+	{ Group = "Bee Abilities", Name = "Flames", Types = { "Fire", "Demon" }, Count = 2, On = { "flames" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Pop Star", Passive = "Pop Star", On = { "pop_star" }, Since = 2 },
+	{
+		Group = "Bee Abilities",
+		Name = "Scorching Star",
+		Passive = "Scorching Star",
+		On = { "scorching" },
+		Since = 2,
+	},
+	{ Group = "Bee Abilities", Name = "Gummy Star", Passive = "Gummy Star", On = { "gummy_star" }, Since = 2 },
 
 { Group = "Bosses", Name = "King Beetle", Bees = 25, On = { "king_beetle" } },
 	{ Group = "Bosses", Name = "Tunnel Bear", Bees = 30, On = { "tunnel_bear" } },
-	{ Group = "Bosses", Name = "Mondo Chick", Bees = 35, On = { "mondo" } },
+	{ Group = "Bosses", Name = "Mondo Chick", Bees = 35, On = { "mondo", "mondo_loot" } },
 	{ Group = "Bosses", Name = "Coconut Crab", Bees = 40, On = { "crab" } },
 }
 
-local ad= {
+local ae= {
 	["Honey Dispenser"] = "dispenser_honey",
 	["Blueberry Dispenser"] = "dispenser_blueberry",
 	["Strawberry Dispenser"] = "dispenser_strawberry",
@@ -43696,21 +43772,21 @@ local ad= {
 	["Free Royal Jelly Dispenser"] = "dispenser_royaljelly",
 	["Glue Dispenser"] = "dispenser_glue",
 }
-for ae, af in ad do
-	table.insert(ac, { Group = "Dispensers", Name = ae, Toy = ae, On = { af } })
+for af, ag in ae do
+	table.insert(ad, { Group = "Dispensers", Name = af, Toy = af, On = { ag } })
 end
 
-for ae, af in { "Field Booster", "Blue Field Booster", "Red Field Booster" } do
-	table.insert(ac, {
+for af, ag in { "Field Booster", "Blue Field Booster", "Red Field Booster" } do
+	table.insert(ad, {
 		Group = "Field Boosters",
-		Name = af,
-		Toy = af,
+		Name = ag,
+		Toy = ag,
 		On = { "boosters_enabled" },
-		Select = { boosters_allowed = af },
+		Select = { boosters_allowed = ag },
 	})
 end
 
-local ae = {
+local af = {
 	"Panda Bear",
 	"Science Bear",
 	"Dapper Bear",
@@ -43721,29 +43797,42 @@ local ae = {
 	"Onett",
 	"Spirit Bear",
 }
-for af, ag in ae do
-	local ah = string.lower((string.gsub(ag, " ", "")))
-	table.insert(ac, {
+for ag, ah in af do
+	local b = string.lower((string.gsub(ah, " ", "")))
+	table.insert(ad, {
 		Group = "Quests",
-		Name = `{ag} Quests`,
-		Npc = ag,
+		Name = `{ah} Quests`,
+		Npc = ah,
 		Requires = "quest_enabled",
-		On = { `quest_{ah}` },
-		Select = { quest_claim = ag },
+		On = { `quest_{b}` },
+		Select = { quest_claim = ah },
 	})
-	table.insert(ac, {
+	table.insert(ad, {
 		Group = "Quests",
-		Name = `{ag} Beesmas Quests`,
-		Npc = ag,
+		Name = `{ah} Beesmas Quests`,
+		Npc = ah,
 		Requires = "quest_xmas",
-		On = { `quest_xmas_{ah}` },
-		Select = { quest_xmas_claim = ag },
+		On = { `quest_xmas_{b}` },
+		Select = { quest_xmas_claim = ah },
 	})
 end
 
+local ag= {
+	["Red Cannon"] = true,
+Snowbear=true,
+	["Robo Party Cake"] = true,
+	["Honey Wreath"] = true,
+}
+for ah, b in ad do
+	if b.Toy and b.On and not ag[b.Toy] then
+		table.insert(b.On, "toys_enabled")
+	end
+end
+
 return {
-	Groups = ab,
-	List = ac,
+	Version = ab,
+	Groups = ac,
+	List = ad,
 }
 end a.a3=function()local ab=a.cache.a3 if not ab then ab={c=aa()}a.cache.a3=ab end return ab.c end end do local function aa()
 
@@ -43802,7 +43891,26 @@ for ah in ad do
 	return af
 end
 
+local ad = { "Diamond Mask", "Demon Mask", "Gummy Mask", "Bubble Mask", "Fire Mask" }
+local ae= {
+	Blue = { "Diamond Mask", "Bubble Mask" },
+	Red = { "Demon Mask", "Fire Mask" },
+	White = { "Gummy Mask" },
+}
+
+local function af(ag, ah)
+for b, c in { ae[ah] or {}, ad } do
+		for d, e in c do
+			if ag[e] then
+				return e
+			end
+		end
+	end
+	return nil
+end
+
 return {
+	BestMask = af,
 	BestPlanters = ab,
 	FillSlots = ac,
 }
@@ -43815,159 +43923,220 @@ local ae = ac.Values
 local af = a.a()
 local ag = af.HttpService
 local ah = af.LocalPlayer
-a.b()
+local b = af.ReplicatedStorage
+local c = (require(b.Amulets) )a.b()
 
-local c = a.d()
-local d = a.a1()
-local e = a.a2()
-local f = a.aS()
+local e = a.d()
+local f = a.a1()
+local g = a.a2()
+local h = a.aS()
 
-local g = a.a3()
-local h = a.aP()
+local i = a.a3()
+local j = a.aP()
 .Planters
-local i = a.a4()
+local k = a.a4()
 
-local j = 3
-local k = 5
+local l = 3
+local m = 5
 
-local l = 60
-local m = `atlas/_unlocks_{ah.UserId}.json`
+local n = 60
+local o = `atlas/_unlocks_{ah.UserId}.json`
 
-local n
-local o = 0
+local p
+local q = 0
 
-local function p()
-local q, r = pcall(function()
-		return ag:JSONDecode(readfile(m))
+local function r()
+local s, t = pcall(function()
+		return ag:JSONDecode(readfile(o))
 	end)
-	if q and type(r) == "table" and type(r.Known) == "table" and type(r.Planters) == "table" then
-		return r
+	if s and type(t) == "table" and type(t.Known) == "table" and type(t.Planters) == "table" then
+		return t
 	end
 	return nil
 end
 
-local function q()
-	local r, s = pcall(function()
-		writefile(m, ag:JSONEncode(n))
+local function s()
+	local t, u = pcall(function()
+		writefile(o, ag:JSONEncode(p))
 	end)
-	if not r then
-		assert(ab.Console).Warn(`Failed to save what is unlocked: {s}`)
+	if not t then
+		assert(ab.Console).Warn(`Failed to save what is unlocked: {u}`)
 	end
-end
-
-local function r(
-	s,
-	t,
-	u
-)
-if s.Bees and ab.Bees < s.Bees or s.Item and not u[s.Item] then
-		return false
-	elseif s.Npc and not e(s.Npc, t) then
-		return false
-	end
-	return not s.Toy or d.IsUnlocked(s.Toy, t)
-end
-
-local function s(t)
-return not (ad.unlocks_groups_bl )[t]
 end
 
 local function t(u)
-local v = false
-
-for w, x in u.Select or {} do
-		local y = ae[w]
-		local z = if type(y) == "table" then table.clone(y ) else {}
-		if not z[x] then
-			z[x] = true
-			v = ac.Set(w, z) or v
+local v= {}
+	for w, x in u.Honeycomb or {} do
+		for y, z in x do
+			if type(z) == "table" and type(z.Type) == "string" then
+				v[z.Type] = (v[z.Type] or 0) + 1
+			end
 		end
-	end
-	for w, x in u.On or {} do
-		v = ac.Set(x, true) or v
 	end
 	return v
 end
 
-local function u()
-local v = ad.prog_route
-	return if v == "Red" or v == "White" then v else "Blue"
-end
-
-local function v(w)
-local x= {}
-	for y in h do
-		x[y] = w[y]
+local function u(v)
+local w = {}
+	for x, y in v.Amulets or {} do
+		if type(y) == "table" then
+			local z, A = pcall(e.SecureCall, c.ModsDescription, b.Amulets, y)
+			if z and type(A) == "string" then
+				table.insert(w, A)
+			end
+		end
 	end
-	return x
+	return table.concat(w, "\n")
 end
 
-local function w(x, y)
-	local z = u()
-	local A = i.BestPlanters(x, h , z, j)
-	if not A[1] then
+local function v(w, x)
+return { Owned = x, Hive = t(w), Amulets = u(w) }
+end
+
+local function w()
+local x = ad.prog_route
+	return if x == "Red" or x == "White" then x else "Blue"
+end
+
+local function x(
+	y,
+	z,
+	A
+)
+if y.Color and y.Color ~= w() then
+		return false
+	end
+	if y.Types then
+		local B = 0
+		for C, D in y.Types do
+			B += A.Hive[D] or 0
+		end
+		if B < (y.Count or 1) then
+			return false
+		end
+	end
+	if y.Passive and not string.find(A.Amulets, y.Passive, 1, true) then
+		return false
+	end
+	if y.Bees and ab.Bees < y.Bees or y.Item and not A.Owned[y.Item] then
+		return false
+	elseif y.Npc and not g(y.Npc, z) then
+		return false
+	end
+	return not y.Toy or f.IsUnlocked(y.Toy, z)
+end
+
+local function y(z)
+return not (ad.unlocks_groups_bl )[z]
+end
+
+local function z(A)
+local B = false
+
+for C, D in A.Select or {} do
+		local E = ae[C]
+		local F = if type(E) == "table" then table.clone(E ) else {}
+		if not F[D] then
+			F[D] = true
+			B = ac.Set(C, F) or B
+		end
+	end
+	for C, D in A.Set or {} do
+		B = ac.Set(C, D) or B
+	end
+	for C, D in A.On or {} do
+		B = ac.Set(D, true) or B
+	end
+	return B
+end
+
+local function A(B)
+	if
+		not (ad.convert_honey_mask or ad.convert_honey_mask_wreath)
+		or B[ad.convert_default_mask]
+	then
+		return
+	end
+	local C = k.BestMask(B, w())
+	if C then
+		ac.Set("convert_default_mask", C)
+	end
+end
+
+local function B(C)
+local D= {}
+	for E in j do
+		D[E] = C[E]
+	end
+	return D
+end
+
+local function C(D, E)
+	local F = w()
+	local G = k.BestPlanters(D, j , F, l)
+	if not G[1] then
 		return
 	end
 
-if ad.quest_planters and y[1] then
-		local B = table.clone(ad.quest_allowed_planters)
-		for C, D in y do
-			B[D] = true
+if ad.quest_planters and E[1] then
+		local H = table.clone(ad.quest_allowed_planters)
+		for I, J in E do
+			H[J] = true
 		end
-		ac.Set("quest_allowed_planters", B)
+		ac.Set("quest_allowed_planters", H)
 	end
 
-local B = ab.Console
-local C = table.concat(A, ", ")
+local H = ab.Console
+local I = table.concat(G, ", ")
 	if not ad.planters_enabled then
 
 ac.Set("planters_method", "Nectar")
 	end
 
-local D = ad.planters_method
-	if D == "Nectar" then
-		local E= {}
-		for F, G in A do
-			E[G] = true
+local J = ad.planters_method
+	if J == "Nectar" then
+		local K= {}
+		for L, M in G do
+			K[M] = true
 		end
-		ac.Set("planters_nectar_allowed_planters", E)
+		ac.Set("planters_nectar_allowed_planters", K)
 
 if not ad.planters_enabled then
-			ac.Set("planters_nectar_preset", z)
+			ac.Set("planters_nectar_preset", F)
 			if not ad.planters_nectar_harvest_after_time then
 				ac.Set("planters_nectar_harvest_at_percentage", true)
 			end
 		end
-	elseif D == "Manual" then
-		local E = {}
-		for F = 1, j do
-			E[F] = tostring(ae[`planters_manual_planter{F}_planter`])
-			if not ae[`planters_manual_planter{F}_plant`] then
-				E[F] = ""
+	elseif J == "Manual" then
+		local K = {}
+		for L = 1, l do
+			K[L] = tostring(ae[`planters_manual_planter{L}_planter`])
+			if not ae[`planters_manual_planter{L}_plant`] then
+				K[L] = ""
 			end
 		end
 
-for F, G in i.FillSlots(E, A) do
-			if G == E[F] then
+for L, M in k.FillSlots(K, G) do
+			if M == K[L] then
 				continue
 			end
-			local H = `planters_manual_planter{F}_`
-			ac.Set(H .. "planter", G)
-			ac.Set(H .. "plant", true)
-			ac.Set(H .. "harvest", true)
+			local N = `planters_manual_planter{L}_`
+			ac.Set(N .. "planter", M)
+			ac.Set(N .. "plant", true)
+			ac.Set(N .. "harvest", true)
 		end
-	elseif D == "Cycles" then
-		for E = 1, k do
-			local F, G = {}, {}
-			for H = 1, j do
-				local I = `planters_cycles_cycle{E}_planter{H}`
-				if ae[I] ~= "None" then
-					table.insert(F, I)
-					table.insert(G, tostring(ae[I]))
+	elseif J == "Cycles" then
+		for K = 1, m do
+			local L, M = {}, {}
+			for N = 1, l do
+				local O = `planters_cycles_cycle{K}_planter{N}`
+				if ae[O] ~= "None" then
+					table.insert(L, O)
+					table.insert(M, tostring(ae[O]))
 				end
 			end
-			for H, I in i.FillSlots(G, A) do
-				ac.Set(F[H], I)
+			for N, O in k.FillSlots(M, G) do
+				ac.Set(L[N], O)
 			end
 		end
 	end
@@ -43975,98 +44144,111 @@ for F, G in i.FillSlots(E, A) do
 if not ad.planters_enabled then
 		ac.Set("planters_enabled", true)
 	end
-	B.Log(`Auto Turn On: Using {C}`)
+	H.Log(`Auto Turn On: Using {I}`)
 end
 
-local function x(y)
-	local z = ab.Notify
-assert(ab.Console).Log(`Auto Turn On: {y.Name} is unlocked and turned on`)
-	z("Auto Turn On", `{y.Name} is unlocked and turned on`)
+local function D(E)
+	local F = ab.Notify
+assert(ab.Console).Log(`Auto Turn On: {E.Name} is unlocked and turned on`)
+	F("Auto Turn On", `{E.Name} is unlocked and turned on`)
 end
 
-local function y()
-	local z = c.Cache()
+local function E()
+	local F = e.Cache()
 
-if ab.Bees ~= c.StatTools.CountBees() then
+if ab.Bees ~= e.StatTools.CountBees() then
 		return
 	end
 
-local A = f.GetOwned()
-	local B = v(A)
+local G = h.GetOwned()
+	local H = B(G)
 
-local C = n or p()
-	if not C then
-		o = os.clock() + l
+local I = p or r()
+	if not I then
+		q = os.clock() + n
 	end
 
-local D = os.clock() < o
-	local E= C or { Known = {}, Planters = {} }
-	n = E
-	local F = C == nil
+local J = os.clock() < q
+	local K= I or { Known = {}, Planters = {} }
+	p = K
+	local L = if I then I.Version or 1 else i.Version
+	local M = I == nil or L ~= i.Version
+	K.Version = i.Version
+	local N = v(F, G)
 
-for G, H in g.List do
-		if E.Known[H.Name] then
+for O, P in i.List do
+		if P.Always and L < 2 then
+			K.Known[P.Name] = nil
+		elseif K.Known[P.Name] then
 			continue
 		end
 
-local I, J = pcall(r, H, z, A)
-		if not I or not J then
+local Q, R = pcall(x, P, F, N)
+		if not Q or not R then
 			continue
-		elseif not D and H.Requires and not ae[H.Requires] then
+		elseif not J and P.Requires and not ae[P.Requires] then
 			continue
 		end
 
-E.Known[H.Name] = true
-		F = true
-		if not D and s(H.Group) and t(H) then
-			x(H)
+K.Known[P.Name] = true
+		M = true
+		local S = not J and (P.Since or 1) <= L
+		if (S or P.Always) and y(P.Group) and z(P) then
+			D(P)
 		end
 	end
 
-local G= {}
-	for H in B do
-		if not E.Planters[H] then
-			E.Planters[H] = true
-			table.insert(G, H)
-			F = true
+local O= {}
+	for P in H do
+		if not K.Planters[P] then
+			K.Planters[P] = true
+			table.insert(O, P)
+			M = true
 		end
 	end
 
-if F then
-		q()
+if M then
+		s()
 	end
-	if G[1] and not D and s"Planters"then
-		w(B, G)
+	if O[1] and not J and y"Planters"then
+		C(H, O)
+	end
+	if not J and y"Gear"then
+		A(G)
 	end
 end
 
-local function z()
-local A = c.Cache()
-	local B = f.GetOwned()
-	local C = {}
+local function F()
+local G = e.Cache()
+	local H = h.GetOwned()
+	local I = v(G, H)
+	local J = {}
 
-for D, E in g.List do
-		if not s(E.Group) or E.Requires and not ae[E.Requires] then
+for K, L in i.List do
+		if not y(L.Group) or L.Requires and not ae[L.Requires] then
 			continue
 		end
 
-local F, G = pcall(r, E, A, B)
-		if F and G and t(E) then
-			table.insert(C, E.Name)
+local M, N = pcall(x, L, G, I)
+		if M and N and z(L) then
+			table.insert(J, L.Name)
 		end
 	end
 
-local D = v(B)
-	if next(D) and s"Planters"then
-		w(D, {})
-		table.insert(C, "Planters")
+local K = B(H)
+	if next(K) and y"Planters"then
+		C(K, {})
+		table.insert(J, "Planters")
 	end
-	return C
+	if y"Gear"then
+		A(H)
+	end
+	return J
 end
 
 return {
-	Check = y,
-	TurnOnAll = z,
+	Check = E,
+	TurnOnAll = F,
 }
 end a.a5=function()local ab=a.cache.a5 if not ab then ab={c=aa()}a.cache.a5=ab end return ab.c end end do local function aa()
 local ab = a.f()
@@ -54458,7 +54640,7 @@ ab.Label("Next: ?", "prog_next_item"),
 
 ab.Folder("Turn On When Unlocked", {
 			ab.Switch("Turn On New Features", "unlocks_enabled", false, {
-				Tooltip = "Turns on toys, planters, quests and other features once when your account unlocks them, for example after a Beesmas quest. What you already had isn't changed",
+				Tooltip = "Turns on toys, planters, quests and other features once when your account unlocks them, for example after a Beesmas quest or with more bees. What you already had isn't changed, except Red Cannon and Glider",
 			}),
 			ab.Dropdown("Features", "unlocks_groups_bl", ae.Groups, {}, {
 				Multiple = true,

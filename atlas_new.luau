@@ -6653,24 +6653,53 @@ end a.ao=function()local ab=a.cache.ao if not ab then ab={c=aa()}a.cache.ao=ab e
 local ab = a.f()
 local ac = Vector3.new(0, 0, 2)
 
-local ad = a.M()
-local b = ad.MoveTowardFor
-local c = ad.WaitUntilLanded
-
-local function d(e)
-task.wait(0.5)
-	return c(ab.Character, ab.Humanoid)
-end
+local ad = a.a()
+.RunService.PreRender
+local b = a.M()local c = b.MoveTowardFor
+local d = b.WaitUntilLanded
 
 local function e(f)
+task.wait(0.5)
+	return d(ab.Character, ab.Humanoid)
+end
+
+local function f(g)
 task.wait(0.2)
-	local g, h = ab.Humanoid, ab.Root
-	return b(g, h, f, 0.2) and b(g, h, f + ac, 0.2)
+	local h, i = ab.Humanoid, ab.Root
+	return c(h, i, g, 0.2) and c(h, i, g + ac, 0.2)
+end
+
+local g, h = 284.3, -45.2
+local i = 86
+local j = 8
+
+local function k(l)
+local m, n = ab.Humanoid, ab.Root
+	d(ab.Character, m)
+	local o = os.clock() + j
+
+while not b.Stopped(m) and os.clock() < o do
+		local p = n.Position
+		if p.Y < l.Y + 6 then
+			return true
+		end
+
+local q = Vector3.new(g - p.X, 0, h - p.Z)
+		local r = q.Magnitude
+		if p.Y < i - 4 and r > 7 then
+
+break
+		end
+		m:Move(if r > 0.6 then q.Unit else Vector3.zero, false)
+		ad:Wait()
+	end
+	return false
 end
 
 return {
-	DropWait = d,
-	TunnelBearDrop = e,
+	DropWait = e,
+	TunnelBearDrop = f,
+	TunnelBearHole = k,
 }
 end a.ap=function()local ab=a.cache.ap if not ab then ab={c=aa()}a.cache.ap=ab end return ab.c end end do local function aa()
 local ab = a.f()
@@ -34502,7 +34531,6 @@ return {
 	},
 	[2990] = {
 		[1830] = "",
-		[2991] = "",
 		[3016] = "",
 		[3017] = "",
 	},
@@ -35081,6 +35109,7 @@ return {
 		[3073] = "",
 		[3074] = "",
 		[3075] = "",
+		[2993] = "TunnelBearHole",
 	},
 	[3073] = {
 		[3026] = "",
@@ -61621,108 +61650,110 @@ local ae = 90
 local af = 4
 
 local ag = 20
+local ah = 26
+local ai = 0.6
 
-local function ah(ai, ak, al)
-local am = math.huge
-	for an, ao in al do
-		am = math.min(am, ab(ai, ak, ao) - ao.R)
+local function ak(al, am, an)
+local ao = math.huge
+	for ap, aq in an do
+		ao = math.min(ao, ab(al, am, aq) - aq.R)
 	end
-	return am
+	return ao
 end
 
-local function ai(ak, al)
-return math.abs(ak.X - al.X) <= al.HalfX and math.abs(ak.Z - al.Z) <= al.HalfZ
+local function al(am, an)
+return math.abs(am.X - an.X) <= an.HalfX and math.abs(am.Z - an.Z) <= an.HalfZ
 end
 
-local function ak(al, am)
+local function am(an, ao)
 return {
-		X = math.clamp(al.X, am.X - am.HalfX, am.X + am.HalfX),
-		Z = math.clamp(al.Z, am.Z - am.HalfZ, am.Z + am.HalfZ),
+		X = math.clamp(an.X, ao.X - ao.HalfX, ao.X + ao.HalfX),
+		Z = math.clamp(an.Z, ao.Z - ao.HalfZ, ao.Z + ao.HalfZ),
 	}
 end
 
-local function al(am, an, ao, ap, aq)
-local ar, as = math.max(ao.HalfX - ad, 0), math.max(ao.HalfZ - ad, 0)
-	local at = ak(am, ao)
-	local au, av, aw = -math.huge, -math.huge, math.huge
+local function an(ao, ap, aq, ar, as)
+local at, au = math.max(aq.HalfX - ad, 0), math.max(aq.HalfZ - ad, 0)
+	local av = am(ao, aq)
+	local aw, ax, ay = -math.huge, -math.huge, math.huge
 
-for ax = ao.X - ar, ao.X + ar, ac do
-		if math.abs(ax - am.X) > ae then
+for az = aq.X - at, aq.X + at, ac do
+		if math.abs(az - ao.X) > ae then
 			continue
 		end
 
-for ay = ao.Z - as, ao.Z + as, ac do
-			if math.abs(ay - am.Z) > ae then
+for aA = aq.Z - au, aq.Z + au, ac do
+			if math.abs(aA - ao.Z) > ae then
 				continue
 			end
 
-local az = { X = ax, Z = ay }
-			local aA = math.min(ah(az, az, an), af)
+local aB = { X = az, Z = aA }
+			local aC = math.min(ak(aB, aB, ap), af)
 
-local aB = math.floor(math.min(ah(am, az, an), af))
-			local aC = ab(am, am, az)
-			if ap then
-				aC += 2 * math.max(ab(az, az, ap) - aq, 0)
+local aD = math.floor(math.min(ak(ao, aB, ap), af))
+			local aE = ab(ao, ao, aB)
+			if ar then
+				aE += 2 * math.max(ab(aB, aB, ar) - as, 0)
 			end
 
-local aD = aA > au
-			if aA == au then
-				aD = aB > av or aB == av and aC < aw
+local aF = aC > aw
+			if aC == aw then
+				aF = aD > ax or aD == ax and aE < ay
 			end
-			if aD then
-				at, au, av, aw = az, aA, aB, aC
+			if aF then
+				av, aw, ax, ay = aB, aC, aD, aE
 			end
 		end
 	end
-	return at
+	return av
 end
 
-local function am(an, ao, ap)
-return ab(an, an, ao) >= 2
-		and ah(ao, ao, ap) >= 0
-		and ah(an, ao, ap) >= math.min(ah(an, an, ap), 0) - 1
+local function ao(ap, aq, ar)
+return ab(ap, ap, aq) >= 2
+		and ak(aq, aq, ar) >= 0
+		and ak(ap, aq, ar) >= math.min(ak(ap, ap, ar), 0) - 1
 end
 
-local function an(ao, ap, aq, ar, as)
-local at = math.atan2(ao.Z - ap.Z, ao.X - ap.X) + ar * 0.6
-	local au = { X = ap.X + math.cos(at) * aq, Z = ap.Z + math.sin(at) * aq }
-	return if ai(au, as) then au else nil
+local function ap(aq, ar, as, at, au)
+local av = math.atan2(aq.Z - ar.Z, aq.X - ar.X) + at * 0.6
+	local aw = { X = ar.X + math.cos(av) * as, Z = ar.Z + math.sin(av) * as }
+	return if al(aw, au) then aw else nil
 end
 
-local function ao(ap, aq, ar, as, at)
-local au, av = aq.X - (ar.X - ar.HalfX), ar.X + ar.HalfX - aq.X
-	local aw = ap.X >= aq.X
-	local ax, ay = if aw then av else au, if aw then au else av
-	local az = math.abs(ap.X - aq.X)
+local function aq(ar, as, at, au, av)
+local aw, ax = as.X - (at.X - at.HalfX), at.X + at.HalfX - as.X
+	local ay = ar.X >= as.X
+	local az, aA = if ay then ax else aw, if ay then aw else ax
+	local aB = math.abs(ar.X - as.X)
 
-local aA = aw
-	if at then
-		aA = av >= au
-		if aA == aw and az >= as + ag - 3 then
+local aC = if ay then 1 else -1
+if av then
+		local aD = if ax >= aw then 1 else -1
+if aD == aC and aB >= au + ag - 3 then
 			return nil
 		end
-	elseif ax < as + af and ay > as + ag then
-		aA = not aw
+		aC = aD
+	elseif az < au + af and aA > au + ag then
+		aC = -aC
 	else
 		return nil
 	end
 
-local aB = math.max(ar.HalfZ - ad, 0)
-	return {
-		X = ak({ X = aq.X + (if aA then 1 else -1) * (as + ag), Z = 0 }, ar).X,
-
-Z = ar.Z + (if aq.Z > ar.Z then -aB else aB),
-	}
+local aD = math.max(at.HalfZ - ai, 0)
+	local aE = at.Z + (if as.Z > at.Z then -aD else aD)
+	local aF = (as.X - ar.X) * aC
+	local aG = as.X + aC * (if aF > ah + 2 then -ah else au + ag)
+	return { X = am({ X = aG, Z = 0 }, at).X, Z = aE }
 end
 
 return {
-	Pass = ao,
-	Room = ah,
-	Inside = ai,
-	Clamp = ak,
-	Escape = al,
-	Good = am,
-	Circle = an,
+	Pass = aq,
+	Room = ak,
+	Inside = al,
+	Clamp = am,
+	Escape = an,
+	Good = ao,
+	Circle = ap,
 }
 end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local function aa()a.b()
 
@@ -61779,231 +61810,236 @@ local aC = if aB and aB:IsA"ObjectValue"then aB.Value else nil
 end
 
 local function aw(ax)
-local ay = if ax then ax:FindFirstChild"HumanoidRootPart"or ax.PrimaryPart else nil
-	return if ay and ay:IsA"BasePart"then ay else nil
+local ay = ax:FindFirstChildOfClass"Humanoid"
+return ax:IsDescendantOf(workspace.Monsters) and (ay == nil or ay.Health > 0)
 end
 
-local function ax(ay, az)
-	local aA = ay ~= nil and ae.stingers and (ae.stingers_wl )[ay] == true
-	local aB = ay ~= nil and ae.starsaw and (ae.starsaw_wl )[ay] == true
+local function ax(ay)
+local az = if ay then ay:FindFirstChild"HumanoidRootPart"or ay.PrimaryPart else nil
+	return if az and az:IsA"BasePart"then az else nil
+end
 
-if aA or aB or az then
+local function ay(az, aA)
+	local aB = az ~= nil and ae.stingers and (ae.stingers_wl )[az] == true
+	local aC = az ~= nil and ae.starsaw and (ae.starsaw_wl )[az] == true
+
+if aB or aC or aA then
 		al(nil, {
 			Skip = true,
-			Stingers = aA,
-			StarSaw = aB,
-			Oil = az,
+			Stingers = aB,
+			StarSaw = aC,
+			Oil = aA,
 		})
 	end
 end
 
-local function ay(az, aA)
-	return { X = az.X, Z = az.Z, HalfX = aA.X / 2, HalfZ = aA.Z / 2 }
+local function az(aA, aB)
+	return { X = aA.X, Z = aA.Z, HalfX = aB.X / 2, HalfZ = aB.Z / 2 }
 end
 
-local function az(
-	aA,
+local function aA(
 	aB,
 	aC,
-	aD
+	aD,
+	aE
 )
-local aE = ac.Root.Position
-	local aF = math.max(ac.Humanoid.WalkSpeed, 1)
-	local aG = os.clock()
-	local aH, aI, aJ
-local aK = math.huge
+local aF = ac.Root.Position
+	local aG = math.max(ac.Humanoid.WalkSpeed, 1)
+	local aH = os.clock()
+	local aI, aJ, aK
+local aL = math.huge
 
-for aL, aM in ai.TokensIdMap do
-		local aN = (aM.Bucket1 )[aL]
-		if not aN or aD[aL] then
+for aM, aN in ai.TokensIdMap do
+		local aO = (aN.Bucket1 )[aM]
+		if not aO or aE[aM] then
 			continue
 		end
 
-local aO= if typeof(aN) == "Vector3" then aN else aN.Pos
-		local aP = math.sqrt((aO.X - aE.X) ^ 2 + (aO.Z - aE.Z) ^ 2)
+local aP= if typeof(aO) == "Vector3" then aO else aO.Pos
+		local aQ = math.sqrt((aP.X - aF.X) ^ 2 + (aP.Z - aF.Z) ^ 2)
 
 if
-			aP < aK
-			and am.Inside(aO, aA)
-			and math.abs(aO.Y - aB) < at
-			and aM.End - aG > aP / aF
-			and am.Room(aE, aO, aC) >= ao
+			aQ < aL
+			and am.Inside(aP, aB)
+			and math.abs(aP.Y - aC) < at
+			and aN.End - aH > aQ / aG
+			and am.Room(aF, aP, aD) >= ao
 		then
-			aH, aI, aJ, aK = aO, aL, aM.Bucket1, aP
+			aI, aJ, aK, aL = aP, aM, aN.Bucket1, aQ
 		end
 	end
-	return aH, aI, aJ
-end
-
-local function aA(aB)
-return {
-		X = aB.X + (math.random() * 2 - 1) * aB.HalfX * 0.9,
-		Z = aB.Z + (math.random() * 2 - 1) * aB.HalfZ * 0.9,
-	}
+	return aI, aJ, aK
 end
 
 local function aB(aC)
-local aD = ay(aC.Center, aC.Size)
-	local aE = os.clock()
-	local aF= {}
+return {
+		X = aC.X + (math.random() * 2 - 1) * aC.HalfX * 0.9,
+		Z = aC.Z + (math.random() * 2 - 1) * aC.HalfZ * 0.9,
+	}
+end
 
-local aG, aH, aI = aE, aE, aE
-	local aJ = 0
-	local aL ,aK= false
-	local aM = 0
-	local aN = 1
-	local aO
-local aP = aC.Tunnel
-	local aQ = aP == nil
+local function aC(aD)
+local aE = az(aD.Center, aD.Size)
+	local aF = os.clock()
+	local aG= {}
 
-while os.clock() - aE < aC.MaxSeconds do
-		local aR, aS = ac.Humanoid, ac.Root
-		local aT = os.clock()
+local aH, aI, aJ = aF, aF, aF
+	local aK = 0
+	local aM ,aL= false
+	local aN = 0
+	local aO = 1
+	local aP
+local aQ = aD.Tunnel
+	local aR = aQ == nil
 
-if aR.Health <= 0 then
+while os.clock() - aF < aD.MaxSeconds do
+		local aS, aT = ac.Humanoid, ac.Root
+		local aU = os.clock()
+
+if aS.Health <= 0 then
 			ah.CharacterAdded:Wait()
 			task.wait(1)
 			return "died"
 		elseif au() then
-			aR:Move(Vector3.zero, false)
+			aS:Move(Vector3.zero, false)
 			return "cancelled"
 		end
 
-if aT - aI > 0.25 then
-			aI = aT
-			if aC.Done() then
-				aR:Move(Vector3.zero, false)
+if aU - aJ > 0.25 then
+			aJ = aU
+			if aD.Done() then
+				aS:Move(Vector3.zero, false)
 				return "done"
 			end
 		end
 
-local aU = aS.Position
+local aV = aT.Position
 		if
-			math.abs(aU.X - aD.X) < aD.HalfX + 40
-			and math.abs(aU.Z - aD.Z) < aD.HalfZ + 40
-			and math.abs(aU.Y - aC.Center.Y) < 45
+			math.abs(aV.X - aE.X) < aE.HalfX + 40
+			and math.abs(aV.Z - aE.Z) < aE.HalfZ + 40
+			and math.abs(aV.Y - aD.Center.Y) < 45
 		then
-			aH = aT
-		elseif aT - aH > 2 then
+			aI = aU
+		elseif aU - aI > 2 then
 			return "outside"
 		end
 
-local aV = aC.Threats()
-		local aW = if aV[1] then aV[1].Root.Position else nil
-		local aX= {}
+local aW = aD.Threats()
+		local aX = if aW[1] then aW[1].Root.Position else nil
+		local aY= {}
 
-for aY, aZ in aV do
-			local b = aZ.Root.Position
-			local c = b + aZ.Root.AssemblyLinearVelocity * an
-			table.insert(aX, { X = b.X, Z = b.Z, R = aZ.Keep })
-			if (c - b).Magnitude > 2 then
-				table.insert(aX, { X = c.X, Z = c.Z, R = aZ.Keep })
+for aZ, b in aW do
+			local c = b.Root.Position
+			local d = c + b.Root.AssemblyLinearVelocity * an
+			table.insert(aY, { X = c.X, Z = c.Z, R = b.Keep })
+			if (d - c).Magnitude > 2 then
+				table.insert(aY, { X = d.X, Z = d.Z, R = b.Keep })
 			end
 		end
-		for aY, aZ in ai.Avoid do
-			local b = if typeof(aY) == "Vector3" then aY else aY.Position
-			if math.abs(b.Y - aU.Y) < 20 then
-				table.insert(aX, { X = b.X, Z = b.Z, R = aZ or 0 })
+		for aZ, b in ai.Avoid do
+			local c = if typeof(aZ) == "Vector3" then aZ else aZ.Position
+			if math.abs(c.Y - aV.Y) < 20 then
+				table.insert(aY, { X = c.X, Z = c.Z, R = b or 0 })
 			end
 		end
 
-if aW then
-			aG = aT
-			if aT - aJ > aq then
-				aJ = aT
-				ax(aC.Material, aC.Oil)
+if aX then
+			aH = aU
+			if aU - aK > aq then
+				aK = aU
+				ay(aD.Material, aD.Oil)
 			end
-		elseif aT - aG > aC.EmptySeconds then
-			aR:Move(Vector3.zero, false)
+		elseif aU - aH > aD.EmptySeconds then
+			aS:Move(Vector3.zero, false)
 			return "empty"
 		end
 
-local aY = if aW then math.sqrt((aW.X - aU.X) ^ 2 + (aW.Z - aU.Z) ^ 2) else 0
-		local aZ = am.Room(aU, aU, aX) < 0
+local aZ = if aX then math.sqrt((aX.X - aV.X) ^ 2 + (aX.Z - aV.Z) ^ 2) else 0
+		local b = am.Room(aV, aV, aY) < 0
 
-if aK and (aT > aM or not am.Good(aU, aK, aX)) then
-			if aO then
+if aL and (aU > aN or not am.Good(aV, aL, aY)) then
+			if aP then
 
-aF[aO] = true
+aG[aP] = true
 			end
-			aK, aL, aO = nil, false, nil
+			aL, aM, aP = nil, false, nil
 		end
 
-local b
-if aP then
-			local c = if aV[1] then aV[1].Keep else aC.Reach
-			b = am.Pass(aU, aW or aP, aD, c, not aQ)
-			if not b or aT - aE > as then
-				aQ = true
+local c
+if aQ then
+			local d = if aW[1] then aW[1].Keep else aD.Reach
+			c = am.Pass(aV, aX or aQ, aE, d, not aR)
+			if not c or aU - aF > as then
+				aR = true
 			end
-			if not aW and aQ then
-				b = nil
+			if not aX and aR then
+				c = nil
 			end
 		end
 
-if b then
-			aK, aL, aO = b, false, nil
-			aM = 0
-		elseif aZ and not aL then
-			aK = am.Escape(aU, aX, aD, aW, aC.Reach)
-			aM = aT + 2
-			aL, aO = true, nil
-		elseif not aK then
-			if aW and aY > aC.Reach then
-				local c = (aY - aC.Reach + 3) / aY
-				local d = am.Clamp({ X = aU.X + (aW.X - aU.X) * c, Z = aU.Z + (aW.Z - aU.Z) * c }, aD)
-				if am.Good(aU, d, aX) then
-					aK = d
-					aM = aT + 0.3
+if c then
+			aL, aM, aP = c, false, nil
+			aN = 0
+		elseif b and not aM then
+			aL = am.Escape(aV, aY, aE, aX, aD.Reach)
+			aN = aU + 2
+			aM, aP = true, nil
+		elseif not aL then
+			if aX and aZ > aD.Reach then
+				local d = (aZ - aD.Reach + 3) / aZ
+				local e = am.Clamp({ X = aV.X + (aX.X - aV.X) * d, Z = aV.Z + (aX.Z - aV.Z) * d }, aE)
+				if am.Good(aV, e, aY) then
+					aL = e
+					aN = aU + 0.3
 				end
 			end
 
-if not aK then
-				local c, d = az(aD, aU.Y, aX, aF)
-				if c and d then
-					aK = c
-					aM = aT + ap
-					aO = d
+if not aL then
+				local d, e = aA(aE, aV.Y, aY, aG)
+				if d and e then
+					aL = d
+					aN = aU + ap
+					aP = e
 				end
 			end
 
-if not aK and aW and not aC.Roam then
-				local c = math.min(aY, aC.Reach - 2)
-				for d = 1, 2 do
-					local e = am.Circle(aU, aW, c, aN, aD)
-					if e and am.Good(aU, e, aX) then
-						aK = e
-						aM = aT + 0.3
+if not aL and aX and not aD.Roam then
+				local d = math.min(aZ, aD.Reach - 2)
+				for e = 1, 2 do
+					local f = am.Circle(aV, aX, d, aO, aE)
+					if f and am.Good(aV, f, aY) then
+						aL = f
+						aN = aU + 0.3
 						break
 					end
-					aN = -aN
+					aO = -aO
 				end
 			end
 
-local c = aC.Wake
-			if not aK and c and not aW and aT - aG > ar then
-				if am.Room(c, c, { { X = aU.X, Z = aU.Z, R = 3 } }) > 0 then
-					aK = c
-					aM = aT + 0.5
+local d = aD.Wake
+			if not aL and d and not aX and aU - aH > ar then
+				if am.Room(d, d, { { X = aV.X, Z = aV.Z, R = 3 } }) > 0 then
+					aL = d
+					aN = aU + 0.5
 				end
 			end
 
-if not aK and aC.Roam then
-				local d = aA(aD)
-				if am.Good(aU, d, aX) then
-					aK = d
-					aM = aT + 1.5
+if not aL and aD.Roam then
+				local e = aB(aE)
+				if am.Good(aV, e, aY) then
+					aL = e
+					aN = aU + 1.5
 				end
 			end
-		elseif aO and not ai.TokensIdMap[aO] then
-			aK, aO = nil, nil
+		elseif aP and not ai.TokensIdMap[aP] then
+			aL, aP = nil, nil
 		end
 
-if aK then
-			local c = Vector3.new(aK.X - aU.X, 0, aK.Z - aU.Z)
-			aR:Move(if c.Magnitude > 0.5 then c.Unit else Vector3.zero, false)
+if aL then
+			local d = Vector3.new(aL.X - aV.X, 0, aL.Z - aV.Z)
+			aS:Move(if d.Magnitude > 0.5 then d.Unit else Vector3.zero, false)
 		else
-			aR:Move(Vector3.zero, false)
+			aS:Move(Vector3.zero, false)
 		end
 		ag.PreRender:Wait()
 	end
@@ -62012,13 +62048,13 @@ ac.Humanoid:Move(Vector3.zero, false)
 	return "timeout"
 end
 
-local function aC(aD, aE, aF, aG)
-local aH = ay(aD, aE)
-	local aI= {}
-	local aJ = os.clock()
-	local aK = aJ
+local function aD(aE, aF, aG, aH)
+local aI = az(aE, aF)
+	local aJ= {}
+	local aK = os.clock()
+	local aL = aK
 
-while os.clock() - aJ < aF do
+while os.clock() - aK < aG do
 		if ac.Humanoid.Health <= 0 then
 			ah.CharacterAdded:Wait()
 			task.wait(1)
@@ -62027,16 +62063,16 @@ while os.clock() - aJ < aF do
 			return false
 		end
 
-local aL, aM, aN = az(aH, ac.Root.Position.Y, {}, aI)
-		if aL and aM then
-			aK = os.clock()
+local aM, aN, aO = aA(aI, ac.Root.Position.Y, {}, aJ)
+		if aM and aN then
+			aL = os.clock()
 
 ad.Cancelled2 = nil
-			ak(aL, 4, aN, aM, true)
+			ak(aM, 4, aO, aN, true)
 			if not ad.Cancelled2 then
-				aI[aM] = true
+				aJ[aN] = true
 			end
-		elseif os.clock() - aK > aG then
+		elseif os.clock() - aL > aH then
 			break
 		end
 		ag.Heartbeat:Wait()
@@ -62045,12 +62081,13 @@ ad.Cancelled2 = nil
 end
 
 return {
-	Run = aB,
-	Collect = aC,
+	Run = aC,
+	Collect = aD,
 	FindMonster = av,
-	RootOf = aw,
+	RootOf = ax,
+	IsAlive = aw,
 	Stopped = au,
-	UseMaterials = ax,
+	UseMaterials = ay,
 }
 end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local function aa()
 local ab = a.f()
@@ -62433,7 +62470,7 @@ local ax = 10
 local ay = 240
 local az = 600
 
-local aA = Vector3.new(403, 6, -46)
+local aA = Vector3.new(345, 6, -45)
 
 local aB= {
 	{
@@ -62443,8 +62480,9 @@ Name = "Tunnel Bear",
 		Spawner = "TunnelBear",
 
 Enter = Vector3.new(284, 6, -46),
-		Center = Vector3.new(635, 6, -49),
-		Size = Vector3.new(710, 0, 16),
+
+Center = Vector3.new(646, 6, -48.7),
+		Size = Vector3.new(732, 0, 22),
 		Keep = 28,
 		Reach = 45,
 		MaxSeconds = 170,
@@ -62533,124 +62571,114 @@ if not aM then
 end
 
 local function aI(aJ)
-local aK = aJ.Size / 2
-	local aL, aM, aN = aJ.CFrame.RightVector, aJ.CFrame.UpVector, aJ.CFrame.LookVector
-	return math.abs(aL.X) * aK.X + math.abs(aM.X) * aK.Y + math.abs(aN.X) * aK.Z,
-		math.abs(aL.Z) * aK.X + math.abs(aM.Z) * aK.Y + math.abs(aN.Z) * aK.Z
+local aK, aL = aJ.Center, aJ.Size
+	local aM = aK.X - aL.X / 2
+	local aN = aK.X + aL.X / 2
+
+local aO = workspace:FindFirstChild"Decorations"
+local aP = if aO then aO:FindFirstChild"TrapTunnel"else nil
+	local aQ = if aP then aP:FindFirstChild"BackWall"else nil
+	if aQ and aQ:IsA"BasePart"and aQ.Position.X > aM + 200 then
+		aN = aQ.Position.X - aQ.Size.X / 2 - 2
+	end
+	return Vector3.new((aM + aN) / 2, aK.Y, aK.Z), Vector3.new(aN - aM, 0, aL.Z)
 end
 
 local function aJ(aK)
-local aL = workspace:FindFirstChild"Decorations"
-local aM = if aL then aL:FindFirstChild"TrapTunnel"else nil
-	local aN = if aM then aM:FindFirstChild"FrontWall"else nil
-	local aO = if aM then aM:FindFirstChild"BackWall"else nil
-	local aP = if aM then aM:FindFirstChild"Floor"else nil
+	local aL = af.Console
+local aM = os.clock()
 
-local aQ, aR = aK.Center, aK.Size
-	local aS, aT = aQ.X - aR.X / 2, aQ.X + aR.X / 2
-	local aU, aV = aQ.Z, aR.Z / 2
-
-if aN and aO and aN:IsA"BasePart"and aO:IsA"BasePart"then
-		local aW, aX = aN.Position.X, aO.Position.X
-		if aW < aK.Enter.X and aX > aK.Enter.X + 200 then
-			aS, aT = aW + aI(aN) + 2, aX - aI(aO) - 2
-		end
-	end
-	if aP and aP:IsA"BasePart"then
-local aW, aX =aI(aP)
-		if math.abs(aP.Position.Z - aU) < 20 and aX > 6 and aX < 40 then
-			aU, aV = aP.Position.Z, aX - 2
-		end
-	end
-	return Vector3.new((aS + aT) / 2, aQ.Y, aU), Vector3.new(aT - aS, 0, aV * 2)
-end
-
-local function aK(aL)
-	local aM = af.Console
-local aN = os.clock()
-
-local function aO(aP)
-		aC[aL.Name] = os.clock() + aP
+local function aN(aO)
+		aC[aK.Name] = os.clock() + aO
 	end
 
-local function aP()
-return ai.IsMobReady(aL.Spawner)
+local function aO()
+return ai.IsMobReady(aK.Spawner)
 	end
 
 if
-		(af.Root.Position - aL.Enter).Magnitude > 9
-		and not an(af.Root.Position, aL.Enter, ae.cannon, ae.jump_shortcuts)
+		(af.Root.Position - aK.Enter).Magnitude > 9
+		and not an(af.Root.Position, aK.Enter, ae.cannon, ae.jump_shortcuts)
 	then
-		aM.Warn("No path to", aL.Name)
-		aO(av)
+		aL.Warn("No path to", aK.Name)
+		aN(av)
 		return
 	end
 
-ac.Find({ "Mob" }, { aL.Name })
-	aM.Status(nil, "Going to", aL.Name)
-	if aL.Field then
-		al.Set(aL.Field)
+ac.Find({ "Mob" }, { aK.Name })
+	aL.Status(nil, "Going to", aK.Name)
+	if aK.Field then
+		al.Set(aK.Field)
 	end
 
-if not am.Move(aL.Enter, aL.Name) then
+if not am.Move(aK.Enter, aK.Name) then
 		if af.Humanoid.Health <= 0 then
-			aO(at)
+			aN(at)
 		elseif not ag.Cancelled then
-			aO(au)
+			aN(au)
 		end
 		return
 	end
 
-aM.Status(nil, "Killing", aL.Name)
-	local aQ, aR = aL.Center, aL.Size
-	local aT ,aS= aL.Wake
-	if aL.Tunnel then
-		aQ, aR = aJ(aL)
-		local aU = workspace:FindFirstChild"MonsterSpawners"
-local aV = if aU then aU:FindFirstChild(aL.Spawner) else nil
-		aS = if aV and aV:IsA"BasePart"then aV.Position else aA
-		aT = aS + Vector3.new(aL.Keep + 5, 0, 0)
+aL.Status(nil, "Killing", aK.Name)
+	local aP, aQ = aK.Center, aK.Size
+	local aS ,aR= aK.Wake
+	if aK.Tunnel then
+		aP, aQ = aI(aK)
+		local aT = workspace:FindFirstChild"MonsterSpawners"
+local aU = if aT then aT:FindFirstChild(aK.Spawner) else nil
+		aR = if aU and aU:IsA"BasePart"then aU.Position else aA
+		aS = aR + Vector3.new(aK.Keep + 5, 0, 0)
 	end
 
-local aU = ap.Run{
-		Center = aQ,
-		Size = aR,
-		Tunnel = aS,
+local aT
+local function aU()
+aT = ap.FindMonster(aK.Name) or aT
+		if aT and not ap.IsAlive(aT) then
+			aT = nil
+		end
+		return aT
+	end
+
+local aV = ap.Run{
+		Center = aP,
+		Size = aQ,
+		Tunnel = aR,
 		Threats = function()
-			local aU = ap.RootOf(ap.FindMonster(aL.Name))
-			return if aU then { { Root = aU, Keep = aL.Keep } } else {}
+			local aV = ap.RootOf(aU())
+			return if aV then { { Root = aV, Keep = aK.Keep } } else {}
 		end,
-		Reach = aL.Reach,
+		Reach = aK.Reach,
 		Done = function()
-			return not aP() and not ap.FindMonster(aL.Name)
+			return not aO() and not aU()
 		end,
-		MaxSeconds = aL.MaxSeconds,
+		MaxSeconds = aK.MaxSeconds,
 		EmptySeconds = 15,
-		Wake = aT,
-		Material = aL.Name,
-		Oil = aL.Oil ~= nil and (ae )[aL.Oil] == true,
+		Wake = aS,
+		Material = aK.Name,
+		Oil = aK.Oil ~= nil and (ae )[aK.Oil] == true,
 	}
 
-if aU == "died" then
+if aV == "died" then
 
-aM.Warn("Died to", aL.Name)
-		aO(at)
-	elseif aU == "done" then
-		aM.Log("Killed", aL.Name, "in", math.floor(os.clock() - aN), "seconds")
-		if aL.Field then
-			aq(aL.Field, 40, 4)
+aL.Warn("Died to", aK.Name)
+		aN(at)
+	elseif aV == "done" then
+		aL.Log("Killed", aK.Name, "in", math.floor(os.clock() - aM), "seconds")
+		if aK.Field then
+			aq(aK.Field, 40, 4)
 		else
-			ap.Collect(aQ, aR + Vector3.new(6, 0, 6), 40, 4)
+			ap.Collect(aP, aQ + Vector3.new(6, 0, 6), 40, 4)
 		end
-	elseif aU == "timeout" then
-		aM.Warn(aL.Name, "takes too long, trying again later")
-		aO(aw)
-	elseif aU ~= "cancelled" then
-		aM.Warn(aL.Name, "did not come")
-		aO(au)
+	elseif aV == "timeout" then
+		aL.Warn(aK.Name, "takes too long, trying again later")
+		aN(aw)
+	elseif aV ~= "cancelled" then
+		aL.Warn(aK.Name, "did not come")
+		aN(au)
 	end
 
-if aL.Trap and aU ~= "died" and not ap.Stopped() and af.Humanoid.Health > 0 then
+if aK.Trap and aV ~= "died" and not ap.Stopped() and af.Humanoid.Health > 0 then
 		af.Humanoid.Health = 0
 		ah.CharacterAdded:Wait()
 		task.wait(1)
@@ -62658,35 +62686,35 @@ if aL.Trap and aU ~= "died" and not ap.Stopped() and af.Humanoid.Health > 0 then
 end
 
 ab.Add("bosses", function()
-	local aL = os.clock()
-	if aL < aD then
+	local aK = os.clock()
+	if aK < aD then
 		return true
 	end
-	aD = aL + as
+	aD = aK + as
 
 if ai.IsRbcRound() then
 		return true
 	end
 
-for aM, aN in aB do
+for aL, aM in aB do
 		if
-			(aC[aN.Name] or 0) > aL
-			or not aF(aN)
-			or aN.Field and not al.FieldNames[aN.Field]
-			or not ai.IsMobReady(aN.Spawner)
+			(aC[aM.Name] or 0) > aK
+			or not aF(aM)
+			or aM.Field and not al.FieldNames[aM.Field]
+			or not ai.IsMobReady(aM.Spawner)
 		then
 			continue
 		end
 
-if aN.BabyLove and ae.baby_love and aG() < ax then
-			if not ae.baby_love_farm or aL < aE then
+if aM.BabyLove and ae.baby_love and aG() < ax then
+			if not ae.baby_love_farm or aK < aE then
 
-aD = aL + 0.5
+aD = aK + 0.5
 				continue
 			end
 
-local aO = aH(aN)
-			if not aO then
+local aN = aH(aM)
+			if not aN then
 				return false
 			elseif aG() < ax then
 				aE = os.clock() + az
@@ -62694,26 +62722,26 @@ local aO = aH(aN)
 			end
 		end
 
-aK(aN)
+aJ(aM)
 		aD = 0
 		return false
 	end
 	return true
 end, nil, { "Passive" })
 
-local function aL()
+local function aK()
 	aD, aE = 0, 0
 	table.clear(aC)
 
-local aM = ae.tunnel_bear or ae.king_beetle or ae.crab or ar.Possible()
-	ab.Cancel("bosses", aM, af.Task1, "Cancelled", true)
+local aL = ae.tunnel_bear or ae.king_beetle or ae.crab or ar.Possible()
+	ab.Cancel("bosses", aL, af.Task1, "Cancelled", true)
 end
 
-aL()
-for aM, aN in { "tunnel_bear", "king_beetle", "crab", "baby_love", "baby_love_farm" } do
-	ad.OnChange(aN, aL)
+aK()
+for aL, aM in { "tunnel_bear", "king_beetle", "crab", "baby_love", "baby_love_farm" } do
+	ad.OnChange(aM, aK)
 end
-ar.OnToggle(aL)
+ar.OnToggle(aK)
 
 return nil
 end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local function aa()

@@ -46334,58 +46334,36 @@ local ak, al = false, nil
 task.spawn(function()
 		ak, al = pcall(function()
 			setthreadidentity(8)
-
-if aj() == false then error("refused by Roblox", 0) end
+			aj()
 		end)
 	end)
 	return ak, if ak then nil else tostring(al)
 end
 
-local function aj()
-return (game ):GetService"LinkingService"
+local function aj(ak)
+local al
+local am, an = ai(function()
+		local am = ((game ):GetService"ExperienceService")
+al = am:LaunchExperience{ placeId = ac, linkCode = ak }
+end)
+
+return am, if am and type(al) ~= "string" then "the executor swallowed it" else an
 end
 
-local function ak(al)
-return `roblox://placeId={ac}&linkCode={al}`
-end
-
-local function al(am)
-local an
-local ao, ap = ai(function()
-local ao = ((game ):GetService"ExperienceService")
-an = ao:LaunchExperience{ placeId = ac, linkCode = am }
-return nil
-	end)
-
-return ao, if ao and type(an) ~= "string" then "the executor swallowed it" else ap
-end
-
-local function am(an)
+local function ak()
 return ai(function()
-aj():DetectUrl(ak(an))
-		return nil
+		(game ):Shutdown()
 	end)
 end
 
-local function an(ao)
-return ai(function()
-return aj():OpenUrl(ak(ao))
-	end)
-end
-
-local function ao(ap)
-return `https://www.roblox.com/games/{ac}?privateServerLinkCode={ap}`
-end
-
-local function ap()
-local aq
+local function al()
+local am
 ai(function()
-aq = (ab ):GetPlatform()
-		return nil
+		am = (ab ):GetPlatform()
 	end)
 
-if aq then
-		return aq == Enum.Platform.Android or aq == Enum.Platform.IOS
+if am then
+		return am == Enum.Platform.Android or am == Enum.Platform.IOS
 	end
 	return ab.TouchEnabled and not ab.KeyboardEnabled
 end
@@ -46396,11 +46374,9 @@ return {
 	GetLink = af,
 	SetLink = ag,
 	HasLink = ah,
-	Launch = al,
-	DetectLink = am,
-	OpenLink = an,
-	GetWebLink = ao,
-	IsPhone = ap,
+	Launch = aj,
+	Leave = ak,
+	IsPhone = al,
 }
 end a.bs=function()local ab=a.cache.bs if not ab then ab={c=aa()}a.cache.bs=ab end return ab.c end end do local function aa()
 local ab = a.e()
@@ -46415,16 +46391,21 @@ local ah = ae.TeleportService
 local ai = 60
 
 local aj = 12
+
 local ak = 3
-local al = 524
 
-local am = "https://raw.githubusercontent.com/nem1k9/atlasbss/loader/atlas.luau"
+local al = "https://raw.githubusercontent.com/nem1k9/atlasbss/loader/README.md"
+local am = 60
+local an = 3
+local ao = 524
 
-local an = "atlas/_rejoin_url.txt"
+local ap = "https://raw.githubusercontent.com/nem1k9/atlasbss/loader/atlas.luau"
 
-local ao = "atlas.luau"
+local aq = "atlas/_rejoin_url.txt"
 
-local ap = [[
+local ar = "atlas.luau"
+
+local b = [[
 for _ = 1, 5 do
 	local ok, code = pcall(function()
 		local file, url = %q, %q
@@ -46439,7 +46420,7 @@ local run = ok and loadstring(code)
 end
 ]]
 
-local aq = [[
+local c = [[
 local source, tries, no_permission, loader, place, link = %q, %d, %d, %q, %d, %q
 local gui = game:GetService("GuiService")
 local queue = queue_on_teleport or queueonteleport
@@ -46466,118 +46447,127 @@ queue(loader)
 end
 ]]
 
-local ar= {
+local d= {
 	[264] = true,
 	[268] = true,
 	[273] = true,
 }
 
-local function b(c)
-local d, e = pcall(function()
+local function e(f)
+local g, h = pcall(function()
 		return (ag ):GetErrorCode().Value
 	end)
 
-return d and e >= 256 and e < 512 and (c == true or not ar[e])
+return g and h >= 256 and h < 512 and (f == true or not d[h])
 end
-
-local function c()
-local d, e = pcall(function()
-		return if isfile(an) then readfile(an) else ""
-	end)
-	return if d then e else ""
-end
-
-local function d(e)
-local f = e:match"https://[^%s\"']+"
-if not f and e:find"%S"then
-		return false, `The script URL must start with https://, or put {ao} in the workspace folder`
-	end
-
-local g, h = pcall(writefile, an, f or "")
-	return g, if g then nil else tostring(h)
-end
-
-local e = false
 
 local function f()
-return ap:format(ao, c(), am)
+local g, h = pcall(function()
+		return if isfile(aq) then readfile(aq) else ""
+	end)
+	return if g then h else ""
 end
 
-local function g()
-	local h = queue_on_teleport or queueonteleport
-	if h and not e then
-		e = true
-		h(f())
+local function g(h)
+local i = h:match"https://[^%s\"']+"
+if not i and h:find"%S"then
+		return false, `The script URL must start with https://, or put {ar} in the workspace folder`
+	end
+
+local j, k = pcall(writefile, aq, i or "")
+	return j, if j then nil else tostring(k)
+end
+
+local h = false
+
+local function i()
+return b:format(ar, f(), ap)
+end
+
+local function j()
+	local k = queue_on_teleport or queueonteleport
+	if k and not h then
+		h = true
+		k(i())
 	end
 end
 
-local h
-local i = false
+local k
+local l = false
 
-local function j(k)
-	local l = queue_on_teleport or queueonteleport
-	if l and h ~= k then
-		h = k
-		l(aq:format(aq, ak, al, f(), ad.PlaceId, k))
+local function m(n)
+	local o = queue_on_teleport or queueonteleport
+	if o and k ~= n then
+		k = n
+		o(c:format(c, an, ao, i(), ad.PlaceId, n))
 	end
 end
 
-local function k(l, m)
-local n= {
-		{ Name = "join", Run = ad.Launch },
-	}
-	if ad.IsPhone() then
-		table.insert(n, { Name = "app link", Run = ad.DetectLink })
-		table.insert(n, { Name = "phone link", Run = ad.OpenLink })
+local function n(o, p)
+local q, r = ad.Launch(o)
+	if not q then
+		return `Your executor can't join private servers: {r or "failed"}`
 	end
 
-local o = {}
-	for p, q in n do
-		if m then
-			m(`Way {p} of {#n}: {q.Name}, up to {aj} seconds`)
-		end
+pcall(j)
+	pcall(m, o)
 
-local r, s = q.Run(l)
-		if r then
-			pcall(g)
-			pcall(j, l)
-
-task.wait(aj)
-		end
-
-local t = string.gsub(s or "failed", l, "***")
-		table.insert(o, `{q.Name}: {if not r then t elseif s then `no reaction, {t}` else "no reaction"}`)
+if r or not ad.IsPhone() then
+		task.wait(aj)
+		return `Roblox didn't join: {r or "no reaction"}`
 	end
-	return table.concat(o, "\n")
+
+if p then p"Leaving the game, Roblox joins from its home screen"end
+	task.wait(ak)
+
+local s, t = ad.Leave()
+
+if s then task.wait(aj) end
+	return `Press Leave in the Roblox menu, it joins after that\n({t or "leaving had no reaction"})`
 end
 
-local function l(m)
-local n, o = ad.ParseLink(ad.GetLink())
-	if not n then
-		return o or "There is no link"
-	elseif i then
+local function o(p)
+local q, r = ad.ParseLink(ad.GetLink())
+	if not q then
+		return r or "There is no link"
+	elseif l then
 		return "Already trying to join, wait a moment"
 	end
 
-i = true
-local p, q =pcall(k, n, m)
-	i = false
-	return `Roblox didn't join.\n{q}`
+l = true
+local s, t =pcall(n, q, p)
+	l = false
+
+local u = string.gsub(q, "%-", "%%-")
+	return (string.gsub(tostring(t), u, "***"))
 end
 
-local function m()
-	pcall(g)
-	local n = 5
+local function p()
+for q = 1, am do
+		local r = pcall(function()
+			return game:HttpGet(`{al}?t={os.time()}`)
+		end)
+
+if r then return true end
+		task.wait(10)
+	end
+	return false
+end
+
+local function q()
+	pcall(j)
+	local r = 5
 
 if ad.HasLink() then
-		task.wait(n)
-		l()
-		n = aj
+		task.wait(r)
+
+if p() then o() end
+		r = aj
 	end
 
 while true do
-		task.wait(n)
-		n = math.min(n * 2, ai)
+		task.wait(r)
+		r = math.min(r * 2, ai)
 
 pcall(function()
 			ah:TeleportCancel()
@@ -46586,16 +46576,16 @@ pcall(function()
 	end
 end
 
-local function n()
-	if b() and not ac.Get"rejoin"then
-		ac.Add("rejoin", m)
+local function r()
+	if e() and not ac.Get"rejoin"then
+		ac.Add("rejoin", q)
 	end
 end
 
-local function o(p)
-	if p then
-		ab.Add("rejoin", ag.ErrorMessageChanged:Connect(n))
-		n()
+local function s(t)
+	if t then
+		ab.Add("rejoin", ag.ErrorMessageChanged:Connect(r))
+		r()
 	else
 		ab.Disconnect"rejoin"
 ac.Cancel"rejoin"
@@ -46603,11 +46593,11 @@ end
 end
 
 return {
-	IsDisconnected = b,
-	GetUrl = c,
-	SetUrl = d,
-	JoinPrivate = l,
-	Toggle = o,
+	IsDisconnected = e,
+	GetUrl = f,
+	SetUrl = g,
+	JoinPrivate = o,
+	Toggle = s,
 }
 end a.bt=function()local ab=a.cache.bt if not ab then ab={c=aa()}a.cache.bt=ab end return ab.c end end do local function aa()
 
@@ -48932,24 +48922,19 @@ end)
 ae("private_server_join", function()
 	local c = ac.Notify
 local d
+if aq.HasLink() then
+		d = c("Private Server", "Joining, this can take a moment", { Duration = 15 })
+	end
 
 task.spawn(function()
-		local e = false
-		local f = ap.JoinPrivate(function(f)
-			e = true
+		local e = ap.JoinPrivate(function(e)
 
 if d then d() end
-			d = c("Private Server", f, { Duration = 15 })
+			d = c("Private Server", e, { Duration = 15 })
 		end)
 
 if d then d() end
-
-local g = aq.ParseLink(aq.GetLink())
-		if e and g and aq.IsPhone() and pcall(setclipboard, aq.GetWebLink(g)) then
-			f ..= "\nThe link is copied, open it in the browser of the phone"
-		end
-
-c("Private Server", f, { Type = "error", Persistent = e })
+		c("Private Server", e, { Type = "error", Duration = 60 })
 	end)
 end)
 

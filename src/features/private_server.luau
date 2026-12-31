@@ -9,11 +9,21 @@ type ExperienceService = {
 	LaunchExperience: (self: ExperienceService, params: { [string]: string | number }) -> string?,
 }
 
---- Returns the link code, or why there is none
-const function ParseLink(text: string): (string?, string?)
-	const code = text:match("[?&]privateServerLinkCode=([%w_%-]+)")
-		or text:match("[?&]linkCode=([%w_%-]+)")
-		or text:match("^%s*(%d+)%s*$")
+--- Returns the link code, or why there is none.
+--- `old`: The code to replace, pasting without clearing the text box leaves the old link next to the new one
+const function ParseLink(text: string, old: string?): (string?, string?)
+	local code: string? = nil
+
+	--links can touch each other, the start of the next one would become a part of the code
+	for part in text:gsub("%a+://", " %0"):gmatch("%S+") do
+		const found = part:match("[?&]privateServerLinkCode=([%w_%-]+)")
+			or part:match("[?&]linkCode=([%w_%-]+)")
+			or part:match("^%d+$")
+
+		if found and (not code or found ~= old) then
+			code = found
+		end
+	end
 
 	if code then
 		return code, nil
@@ -32,13 +42,15 @@ end
 
 --- An empty link removes the saved one
 const function SetLink(text: string): (boolean, string?)
-	const link = text:match("^%s*(.-)%s*$") or ""
+	local link = ""
 
-	if link ~= "" then
-		const code, reason = ParseLink(link)
+	if text:find("%S") then
+		const old = ParseLink(GetLink())
+		const code, reason = ParseLink(text, old)
 		if not code then
 			return false, reason
 		end
+		link = `https://www.roblox.com/games/{PLACE_ID}?privateServerLinkCode={code}`
 	end
 
 	const ok, err = pcall(function()
@@ -47,6 +59,12 @@ const function SetLink(text: string): (boolean, string?)
 		writefile(LINK_PATH, link)
 	end)
 	return ok, if ok then nil else tostring(err)
+end
+
+--- Enough to compare it with the real link, the text box is too small to show all of it
+const function GetEnding(): string?
+	const code = ParseLink(GetLink())
+	return if code then code:sub(-4) else nil
 end
 
 const function HasLink(): boolean
@@ -103,6 +121,7 @@ return {
 	GetLink = GetLink,
 	SetLink = SetLink,
 	HasLink = HasLink,
+	GetEnding = GetEnding,
 	Launch = Launch,
 	Leave = Leave,
 	IsPhone = IsPhone,

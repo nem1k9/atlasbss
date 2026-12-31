@@ -43,18 +43,22 @@ Config.Set("private_server_link", PrivateServer.GetLink(), true)
 OnChange("private_server_link", function(value)
 	const ok, err = PrivateServer.SetLink(tostring(value))
 	Config.Set("private_server_link", PrivateServer.GetLink(), true)
+	const notify = assert(State.Notify)
+	const ending = PrivateServer.GetEnding()
 
 	if not ok then
-		const notify = assert(State.Notify)
 		notify("Private Server", err or "Failed to save the link", { Type = "error" })
+	elseif ending then
+		notify("Private Server", `Saved the link that ends with {ending}`, { Type = "success" })
 	end
 end)
 
 OnChange("private_server_join", function()
 	const notify = assert(State.Notify)
 	local dismiss: (() -> ())? = nil
-	if PrivateServer.HasLink() then
-		dismiss = notify("Private Server", "Joining, this can take a moment", { Duration = 15 })
+	const ending = PrivateServer.GetEnding()
+	if ending then
+		dismiss = notify("Private Server", `Joining with the link that ends with {ending}`, { Duration = 15 })
 	end
 
 	task.spawn(function()

@@ -8,6 +8,13 @@ export type Unlock = {
 	--- Gear from src/utils/constants/progression.luau
 	Item: string?,
 	Npc: string?,
+	--- At least `Count` bees of these types together
+	Types: { string }?,
+	Count: number?,
+	--- A passive of the star amulet
+	Passive: string?,
+	--- Only for this kind of route
+	Color: string?,
 
 	--- Only while this setting is on, it stays pending until then
 	Requires: string?,
@@ -15,7 +22,17 @@ export type Unlock = {
 	On: { string }?,
 	--- Things to select in a dropdown
 	Select: { [string]: string }?,
+	--- Other values to set
+	Set: { [string]: string }?,
+
+	--- Turned on once even if the account had it before
+	Always: boolean?,
+	--- The version of the list that added it. Accounts that already have it only remember it
+	Since: number?,
 }
+
+--- Has to go up when unlocks are added
+const VERSION = 2
 
 const GROUPS = {
 	"Beesmas Toys",
@@ -27,6 +44,9 @@ const GROUPS = {
 	"Planters",
 	"Quests",
 	"Bosses",
+	"Mobs",
+	"Sprouts And Events",
+	"Bee Abilities",
 }
 
 const list: { Unlock } = {
@@ -74,14 +94,86 @@ const list: { Unlock } = {
 		On = { "memorymatch_extreme" },
 	},
 
-	{ Group = "Gear", Name = "Red Cannon", Toy = "Red Cannon", On = { "cannon" } },
-	{ Group = "Gear", Name = "Glider", Item = "Glider", On = { "glider" } },
+	{ Group = "Gear", Name = "Red Cannon", Toy = "Red Cannon", On = { "cannon" }, Always = true },
+	{ Group = "Gear", Name = "Glider", Item = "Glider", On = { "glider" }, Always = true },
 	{ Group = "Gear", Name = "Honey Mask", Item = "Honey Mask", On = { "convert_honey_mask" } },
+
+	--what the honey mask is changed back to
+	{
+		Group = "Gear",
+		Name = "Diamond Mask",
+		Item = "Diamond Mask",
+		Color = "Blue",
+		Set = { convert_default_mask = "Diamond Mask" },
+		Since = 2,
+	},
+	{
+		Group = "Gear",
+		Name = "Demon Mask",
+		Item = "Demon Mask",
+		Color = "Red",
+		Set = { convert_default_mask = "Demon Mask" },
+		Since = 2,
+	},
+	{
+		Group = "Gear",
+		Name = "Gummy Mask",
+		Item = "Gummy Mask",
+		Color = "White",
+		Set = { convert_default_mask = "Gummy Mask" },
+		Since = 2,
+	},
+	{ Group = "Gear", Name = "Petal Wand", Item = "Petal Wand", On = { "petals" }, Since = 2 },
+	{
+		Group = "Gear",
+		Name = "Coconut Canister",
+		Item = "Coconut Canister",
+		On = { "coconuts", "showers" },
+		Since = 2,
+	},
+
+	{ Group = "Mobs", Name = "Ladybugs", Bees = 5, On = { "ladybug" }, Since = 2 },
+	{ Group = "Mobs", Name = "Rhino Beetles", Bees = 5, On = { "beetle" }, Since = 2 },
+	{ Group = "Mobs", Name = "Spider", Bees = 10, On = { "spider" }, Since = 2 },
+	{ Group = "Mobs", Name = "Mantises", Bees = 15, On = { "mantis" }, Since = 2 },
+	{ Group = "Mobs", Name = "Scorpions", Bees = 20, On = { "scorpion" }, Since = 2 },
+	{ Group = "Mobs", Name = "Werewolf", Bees = 20, On = { "werewolf" }, Since = 2 },
+	{ Group = "Mobs", Name = "Vicious Bee", Bees = 25, On = { "vicious" }, Since = 2 },
+	{ Group = "Mobs", Name = "Windy Bee", Bees = 35, On = { "windy" }, Since = 2 },
+
+	{ Group = "Sprouts And Events", Name = "Sprouts", Bees = 5, On = { "sprouts_enabled" }, Since = 2 },
+	{ Group = "Sprouts And Events", Name = "Fireflies", Bees = 10, On = { "fireflies" }, Since = 2 },
+	{ Group = "Sprouts And Events", Name = "Puffshrooms", Bees = 15, On = { "puffs_enabled" }, Since = 2 },
+
+	{ Group = "Bee Abilities", Name = "Duped Tokens", Types = { "Digital" }, On = { "duped_tokens" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Fuzz Bombs", Types = { "Fuzzy" }, On = { "fuzzbombs" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Clouds", Types = { "Windy" }, On = { "clouds" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Balloons", Types = { "Buoyant" }, On = { "balloons" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Precise Crosshairs", Types = { "Precise" }, On = { "precise" }, Since = 2 },
+	--one of them is in most hives, walking to its bubbles or flames is only worth it with more
+	{
+		Group = "Bee Abilities",
+		Name = "Bubbles",
+		Types = { "Bubble", "Tadpole" },
+		Count = 2,
+		On = { "bubbles" },
+		Since = 2,
+	},
+	{ Group = "Bee Abilities", Name = "Flames", Types = { "Fire", "Demon" }, Count = 2, On = { "flames" }, Since = 2 },
+	{ Group = "Bee Abilities", Name = "Pop Star", Passive = "Pop Star", On = { "pop_star" }, Since = 2 },
+	{
+		Group = "Bee Abilities",
+		Name = "Scorching Star",
+		Passive = "Scorching Star",
+		On = { "scorching" },
+		Since = 2,
+	},
+	{ Group = "Bee Abilities", Name = "Gummy Star", Passive = "Gummy Star", On = { "gummy_star" }, Since = 2 },
 
 	--far above the bees that open their area, so that they can be killed
 	{ Group = "Bosses", Name = "King Beetle", Bees = 25, On = { "king_beetle" } },
 	{ Group = "Bosses", Name = "Tunnel Bear", Bees = 30, On = { "tunnel_bear" } },
-	{ Group = "Bosses", Name = "Mondo Chick", Bees = 35, On = { "mondo" } },
+	{ Group = "Bosses", Name = "Mondo Chick", Bees = 35, On = { "mondo", "mondo_loot" } },
 	{ Group = "Bosses", Name = "Coconut Crab", Bees = 40, On = { "crab" } },
 }
 
@@ -142,7 +234,21 @@ for _, npc in NPCS do
 	})
 end
 
+--these have their own switch, everything else is only done while Auto Toys is on
+const NOT_TOYS: { [string]: boolean? } = {
+	["Red Cannon"] = true,
+	["Snowbear"] = true,
+	["Robo Party Cake"] = true,
+	["Honey Wreath"] = true,
+}
+for _, unlock in list do
+	if unlock.Toy and unlock.On and not NOT_TOYS[unlock.Toy] then
+		table.insert(unlock.On, "toys_enabled")
+	end
+end
+
 return {
+	Version = VERSION,
 	Groups = GROUPS,
 	List = list,
 }

@@ -61,7 +61,27 @@ const function FillSlots(slots: { string }, best: { string }): { string? }
 	return result
 end
 
+const MASKS = { "Diamond Mask", "Demon Mask", "Gummy Mask", "Bubble Mask", "Fire Mask" }
+const COLOR_MASKS: { [string]: { string } } = {
+	Blue = { "Diamond Mask", "Bubble Mask" },
+	Red = { "Demon Mask", "Fire Mask" },
+	White = { "Gummy Mask" },
+}
+
+--- The best mask for the color, or any other that is owned
+const function BestMask(owned: { [string]: boolean? }, color: string): string?
+	for _, masks in { COLOR_MASKS[color] or {}, MASKS } do
+		for _, name in masks do
+			if owned[name] then
+				return name
+			end
+		end
+	end
+	return nil
+end
+
 return {
+	BestMask = BestMask,
 	BestPlanters = BestPlanters,
 	FillSlots = FillSlots,
 }

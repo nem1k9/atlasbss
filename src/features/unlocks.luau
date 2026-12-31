@@ -6,6 +6,8 @@ const Values = Config.Values
 const Services = require("@s/services")
 const HttpService = Services.HttpService
 const Player = Services.LocalPlayer
+const ReplicatedStorage = Services.ReplicatedStorage
+const Amulets = require(ReplicatedStorage.Amulets) :: any
 
 const Types = require("@s/types")
 const Remotes = require("@s/remotes")
@@ -25,9 +27,19 @@ const LEARN_SECONDS = 60
 const SAVE_PATH = `atlas/_unlocks_{Player.UserId}.json`
 
 type Saved = {
+	--- Of the list, nil is the first one
+	Version: number?,
 	--- Everything that was unlocked before, it's only turned on once so it can be turned off again
 	Known: { [string]: boolean? },
 	Planters: { [string]: boolean? },
+}
+
+type Account = {
+	Owned: { [string]: boolean? },
+	--- Bees of each type
+	Hive: { [string]: number },
+	--- What the amulets say that they do
+	Amulets: string,
 }
 
 local saved: Saved?
@@ -52,12 +64,61 @@ const function save()
 	end
 end
 
+const function count_types(data: any): { [string]: number }
+	const hive: { [string]: number } = {}
+	for _, column in data.Honeycomb or {} do
+		for _, bee in column do
+			if type(bee) == "table" and type(bee.Type) == "string" then
+				hive[bee.Type] = (hive[bee.Type] or 0) + 1
+			end
+		end
+	end
+	return hive
+end
+
+const function get_amulets_text(data: any): string
+	const texts = {}
+	for _, amulet in data.Amulets or {} do
+		if type(amulet) == "table" then
+			const ok, text = pcall(Remotes.SecureCall, Amulets.ModsDescription, ReplicatedStorage.Amulets, amulet)
+			if ok and type(text) == "string" then
+				table.insert(texts, text)
+			end
+		end
+	end
+	return table.concat(texts, "\n")
+end
+
+const function get_account(data: Types.ClientStatCache, owned: { [string]: boolean? }): Account
+	return { Owned = owned, Hive = count_types(data), Amulets = get_amulets_text(data) }
+end
+
+const function planter_color(): string
+	const route = StateConfig.prog_route
+	return if route == "Red" or route == "White" then route else "Blue"
+end
+
 const function is_unlocked(
 	unlock: Data.Unlock,
 	data: Types.ClientStatCache,
-	owned: { [string]: boolean? }
+	account: Account
 ): boolean
-	if unlock.Bees and State.Bees < unlock.Bees or unlock.Item and not owned[unlock.Item] then
+	if unlock.Color and unlock.Color ~= planter_color() then
+		return false
+	end
+	if unlock.Types then
+		local count = 0
+		for _, name in unlock.Types do
+			count += account.Hive[name] or 0
+		end
+		if count < (unlock.Count or 1) then
+			return false
+		end
+	end
+	if unlock.Passive and not string.find(account.Amulets, unlock.Passive, 1, true) then
+		return false
+	end
+	if unlock.Bees and State.Bees < unlock.Bees or unlock.Item and not account.Owned[unlock.Item] then
 		return false
 	elseif unlock.Npc and not NpcUnlocked(unlock.Npc, data) then
 		return false
@@ -81,15 +142,27 @@ const function turn_on(unlock: Data.Unlock): boolean
 			changed = Config.Set(id, new) or changed
 		end
 	end
+	for id, value in unlock.Set or {} do
+		changed = Config.Set(id, value) or changed
+	end
 	for _, id in unlock.On or {} do
 		changed = Config.Set(id, true) or changed
 	end
 	return changed
 end
 
-const function planter_color(): string
-	const route = StateConfig.prog_route
-	return if route == "Red" or route == "White" then route else "Blue"
+--- The honey mask would stay on if the mask after it isn't owned
+const function use_owned_mask(owned: { [string]: boolean? })
+	if
+		not (StateConfig.convert_honey_mask or StateConfig.convert_honey_mask_wreath)
+		or owned[StateConfig.convert_default_mask]
+	then
+		return
+	end
+	const mask = Core.BestMask(owned, planter_color())
+	if mask then
+		Config.Set("convert_default_mask", mask)
+	end
 end
 
 const function owned_planters(owned: { [string]: boolean? }): { [string]: boolean? }
@@ -203,14 +276,19 @@ const function Check()
 	const first = os.clock() < learn_until
 	const state: Saved = current or { Known = {}, Planters = {} }
 	saved = state
-	local changed = current == nil
+	const version = if current then current.Version or 1 else Data.Version
+	local changed = current == nil or version ~= Data.Version
+	state.Version = Data.Version
+	const account = get_account(data, owned)
 
 	for _, unlock in Data.List do
-		if state.Known[unlock.Name] then
+		if unlock.Always and version < 2 then
+			state.Known[unlock.Name] = nil
+		elseif state.Known[unlock.Name] then
 			continue
 		end
 
-		const ok, unlocked = pcall(is_unlocked, unlock, data, owned)
+		const ok, unlocked = pcall(is_unlocked, unlock, data, account)
 		if not ok or not unlocked then
 			continue
 		elseif not first and unlock.Requires and not Values[unlock.Requires] then
@@ -219,7 +297,8 @@ const function Check()
 
 		state.Known[unlock.Name] = true
 		changed = true
-		if not first and is_allowed(unlock.Group) and turn_on(unlock) then
+		const is_new = not first and (unlock.Since or 1) <= version
+		if (is_new or unlock.Always) and is_allowed(unlock.Group) and turn_on(unlock) then
 			announce(unlock)
 		end
 	end
@@ -239,12 +318,16 @@ const function Check()
 	if new_planters[1] and not first and is_allowed("Planters") then
 		use_best_planters(planters, new_planters)
 	end
+	if not first and is_allowed("Gear") then
+		use_owned_mask(owned)
+	end
 end
 
 --- Turns on everything the account has unlocked, for the button
 const function TurnOnAll(): { string }
 	const data = Remotes.Cache()
 	const owned = Progression.GetOwned()
+	const account = get_account(data, owned)
 	const names = {}
 
 	for _, unlock in Data.List do
@@ -252,7 +335,7 @@ const function TurnOnAll(): { string }
 			continue
 		end
 
-		const ok, unlocked = pcall(is_unlocked, unlock, data, owned)
+		const ok, unlocked = pcall(is_unlocked, unlock, data, account)
 		if ok and unlocked and turn_on(unlock) then
 			table.insert(names, unlock.Name)
 		end
@@ -262,6 +345,9 @@ const function TurnOnAll(): { string }
 	if next(planters) and is_allowed("Planters") then
 		use_best_planters(planters, {})
 		table.insert(names, "Planters")
+	end
+	if is_allowed("Gear") then
+		use_owned_mask(owned)
 	end
 	return names
 end

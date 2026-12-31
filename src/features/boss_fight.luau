@@ -18,6 +18,8 @@ const TOKEN_ROOM = 2
 const TOKEN_SECONDS = 4
 const MATERIALS_SECONDS = 1
 const WAKE_SECONDS = 3
+--running past the place where the boss comes down
+const PASS_SECONDS = 15
 --a token above or below this is on another floor
 const FLOOR_HEIGHT = 12
 
@@ -42,6 +44,8 @@ export type Fight = {
 	Wake: Vector3?,
 	--- Walks around when there is nothing to pick up, for places where the pollen matters.
 	Roam: boolean?,
+	--- For a tunnel along X: where the boss comes down. The player runs to the long side of it right away.
+	Tunnel: Vector3?,
 }
 
 export type FightResult = "done" | "cancelled" | "died" | "timeout" | "empty" | "outside"
@@ -153,6 +157,8 @@ const function Run(fight: Fight): FightResult
 	local goal_until = 0
 	local sense = 1
 	local token_id: number?
+	const tunnel = fight.Tunnel
+	local passed = tunnel == nil
 
 	while os.clock() - start < fight.MaxSeconds do
 		const humanoid, root = State.Humanoid, State.Root
@@ -227,7 +233,22 @@ const function Run(fight: Fight): FightResult
 			goal, escaping, token_id = nil, false, nil
 		end
 
-		if danger and not escaping then
+		local pass: { X: number, Z: number }?
+		if tunnel then
+			const keep = if threats[1] then threats[1].Keep else fight.Reach
+			pass = Core.Pass(me, boss or tunnel, area, keep, not passed)
+			if not pass or now - start > PASS_SECONDS then
+				passed = true
+			end
+			if not boss and passed then
+				pass = nil
+			end
+		end
+
+		if pass then
+			goal, escaping, token_id = pass, false, nil
+			goal_until = 0
+		elseif danger and not escaping then
 			goal = Core.Escape(me, hazards, area, boss, fight.Reach)
 			goal_until = now + 2
 			escaping, token_id = true, nil

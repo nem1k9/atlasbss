@@ -197,14 +197,14 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 
 		UI.Folder("Turn On When Unlocked", {
 			UI.Switch("Turn On New Features", "unlocks_enabled", false, {
-				Tooltip = "Turns on toys, planters, quests and other features once when your account unlocks them, for example after a Beesmas quest or with more bees. What you already had isn't changed, except Red Cannon, Glider and Jump Shortcuts",
+				Tooltip = "Turns on what helps with farming once when your account unlocks it: movement, masks, bee abilities, boosters, planters and quick toys. Mobs, bosses, memory matches, sprouts and dispensers stay off because they take time away from farming. What you already had isn't changed, except Red Cannon, Glider and Jump Shortcuts",
 			}),
 			UI.Dropdown("Features", "unlocks_groups_bl", Unlocks.Groups, {}, {
 				Multiple = true,
 				Blacklist = true,
 				Width = 200,
 			}),
-			UI.Button("Turn On Everything Unlocked Now", "unlocks_all"),
+			UI.Button("Turn On Useful Features Now", "unlocks_all"),
 			UI.Label("Planters: only the best 3 stay selected"),
 		}, { Right = true, Enabled_D = true }),
 

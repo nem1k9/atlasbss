@@ -4,7 +4,6 @@ export type Unlock = {
 
 	--- How it unlocks, all that are set have to be true
 	Toy: string?,
-	Bees: number?,
 	--- Gear from src/utils/constants/progression.luau
 	Item: string?,
 	Npc: string?,
@@ -39,18 +38,15 @@ const VERSION = 2
 const GROUPS = {
 	"Beesmas Toys",
 	"Toys",
-	"Dispensers",
-	"Memory Match",
 	"Field Boosters",
 	"Gear",
 	"Planters",
 	"Quests",
-	"Bosses",
-	"Mobs",
-	"Sprouts And Events",
 	"Bee Abilities",
 }
 
+--Only what makes farming faster or is done in a few seconds. Mobs, bosses, memory matches, sprouts, events and
+--dispensers take the player away from the field for longer, so these are only turned on by hand.
 const list: { Unlock } = {
 	{ Group = "Beesmas Toys", Name = "Beesmas Feast", Toy = "Beesmas Feast", On = { "beesmas_feast" } },
 	{ Group = "Beesmas Toys", Name = "Stockings", Toy = "Stockings", On = { "stockings" } },
@@ -59,14 +55,6 @@ const list: { Unlock } = {
 	{ Group = "Beesmas Toys", Name = "Honeyday Candles", Toy = "Honeyday Candles", On = { "candles" } },
 	{ Group = "Beesmas Toys", Name = "Snow Machine", Toy = "Snow Machine", On = { "snow_machine" } },
 	{ Group = "Beesmas Toys", Name = "Gingerbread House", Toy = "Gingerbread House", On = { "gingerbread_house" } },
-	{
-		Group = "Beesmas Toys",
-		Name = "Winter Memory Match",
-		Toy = "Winter Memory Match",
-		On = { "memorymatch_winter" },
-	},
-	{ Group = "Beesmas Toys", Name = "Snowbear", Toy = "Snowbear", On = { "snowbear" } },
-	{ Group = "Beesmas Toys", Name = "Robo Party", Toy = "Robo Party Cake", On = { "roboparty", "roboparty_spawn" } },
 	{
 		Group = "Beesmas Toys",
 		Name = "Gummy Beacon",
@@ -82,19 +70,6 @@ const list: { Unlock } = {
 	},
 
 	{ Group = "Toys", Name = "Wealth Clock", Toy = "Wealth Clock", On = { "wealth_clock" } },
-	{ Group = "Toys", Name = "Honeystorm", Toy = "Honeystorm", On = { "honeystorm" } },
-	{ Group = "Toys", Name = "Sprout Summoner", Toy = "Sprout Summoner", On = { "sprout_summoner" } },
-	{ Group = "Toys", Name = "Mythic Meteor Shower", Toy = "Mythic Meteor Shower", On = { "meteor" } },
-
-	{ Group = "Memory Match", Name = "Memory Match", Toy = "Memory Match", On = { "memorymatch_basic" } },
-	{ Group = "Memory Match", Name = "Mega Memory Match", Toy = "Mega Memory Match", On = { "memorymatch_mega" } },
-	{ Group = "Memory Match", Name = "Night Memory Match", Toy = "Night Memory Match", On = { "memorymatch_night" } },
-	{
-		Group = "Memory Match",
-		Name = "Extreme Memory Match",
-		Toy = "Extreme Memory Match",
-		On = { "memorymatch_extreme" },
-	},
 
 	{ Group = "Gear", Name = "Red Cannon", Toy = "Red Cannon", On = { "cannon" }, Always = true },
 	{ Group = "Gear", Name = "Glider", Item = "Glider", On = { "glider" }, Always = true },
@@ -136,19 +111,6 @@ const list: { Unlock } = {
 		Since = 2,
 	},
 
-	{ Group = "Mobs", Name = "Ladybugs", Bees = 5, On = { "ladybug" }, Since = 2 },
-	{ Group = "Mobs", Name = "Rhino Beetles", Bees = 5, On = { "beetle" }, Since = 2 },
-	{ Group = "Mobs", Name = "Spider", Bees = 10, On = { "spider" }, Since = 2 },
-	{ Group = "Mobs", Name = "Mantises", Bees = 15, On = { "mantis" }, Since = 2 },
-	{ Group = "Mobs", Name = "Scorpions", Bees = 20, On = { "scorpion" }, Since = 2 },
-	{ Group = "Mobs", Name = "Werewolf", Bees = 20, On = { "werewolf" }, Since = 2 },
-	{ Group = "Mobs", Name = "Vicious Bee", Bees = 25, On = { "vicious" }, Since = 2 },
-	{ Group = "Mobs", Name = "Windy Bee", Bees = 35, On = { "windy" }, Since = 2 },
-
-	{ Group = "Sprouts And Events", Name = "Sprouts", Bees = 5, On = { "sprouts_enabled" }, Since = 2 },
-	{ Group = "Sprouts And Events", Name = "Fireflies", Bees = 10, On = { "fireflies" }, Since = 2 },
-	{ Group = "Sprouts And Events", Name = "Puffshrooms", Bees = 15, On = { "puffs_enabled" }, Since = 2 },
-
 	{ Group = "Bee Abilities", Name = "Duped Tokens", Types = { "Digital" }, On = { "duped_tokens" }, Since = 2 },
 	{ Group = "Bee Abilities", Name = "Fuzz Bombs", Types = { "Fuzzy" }, On = { "fuzzbombs" }, Since = 2 },
 	{ Group = "Bee Abilities", Name = "Clouds", Types = { "Windy" }, On = { "clouds" }, Since = 2 },
@@ -173,28 +135,7 @@ const list: { Unlock } = {
 		Since = 2,
 	},
 	{ Group = "Bee Abilities", Name = "Gummy Star", Passive = "Gummy Star", On = { "gummy_star" }, Since = 2 },
-
-	--far above the bees that open their area, so that they can be killed
-	{ Group = "Bosses", Name = "King Beetle", Bees = 25, On = { "king_beetle" } },
-	{ Group = "Bosses", Name = "Tunnel Bear", Bees = 30, On = { "tunnel_bear" } },
-	{ Group = "Bosses", Name = "Mondo Chick", Bees = 35, On = { "mondo", "mondo_loot" } },
-	{ Group = "Bosses", Name = "Coconut Crab", Bees = 40, On = { "crab" } },
 }
-
-const DISPENSERS: { [string]: string } = {
-	["Honey Dispenser"] = "dispenser_honey",
-	["Blueberry Dispenser"] = "dispenser_blueberry",
-	["Strawberry Dispenser"] = "dispenser_strawberry",
-	["Treat Dispenser"] = "dispenser_treat",
-	["Coconut Dispenser"] = "dispenser_coconut",
-	["Free Ant Pass Dispenser"] = "dispenser_antpass",
-	["Free Robo Pass Dispenser"] = "dispenser_robopass",
-	["Free Royal Jelly Dispenser"] = "dispenser_royaljelly",
-	["Glue Dispenser"] = "dispenser_glue",
-}
-for toy, id in DISPENSERS do
-	table.insert(list, { Group = "Dispensers", Name = toy, Toy = toy, On = { id } })
-end
 
 for _, toy in { "Field Booster", "Blue Field Booster", "Red Field Booster" } do
 	table.insert(list, {
@@ -241,8 +182,6 @@ end
 --these have their own switch, everything else is only done while Auto Toys is on
 const NOT_TOYS: { [string]: boolean? } = {
 	["Red Cannon"] = true,
-	["Snowbear"] = true,
-	["Robo Party Cake"] = true,
 	["Honey Wreath"] = true,
 }
 for _, unlock in list do

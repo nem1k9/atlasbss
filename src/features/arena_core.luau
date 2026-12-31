@@ -8,6 +8,8 @@ const MARGIN = 3
 const LOOK = 90
 --how much room an escape tries to get on top of the radius
 const EXTRA = 4
+--how much further than the radius the player runs when passing a boss
+const PASS_ROOM = 20
 
 type Point = { X: number, Z: number }
 export type ArenaHazard = { X: number, Z: number, R: number }
@@ -87,7 +89,39 @@ const function Circle(me: Point, boss: Point, distance: number, sense: number, a
 	return if Inside(point, area) then point else nil
 end
 
+--[[
+	For a tunnel along X, where the only way past the boss is right next to it: where to run to get to the long side of it.
+	`first` is true until that was done once, `boss` is then the place where it will come down if it isn't there yet.
+	Later it's only done when the boss leaves no room behind the player. Nil when there is nothing to do.
+]]
+const function Pass(me: Point, boss: Point, area: ArenaArea, keep: number, first: boolean): Point?
+	const west, east = boss.X - (area.X - area.HalfX), area.X + area.HalfX - boss.X
+	const on_east = me.X >= boss.X
+	const mine, other = if on_east then east else west, if on_east then west else east
+	const distance = math.abs(me.X - boss.X)
+
+	local to_east = on_east
+	if first then
+		to_east = east >= west
+		if to_east == on_east and distance >= keep + PASS_ROOM - 3 then
+			return nil
+		end
+	elseif mine < keep + EXTRA and other > keep + PASS_ROOM then
+		to_east = not on_east
+	else
+		return nil
+	end
+
+	const half_z = math.max(area.HalfZ - MARGIN, 0)
+	return {
+		X = Clamp({ X = boss.X + (if to_east then 1 else -1) * (keep + PASS_ROOM), Z = 0 }, area).X,
+		--along the wall that is further from it
+		Z = area.Z + (if boss.Z > area.Z then -half_z else half_z),
+	}
+end
+
 return {
+	Pass = Pass,
 	Room = Room,
 	Inside = Inside,
 	Clamp = Clamp,

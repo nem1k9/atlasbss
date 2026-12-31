@@ -28,6 +28,9 @@ const BABY_LOVE_LEFT = 10
 const BABY_LOVE_FARM_SECONDS = 240
 const BABY_LOVE_PAUSE = 600
 
+--of the Tunnel Bear, if its spawner is missing
+const DEFAULT_FALL = Vector3.new(403, 6, -46)
+
 type Boss = {
 	Name: string,
 	Setting: string,
@@ -47,22 +50,27 @@ type Boss = {
 	Field: string?,
 	--- There is no way to walk out.
 	Trap: boolean?,
+	--- The boss falls down in a tunnel along X.
+	Tunnel: boolean?,
 }
 
 const BOSSES: { Boss } = {
 	{
-		--one hit kills, but it is slow and the tunnel is long: walk away from it to the far end
+		--one hit kills, but it is slow and the tunnel is long: run past the place where it falls down
+		--right away and then walk away from it to the far end
 		Name = "Tunnel Bear",
 		Setting = "tunnel_bear",
 		Spawner = "TunnelBear",
-		Enter = Vector3.new(403, 6, -37),
-		Center = Vector3.new(670, 6, -49),
-		Size = Vector3.new(640, 0, 16),
+		--right below the hole, a stop further inside is where it falls on the player
+		Enter = Vector3.new(284, 6, -46),
+		Center = Vector3.new(635, 6, -49),
+		Size = Vector3.new(710, 0, 16),
 		Keep = 28,
 		Reach = 45,
 		MaxSeconds = 170,
 		BabyLove = true,
 		Trap = true,
+		Tunnel = true,
 	},
 	{
 		Name = "King Beetle",
@@ -145,6 +153,41 @@ const function farm_baby_love(boss: Boss): boolean
 	return true
 end
 
+--- Half of the size along the X and Z axes of the map
+const function half_size(part: BasePart): (number, number)
+	const size = part.Size / 2
+	const right, up, look = part.CFrame.RightVector, part.CFrame.UpVector, part.CFrame.LookVector
+	return math.abs(right.X) * size.X + math.abs(up.X) * size.Y + math.abs(look.X) * size.Z,
+		math.abs(right.Z) * size.X + math.abs(up.Z) * size.Y + math.abs(look.Z) * size.Z
+end
+
+--- The walls of the tunnel, it gets longer with some upgrades. The saved values are used if a part is missing.
+const function tunnel_area(boss: Boss): (Vector3, Vector3)
+	const decorations = workspace:FindFirstChild("Decorations")
+	const folder = if decorations then decorations:FindFirstChild("TrapTunnel") else nil
+	const front = if folder then folder:FindFirstChild("FrontWall") else nil
+	const back = if folder then folder:FindFirstChild("BackWall") else nil
+	const floor = if folder then folder:FindFirstChild("Floor") else nil
+
+	const center, size = boss.Center, boss.Size
+	local west, east = center.X - size.X / 2, center.X + size.X / 2
+	local z, half_z = center.Z, size.Z / 2
+
+	if front and back and front:IsA("BasePart") and back:IsA("BasePart") then
+		const x1, x2 = front.Position.X, back.Position.X
+		if x1 < boss.Enter.X and x2 > boss.Enter.X + 200 then
+			west, east = x1 + half_size(front) + 2, x2 - half_size(back) - 2
+		end
+	end
+	if floor and floor:IsA("BasePart") then
+		const _, half = half_size(floor)
+		if math.abs(floor.Position.Z - z) < 20 and half > 6 and half < 40 then
+			z, half_z = floor.Position.Z, half - 2
+		end
+	end
+	return Vector3.new((west + east) / 2, center.Y, z), Vector3.new(east - west, 0, half_z * 2)
+end
+
 const function kill(boss: Boss)
 	const console = assert(State.Console)
 	const start = os.clock()
@@ -183,20 +226,31 @@ const function kill(boss: Boss)
 	end
 
 	console.Status(nil, "Killing", boss.Name)
+	local center, size = boss.Center, boss.Size
+	local fall: Vector3?, wake = nil, boss.Wake
+	if boss.Tunnel then
+		center, size = tunnel_area(boss)
+		const spawners = workspace:FindFirstChild("MonsterSpawners")
+		const spawner = if spawners then spawners:FindFirstChild(boss.Spawner) else nil
+		fall = if spawner and spawner:IsA("BasePart") then spawner.Position else DEFAULT_FALL
+		wake = fall + Vector3.new(boss.Keep + 5, 0, 0)
+	end
+
 	const result = Fight.Run({
-		Center = boss.Center,
-		Size = boss.Size,
+		Center = center,
+		Size = size,
+		Tunnel = fall,
 		Threats = function()
 			const root = Fight.RootOf(Fight.FindMonster(boss.Name))
 			return if root then { { Root = root, Keep = boss.Keep } } else {}
 		end,
 		Reach = boss.Reach,
 		Done = function()
-			return not alive()
+			return not alive() and not Fight.FindMonster(boss.Name)
 		end,
 		MaxSeconds = boss.MaxSeconds,
 		EmptySeconds = 15,
-		Wake = boss.Wake,
+		Wake = wake,
 		Material = boss.Name,
 		Oil = boss.Oil ~= nil and (StateConfig :: any)[boss.Oil] == true,
 	})
@@ -210,7 +264,7 @@ const function kill(boss: Boss)
 		if boss.Field then
 			Loot(boss.Field, 40, 4)
 		else
-			Fight.Collect(boss.Center, boss.Size + Vector3.new(6, 0, 6), 40, 4)
+			Fight.Collect(center, size + Vector3.new(6, 0, 6), 40, 4)
 		end
 	elseif result == "timeout" then
 		console.Warn(boss.Name, "takes too long, trying again later")

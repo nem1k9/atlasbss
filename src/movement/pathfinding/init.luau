@@ -5,6 +5,7 @@ const StateConfig = require("@s/core/config").State
 const Search = require("@s/movement/pathfinding/search")
 const Blocked = require("@s/movement/pathfinding/route_rules")
 const RunCustomPath = require("@s/movement/pathfinding/paths")
+const Access = require("@s/movement/pathfinding/access")
 const JumpCheck = require("@s/movement/pathfinding/jump_check")
 const GetGliderRoute = require("@s/movement/pathfinding/glide").GetRoute
 
@@ -56,6 +57,16 @@ const function apply_links(links: Connections, enabled: boolean)
 	end
 end
 
+--- Only the portals and cannons that the account has unlocked
+const function apply_cannon_links()
+	for from, edges in CannonLinks do
+		const neighbors = Connections[from]
+		for to, label in edges do
+			neighbors[to] = if label and Access.CanUseLink(label) then label else nil
+		end
+	end
+end
+
 const function get_jumper()
 	const humanoid = State.Humanoid
 	const gravity = workspace.Gravity
@@ -103,14 +114,17 @@ const function GetPath(
 	cannon: boolean?,
 	jump_shortcuts: boolean?,
 	custom_waypoints: Waypoints?,
-	custom_connections: Connections?
+	custom_connections: Connections?,
+	ignore_gates: boolean?
 ): Path?
 	if not custom_connections then
 		const use_cannon = cannon == true
-		if cannon_enabled ~= use_cannon then
-			cannon_enabled = use_cannon
-			apply_links(CannonLinks, use_cannon)
+		if use_cannon then
+			apply_cannon_links()
+		elseif cannon_enabled then
+			apply_links(CannonLinks, false)
 		end
+		cannon_enabled = use_cannon
 
 		const use_jump = jump_shortcuts == true
 		if use_jump then
@@ -123,7 +137,14 @@ const function GetPath(
 
 	const waypoints = custom_waypoints or Waypoints
 	const connections = custom_connections or Connections
-	const blocked = if not custom_connections then Blocked(EdgeRules, NodeRules) else nil
+	const blocked: Types.Blocked? = if not custom_connections
+		then Blocked(EdgeRules, NodeRules) or { Edges = {} }
+		else nil
+	if blocked and not ignore_gates then
+		const edges = blocked.Edges or {}
+		blocked.Edges = edges
+		Access.BlockGates(edges, Waypoints, { Connections, JumpLinks })
+	end
 
 	-- stylua: ignore start
 	const from, to = FindNodes(start, destination, waypoints, blocked and blocked.Nodes)
@@ -212,6 +233,16 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	-- stylua: ignore end
 
 	const walk_path = waypoints or GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts)
+	if
+		not walk_path
+		and GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts, nil, nil, true)
+	then
+		--a reset wouldn't open the gate
+		assert(State.Console).Warn(`Can't get to {name or "the target"} yet, it's behind a closed gate`)
+		task.wait(1)
+		return false
+	end
+
 	if not walk_path then
 		const notify = assert(State.Notify)
 		notify("No path found", name or "<no name>", { Type = "error" })

@@ -161,6 +161,8 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 	const special = special_toys[name]
 	if special then
 		return special.GetCooldown(data)
+	elseif not IsUnlocked(name, data) then
+		return 30
 	end
 
 	const now = workspace:GetServerTimeNow()

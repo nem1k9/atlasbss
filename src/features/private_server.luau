@@ -6,7 +6,7 @@ const PLACE_ID = 1537690962
 const LINK_PATH = "atlas/_private_server.txt"
 
 type ExperienceService = {
-	LaunchExperience: (self: ExperienceService, params: { [string]: string | number }) -> (),
+	LaunchExperience: (self: ExperienceService, params: { [string]: string | number }) -> string?,
 }
 
 type LinkingService = {
@@ -82,11 +82,15 @@ end
 --- Joins inside of the running client, opening the link would start the newest version of Roblox instead.
 --- Without an error it can still be ignored, joining closes the game and every script in it within a second
 const function Launch(code: string): (boolean, string?)
-	return elevated(function(): unknown
+	local attempt: string? = nil
+	const ok, err = elevated(function(): unknown
 		const service = (game :: any):GetService("ExperienceService") :: ExperienceService
-		service:LaunchExperience({ placeId = PLACE_ID, linkCode = code })
+		attempt = service:LaunchExperience({ placeId = PLACE_ID, linkCode = code })
 		return nil
 	end)
+
+	--Roblox always answers with the id of the attempt, without one the call never got there
+	return ok, if ok and type(attempt) ~= "string" then "the executor swallowed it" else err
 end
 
 --- Gives the link to this app as if it had been opened on the phone
@@ -102,6 +106,11 @@ const function OpenLink(code: string): (boolean, string?)
 	return elevated(function(): unknown
 		return get_linking():OpenUrl(get_url(code))
 	end)
+end
+
+--- For a browser, unlike the other links it isn't opened by itself
+const function GetWebLink(code: string): string
+	return `https://www.roblox.com/games/{PLACE_ID}?privateServerLinkCode={code}`
 end
 
 const function IsPhone(): boolean
@@ -126,5 +135,6 @@ return {
 	Launch = Launch,
 	DetectLink = DetectLink,
 	OpenLink = OpenLink,
+	GetWebLink = GetWebLink,
 	IsPhone = IsPhone,
 }

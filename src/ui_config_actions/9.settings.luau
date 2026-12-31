@@ -52,12 +52,26 @@ end)
 
 OnChange("private_server_join", function()
 	const notify = assert(State.Notify)
-	if PrivateServer.HasLink() then
-		notify("Private Server", "Joining...")
-	end
+	local dismiss: (() -> ())? = nil
 
 	task.spawn(function()
-		notify("Private Server", Rejoin.JoinPrivate(), { Type = "error", Duration = 20 })
+		local tried = false
+		local text = Rejoin.JoinPrivate(function(step)
+			tried = true
+			-- stylua: ignore
+			if dismiss then dismiss() end
+			dismiss = notify("Private Server", step, { Duration = 15 })
+		end)
+		-- stylua: ignore
+		if dismiss then dismiss() end
+
+		const code = PrivateServer.ParseLink(PrivateServer.GetLink())
+		if tried and code and PrivateServer.IsPhone() and pcall(setclipboard, PrivateServer.GetWebLink(code)) then
+			text ..= "\nThe link is copied, open it in the browser of the phone"
+		end
+
+		--stays until it's closed, so it can't be missed
+		notify("Private Server", text, { Type = "error", Persistent = tried })
 	end)
 end)
 

@@ -129,7 +129,7 @@ const function queue_watcher(code: string)
 	end
 end
 
-const function try_ways(code: string): string
+const function try_ways(code: string, on_step: ((string) -> ())?): string
 	const ways: { { Name: string, Run: (string) -> (boolean, string?) } } = {
 		{ Name = "join", Run = PrivateServer.Launch },
 	}
@@ -139,7 +139,11 @@ const function try_ways(code: string): string
 	end
 
 	const results = {}
-	for _, way in ways do
+	for i, way in ways do
+		if on_step then
+			on_step(`Way {i} of {#ways}: {way.Name}, up to {REACT_SECONDS} seconds`)
+		end
+
 		const ok, err = way.Run(code)
 		if ok then
 			pcall(queue_script)
@@ -149,13 +153,13 @@ const function try_ways(code: string): string
 		end
 		--players share screenshots of this, the code must not be in it
 		const failure = string.gsub(err or "failed", code, "***")
-		table.insert(results, `{way.Name}: {if ok then "no reaction" else failure}`)
+		table.insert(results, `{way.Name}: {if not ok then failure elseif err then `no reaction, {failure}` else "no reaction"}`)
 	end
-	return table.concat(results, ", ")
+	return table.concat(results, "\n")
 end
 
 --- Atlas starts again after joining. Only returns when it didn't work, which takes a while
-const function JoinPrivate(): string
+const function JoinPrivate(on_step: ((string) -> ())?): string
 	const code, reason = PrivateServer.ParseLink(PrivateServer.GetLink())
 	if not code then
 		return reason or "There is no link"
@@ -164,9 +168,9 @@ const function JoinPrivate(): string
 	end
 
 	joining = true
-	const _, results = pcall(try_ways, code)
+	const _, results = pcall(try_ways, code, on_step)
 	joining = false
-	return `Roblox didn't join. {results}`
+	return `Roblox didn't join.\n{results}`
 end
 
 const function rejoin()

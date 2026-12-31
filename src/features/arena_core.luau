@@ -10,6 +10,8 @@ const LOOK = 90
 const EXTRA = 4
 --how much further than the radius the player runs when passing a boss
 const PASS_ROOM = 20
+const PASS_START = 26
+const WALL = 0.6
 
 type Point = { X: number, Z: number }
 export type ArenaHazard = { X: number, Z: number, R: number }
@@ -91,8 +93,9 @@ end
 
 --[[
 	For a tunnel along X, where the only way past the boss is right next to it: where to run to get to the long side of it.
-	`first` is true until that was done once, `boss` is then the place where it will come down if it isn't there yet.
-	Later it's only done when the boss leaves no room behind the player. Nil when there is nothing to do.
+	`first` is true until that was done once, `boss` is then the place where it comes down if it isn't there yet.
+	It's never a way back: the boss comes down again when the player leaves its side of the tunnel.
+	Later the player only runs past when the boss leaves no room behind. Nil when there is nothing to do.
 ]]
 const function Pass(me: Point, boss: Point, area: ArenaArea, keep: number, first: boolean): Point?
 	const west, east = boss.X - (area.X - area.HalfX), area.X + area.HalfX - boss.X
@@ -100,24 +103,25 @@ const function Pass(me: Point, boss: Point, area: ArenaArea, keep: number, first
 	const mine, other = if on_east then east else west, if on_east then west else east
 	const distance = math.abs(me.X - boss.X)
 
-	local to_east = on_east
+	local side = if on_east then 1 else -1
 	if first then
-		to_east = east >= west
-		if to_east == on_east and distance >= keep + PASS_ROOM - 3 then
+		const long_side = if east >= west then 1 else -1
+		if long_side == side and distance >= keep + PASS_ROOM - 3 then
 			return nil
 		end
+		side = long_side
 	elseif mine < keep + EXTRA and other > keep + PASS_ROOM then
-		to_east = not on_east
+		side = -side
 	else
 		return nil
 	end
 
-	const half_z = math.max(area.HalfZ - MARGIN, 0)
-	return {
-		X = Clamp({ X = boss.X + (if to_east then 1 else -1) * (keep + PASS_ROOM), Z = 0 }, area).X,
-		--along the wall that is further from it
-		Z = area.Z + (if boss.Z > area.Z then -half_z else half_z),
-	}
+	--right along the wall that is further from it, and already there before it gets close
+	const half_z = math.max(area.HalfZ - WALL, 0)
+	const z = area.Z + (if boss.Z > area.Z then -half_z else half_z)
+	const before = (boss.X - me.X) * side
+	const x = boss.X + side * (if before > PASS_START + 2 then -PASS_START else keep + PASS_ROOM)
+	return { X = Clamp({ X = x, Z = 0 }, area).X, Z = z }
 end
 
 return {

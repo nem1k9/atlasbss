@@ -79,6 +79,11 @@ const function FindMonster(prefix: string, anyone: boolean?): Model?
 	return nil
 end
 
+const function IsAlive(model: Model): boolean
+	const humanoid = model:FindFirstChildOfClass("Humanoid")
+	return model:IsDescendantOf(workspace.Monsters) and (humanoid == nil or humanoid.Health > 0)
+end
+
 const function RootOf(model: Model?): BasePart?
 	const root = if model then model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart else nil
 	return if root and root:IsA("BasePart") then root else nil
@@ -354,6 +359,7 @@ return {
 	Collect = Collect,
 	FindMonster = FindMonster,
 	RootOf = RootOf,
+	IsAlive = IsAlive,
 	Stopped = Stopped,
 	UseMaterials = UseMaterials,
 }

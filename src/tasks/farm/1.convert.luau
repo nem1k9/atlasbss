@@ -11,6 +11,7 @@ const FindField = require("@s/movement/field").Find
 const Equip = require("@s/features/equipment").Equip
 const Boosts = require("@s/features/boosts")
 const Move = require("@s/movement").Move
+const FirstBee = require("@s/features/first_bee")
 const WreathReady = require("@s/tasks/main/25.wreath").Ready
 
 const State = require("@s/state")
@@ -283,6 +284,33 @@ end
 
 local hive: typeof(workspace.Honeycombs.Hive1)?
 
+const MAX_PRESSES = 3
+const PAUSE_SECONDS = 60
+const WARN_SECONDS = 300
+
+local presses = 0
+local paused_until = 0
+local warned_at = -math.huge
+
+--- Converting would never start, so everything else can go on in the meantime
+const function pause()
+	presses = 0
+	paused_until = os.clock() + PAUSE_SECONDS
+end
+
+--- An empty hive can't make honey, it needs an egg first
+const function is_hive_empty(): boolean
+	if not FirstBee.IsMissing() or FirstBee.HasEgg() then
+		return false
+	end
+
+	if os.clock() - warned_at >= WARN_SECONDS then
+		warned_at = os.clock()
+		assert(State.Console).Warn("Your hive has no bees, it can't make honey. Hatch a Basic Egg first")
+	end
+	return true
+end
+
 --- `rbc` returns if a robo bear round still has something to convert
 Manager.Add("convert", function(context, rbc: (() -> boolean)?)
 	if not hive then
@@ -290,6 +318,10 @@ Manager.Add("convert", function(context, rbc: (() -> boolean)?)
 	end
 
 	if not hive or (not rbc and not StateConfig.convert_honey and not StateConfig.convert_balloon) then
+		return true
+	end
+
+	if not rbc and (os.clock() < paused_until or get_bag_percentage() >= StateConfig.convert_honey_at and is_hive_empty()) then
 		return true
 	end
 
@@ -340,6 +372,16 @@ Manager.Add("convert", function(context, rbc: (() -> boolean)?)
 			end
 		end
 
+		if not rbc and FirstBee.IsMissing() then
+			if not FirstBee.Hatch() then
+				console.Error("Failed to hatch the first bee, trying again in a minute")
+				pause()
+				return true
+			end
+			console.Log("Hatched a Basic Egg, an empty hive can't make honey")
+			task.wait(1)
+		end
+
 		if platform and phase.Value == "Idle" then
 			Remotes.Button("Hives", nil, Player, platform)
 
@@ -348,7 +390,19 @@ Manager.Add("convert", function(context, rbc: (() -> boolean)?)
 			end, 2)
 
 			if phase.Value == "Idle" then
-				console.Error("Failed to press convert button")
+				const text = Remotes.Button("Hives", true, Player, platform)
+				console.Error(`Failed to press convert button: {if text and text ~= "" then text else "not your hive"}`)
+
+				presses += 1
+				if not rbc and presses >= MAX_PRESSES then
+					--the stats that the button checks can be old
+					FirstBee.UpdateStats()
+					hive = nil
+					pause()
+					return true
+				end
+			else
+				presses = 0
 			end
 		end
 

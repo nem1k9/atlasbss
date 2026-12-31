@@ -5,6 +5,7 @@ const StateConfig = require("@s/core/config").State
 const Search = require("@s/movement/pathfinding/search")
 const Blocked = require("@s/movement/pathfinding/route_rules")
 const RunCustomPath = require("@s/movement/pathfinding/paths")
+const JumpCheck = require("@s/movement/pathfinding/jump_check")
 const GetGliderRoute = require("@s/movement/pathfinding/glide").GetRoute
 
 const FindNodesModule = require("@s/movement/pathfinding/find_nodes")
@@ -42,6 +43,9 @@ const JumpLinks = require("@s/movement/pathfinding/mesh_data/jumplinks") :: Conn
 local cannon_enabled = false
 local jump_enabled = false
 
+--jump speed that wasn't enough, by the waypoints of the shortcut
+const failed_jumps: { [string]: number? } = {}
+
 const function apply_links(links: Connections, enabled: boolean)
 	for from, edges in links do
 		const neighbors = Connections[from]
@@ -50,6 +54,47 @@ const function apply_links(links: Connections, enabled: boolean)
 			neighbors[to] = if enabled then label else nil
 		end
 	end
+end
+
+const function get_jumper()
+	const humanoid = State.Humanoid
+	const gravity = workspace.Gravity
+	return {
+		JumpSpeed = if humanoid.UseJumpPower then humanoid.JumpPower else math.sqrt(2 * gravity * humanoid.JumpHeight),
+		WalkSpeed = humanoid.WalkSpeed,
+		Gravity = gravity,
+	}
+end
+
+const function can_use_jump(from: number, to: number): boolean
+	const jumper = get_jumper()
+	const failed = failed_jumps[`{from} {to}`]
+	return (not failed or jumper.JumpSpeed > failed + 1)
+		and JumpCheck.CanJump(jumper, Waypoints[from], Waypoints[to])
+end
+
+--- Jump power changes with boots, masks and buffs, so this is done for every path
+const function apply_jump_links()
+	for from, edges in JumpLinks do
+		for to, label in edges do
+			Connections[from][to] = if can_use_jump(from, to) then label else nil
+		end
+	end
+end
+
+--- The jump shortcut that goes from here to the target
+const function find_jump_link(pos: Vector3, target: Vector3): (number?, number?)
+	for from, edges in JumpLinks do
+		if DistanceSq(pos, Waypoints[from]) > 36 or math.abs(pos.Y - Waypoints[from].Y) > 6 then
+			continue
+		end
+		for to in edges do
+			if Waypoints[to] == target then
+				return from, to
+			end
+		end
+	end
+	return nil, nil
 end
 
 const function GetPath(
@@ -68,10 +113,12 @@ const function GetPath(
 		end
 
 		const use_jump = jump_shortcuts == true
-		if jump_enabled ~= use_jump then
-			jump_enabled = use_jump
-			apply_links(JumpLinks, use_jump)
+		if use_jump then
+			apply_jump_links()
+		elseif jump_enabled then
+			apply_links(JumpLinks, false)
 		end
+		jump_enabled = use_jump
 	end
 
 	const waypoints = custom_waypoints or Waypoints
@@ -207,8 +254,17 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		else
 			const target = point.Position
 			const start_y = root.Position.Y
+			local link_from: number?, link_to: number?
 
 			if should_jump then
+				link_from, link_to = find_jump_link(root.Position, target)
+				--a mask or buff could have changed since the path was made
+				if link_from and link_to and not can_use_jump(link_from, link_to) then
+					success = false
+					failed_target = target
+					break
+				end
+
 				if label == "Jump1" and humanoid.WalkSpeed > 55 then
 					task.wait(0.1)
 				end
@@ -234,6 +290,9 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			if not WalkRoute(humanoid, root, target, next_point and next_point.Position, start_y) then
 				success = false
 				failed_target = target
+				if link_from and link_to and not Stopped(humanoid) then
+					failed_jumps[`{link_from} {link_to}`] = get_jumper().JumpSpeed
+				end
 				break
 			end
 		end

@@ -197,7 +197,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 
 		UI.Folder("Turn On When Unlocked", {
 			UI.Switch("Turn On New Features", "unlocks_enabled", false, {
-				Tooltip = "Turns on toys, planters, quests and other features once when your account unlocks them, for example after a Beesmas quest or with more bees. What you already had isn't changed, except Red Cannon and Glider",
+				Tooltip = "Turns on toys, planters, quests and other features once when your account unlocks them, for example after a Beesmas quest or with more bees. What you already had isn't changed, except Red Cannon, Glider and Jump Shortcuts",
 			}),
 			UI.Dropdown("Features", "unlocks_groups_bl", Unlocks.Groups, {}, {
 				Multiple = true,

@@ -4,7 +4,9 @@ const Utils = require("@s/library/utils")
 return UI.Tab("Settings", Utils.SettingsIcon, {
 	UI.Folder("Movement", {
 		UI.Switch("Use Red Cannon", "cannon", false),
-		UI.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
+		UI.Switch("Use Jump Shortcuts", "jump_shortcuts", false, {
+			Tooltip = "Only the jumps that your jump power is enough for are used, better boots open more of them",
+		}),
 		UI.Switch("Use Glider", "glider", false),
 	}, { Enabled = true }),
 

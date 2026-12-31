@@ -13,6 +13,8 @@ export type Unlock = {
 	Count: number?,
 	--- A passive of the star amulet
 	Passive: string?,
+	--- Jump power, without buffs that is only possible with better boots
+	Jump: number?,
 	--- Only for this kind of route
 	Color: string?,
 
@@ -96,6 +98,8 @@ const list: { Unlock } = {
 
 	{ Group = "Gear", Name = "Red Cannon", Toy = "Red Cannon", On = { "cannon" }, Always = true },
 	{ Group = "Gear", Name = "Glider", Item = "Glider", On = { "glider" }, Always = true },
+	--with less only one or two of them can be used
+	{ Group = "Gear", Name = "Jump Shortcuts", Jump = 75, On = { "jump_shortcuts" }, Always = true },
 	{ Group = "Gear", Name = "Honey Mask", Item = "Honey Mask", On = { "convert_honey_mask" } },
 
 	--what the honey mask is changed back to

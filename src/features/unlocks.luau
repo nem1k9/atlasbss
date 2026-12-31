@@ -118,6 +118,9 @@ const function is_unlocked(
 	if unlock.Passive and not string.find(account.Amulets, unlock.Passive, 1, true) then
 		return false
 	end
+	if unlock.Jump and State.Humanoid.JumpPower < unlock.Jump then
+		return false
+	end
 	if unlock.Bees and State.Bees < unlock.Bees or unlock.Item and not account.Owned[unlock.Item] then
 		return false
 	elseif unlock.Npc and not NpcUnlocked(unlock.Npc, data) then

@@ -46287,13 +46287,21 @@ local ac = 1537690962
 
 local ad = "atlas/_private_server.txt"
 
-local function ae(af)
-local ag = af:match"[?&]privateServerLinkCode=([%w_%-]+)"
-or af:match"[?&]linkCode=([%w_%-]+)"
-or af:match"^%s*(%d+)%s*$"
+local function ae(af, ag)
+local ah
 
-if ag then
-		return ag, nil
+for ai in af:gsub("%a+://", " %0"):gmatch"%S+"do
+		local aj = ai:match"[?&]privateServerLinkCode=([%w_%-]+)"
+or ai:match"[?&]linkCode=([%w_%-]+)"
+or ai:match"^%d+$"
+
+if aj and (not ah or aj ~= ag) then
+			ah = aj
+		end
+	end
+
+if ah then
+		return ah, nil
 	elseif af:find"share"and af:find"code="then
 		return nil, "Open this link in a browser first and copy the address that has privateServerLinkCode in it"
 	end
@@ -46308,13 +46316,15 @@ local ag, ah = pcall(function()
 end
 
 local function ag(ah)
-local ai = ah:match"^%s*(.-)%s*$"or ""
+local ai = ""
 
-if ai ~= "" then
-		local aj, ak = ae(ai)
-		if not aj then
-			return false, ak
+if ah:find"%S"then
+		local aj = ae(af())
+		local ak, al = ae(ah, aj)
+		if not ak then
+			return false, al
 		end
+		ai = `https://www.roblox.com/games/{ac}?privateServerLinkCode={ak}`
 	end
 
 local aj, ak = pcall(function()
@@ -46326,44 +46336,49 @@ if not isfolder"atlas"then makefolder"atlas"end
 end
 
 local function ah()
+local ai = ae(af())
+	return if ai then ai:sub(-4) else nil
+end
+
+local function ai()
 return ae(af()) ~= nil
 end
 
-local function ai(aj)
-local ak, al = false, nil
+local function aj(ak)
+local al, am = false, nil
 task.spawn(function()
-		ak, al = pcall(function()
+		al, am = pcall(function()
 			setthreadidentity(8)
-			aj()
+			ak()
 		end)
 	end)
-	return ak, if ak then nil else tostring(al)
+	return al, if al then nil else tostring(am)
 end
 
-local function aj(ak)
-local al
-local am, an = ai(function()
-		local am = ((game ):GetService"ExperienceService")
-al = am:LaunchExperience{ placeId = ac, linkCode = ak }
+local function ak(al)
+local am
+local an, ao = aj(function()
+		local an = ((game ):GetService"ExperienceService")
+am = an:LaunchExperience{ placeId = ac, linkCode = al }
 end)
 
-return am, if am and type(al) ~= "string" then "the executor swallowed it" else an
+return an, if an and type(am) ~= "string" then "the executor swallowed it" else ao
 end
 
-local function ak()
-return ai(function()
+local function al()
+return aj(function()
 		(game ):Shutdown()
 	end)
 end
 
-local function al()
-local am
-ai(function()
-		am = (ab ):GetPlatform()
+local function am()
+local an
+aj(function()
+		an = (ab ):GetPlatform()
 	end)
 
-if am then
-		return am == Enum.Platform.Android or am == Enum.Platform.IOS
+if an then
+		return an == Enum.Platform.Android or an == Enum.Platform.IOS
 	end
 	return ab.TouchEnabled and not ab.KeyboardEnabled
 end
@@ -46373,10 +46388,11 @@ return {
 	ParseLink = ae,
 	GetLink = af,
 	SetLink = ag,
-	HasLink = ah,
-	Launch = aj,
-	Leave = ak,
-	IsPhone = al,
+	HasLink = ai,
+	GetEnding = ah,
+	Launch = ak,
+	Leave = al,
+	IsPhone = am,
 }
 end a.bs=function()local ab=a.cache.bs if not ab then ab={c=aa()}a.cache.bs=ab end return ab.c end end do local function aa()
 local ab = a.e()
@@ -48912,29 +48928,33 @@ ad.Set("private_server_link", aq.GetLink(), true)
 ae("private_server_link", function(c)
 	local d, e = aq.SetLink(tostring(c))
 	ad.Set("private_server_link", aq.GetLink(), true)
+	local f = ac.Notify
+local g = aq.GetEnding()
 
 if not d then
-		local f = ac.Notify
-f("Private Server", e or "Failed to save the link", { Type = "error" })
+		f("Private Server", e or "Failed to save the link", { Type = "error" })
+	elseif g then
+		f("Private Server", `Saved the link that ends with {g}`, { Type = "success" })
 	end
 end)
 
 ae("private_server_join", function()
 	local c = ac.Notify
 local d
-if aq.HasLink() then
-		d = c("Private Server", "Joining, this can take a moment", { Duration = 15 })
+local e = aq.GetEnding()
+	if e then
+		d = c("Private Server", `Joining with the link that ends with {e}`, { Duration = 15 })
 	end
 
 task.spawn(function()
-		local e = ap.JoinPrivate(function(e)
+		local f = ap.JoinPrivate(function(f)
 
 if d then d() end
-			d = c("Private Server", e, { Duration = 15 })
+			d = c("Private Server", f, { Duration = 15 })
 		end)
 
 if d then d() end
-		c("Private Server", e, { Type = "error", Duration = 60 })
+		c("Private Server", f, { Type = "error", Duration = 60 })
 	end)
 end)
 

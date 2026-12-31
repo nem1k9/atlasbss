@@ -46350,11 +46350,14 @@ return `roblox://placeId={ac}&linkCode={al}`
 end
 
 local function al(am)
-return ai(function()
-local an = ((game ):GetService"ExperienceService")
-an:LaunchExperience{ placeId = ac, linkCode = am }
+local an
+local ao, ap = ai(function()
+local ao = ((game ):GetService"ExperienceService")
+an = ao:LaunchExperience{ placeId = ac, linkCode = am }
 return nil
 	end)
+
+return ao, if ao and type(an) ~= "string" then "the executor swallowed it" else ap
 end
 
 local function am(an)
@@ -46370,15 +46373,19 @@ return aj():OpenUrl(ak(ao))
 	end)
 end
 
-local function ao()
-local ap
+local function ao(ap)
+return `https://www.roblox.com/games/{ac}?privateServerLinkCode={ap}`
+end
+
+local function ap()
+local aq
 ai(function()
-ap = (ab ):GetPlatform()
+aq = (ab ):GetPlatform()
 		return nil
 	end)
 
-if ap then
-		return ap == Enum.Platform.Android or ap == Enum.Platform.IOS
+if aq then
+		return aq == Enum.Platform.Android or aq == Enum.Platform.IOS
 	end
 	return ab.TouchEnabled and not ab.KeyboardEnabled
 end
@@ -46392,7 +46399,8 @@ return {
 	Launch = al,
 	DetectLink = am,
 	OpenLink = an,
-	IsPhone = ao,
+	GetWebLink = ao,
+	IsPhone = ap,
 }
 end a.bs=function()local ab=a.cache.bs if not ab then ab={c=aa()}a.cache.bs=ab end return ab.c end end do local function aa()
 local ab = a.e()
@@ -46514,43 +46522,47 @@ local function j(k)
 	end
 end
 
-local function k(l)
-local m= {
+local function k(l, m)
+local n= {
 		{ Name = "join", Run = ad.Launch },
 	}
 	if ad.IsPhone() then
-		table.insert(m, { Name = "app link", Run = ad.DetectLink })
-		table.insert(m, { Name = "phone link", Run = ad.OpenLink })
+		table.insert(n, { Name = "app link", Run = ad.DetectLink })
+		table.insert(n, { Name = "phone link", Run = ad.OpenLink })
 	end
 
-local n = {}
-	for o, p in m do
-		local q, r = p.Run(l)
-		if q then
+local o = {}
+	for p, q in n do
+		if m then
+			m(`Way {p} of {#n}: {q.Name}, up to {aj} seconds`)
+		end
+
+local r, s = q.Run(l)
+		if r then
 			pcall(g)
 			pcall(j, l)
 
 task.wait(aj)
 		end
 
-local s = string.gsub(r or "failed", l, "***")
-		table.insert(n, `{p.Name}: {if q then "no reaction" else s}`)
+local t = string.gsub(s or "failed", l, "***")
+		table.insert(o, `{q.Name}: {if not r then t elseif s then `no reaction, {t}` else "no reaction"}`)
 	end
-	return table.concat(n, ", ")
+	return table.concat(o, "\n")
 end
 
-local function l()
-local m, n = ad.ParseLink(ad.GetLink())
-	if not m then
-		return n or "There is no link"
+local function l(m)
+local n, o = ad.ParseLink(ad.GetLink())
+	if not n then
+		return o or "There is no link"
 	elseif i then
 		return "Already trying to join, wait a moment"
 	end
 
 i = true
-local o, p =pcall(k, m)
+local p, q =pcall(k, n, m)
 	i = false
-	return `Roblox didn't join. {p}`
+	return `Roblox didn't join.\n{q}`
 end
 
 local function m()
@@ -48919,12 +48931,25 @@ end)
 
 ae("private_server_join", function()
 	local c = ac.Notify
-if aq.HasLink() then
-		c("Private Server", "Joining...")
-	end
+local d
 
 task.spawn(function()
-		c("Private Server", ap.JoinPrivate(), { Type = "error", Duration = 20 })
+		local e = false
+		local f = ap.JoinPrivate(function(f)
+			e = true
+
+if d then d() end
+			d = c("Private Server", f, { Duration = 15 })
+		end)
+
+if d then d() end
+
+local g = aq.ParseLink(aq.GetLink())
+		if e and g and aq.IsPhone() and pcall(setclipboard, aq.GetWebLink(g)) then
+			f ..= "\nThe link is copied, open it in the browser of the phone"
+		end
+
+c("Private Server", f, { Type = "error", Persistent = e })
 	end)
 end)
 

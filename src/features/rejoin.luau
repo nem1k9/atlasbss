@@ -11,6 +11,11 @@ const MAX_DELAY = 60
 
 -- the game closes within a second when joining works, phones can be slower
 const REACT_SECONDS = 12
+-- phones need to have the join ready before the game is left
+const LEAVE_SECONDS = 3
+
+const ONLINE_URL = "https://raw.githubusercontent.com/nem1k9/atlasbss/loader/README.md"
+const ONLINE_TRIES = 60
 const PRIVATE_TRIES = 3
 const NO_PERMISSION = 524
 
@@ -129,33 +134,30 @@ const function queue_watcher(code: string)
 	end
 end
 
-const function try_ways(code: string, on_step: ((string) -> ())?): string
-	const ways: { { Name: string, Run: (string) -> (boolean, string?) } } = {
-		{ Name = "join", Run = PrivateServer.Launch },
-	}
-	if PrivateServer.IsPhone() then
-		table.insert(ways, { Name = "app link", Run = PrivateServer.DetectLink })
-		table.insert(ways, { Name = "phone link", Run = PrivateServer.OpenLink })
+const function try_join(code: string, on_step: ((string) -> ())?): string
+	const ok, err = PrivateServer.Launch(code)
+	if not ok then
+		return `Your executor can't join private servers: {err or "failed"}`
 	end
 
-	const results = {}
-	for i, way in ways do
-		if on_step then
-			on_step(`Way {i} of {#ways}: {way.Name}, up to {REACT_SECONDS} seconds`)
-		end
+	pcall(queue_script)
+	pcall(queue_watcher, code)
 
-		const ok, err = way.Run(code)
-		if ok then
-			pcall(queue_script)
-			pcall(queue_watcher, code)
-			--this ends here when it worked, because the game closes
-			task.wait(REACT_SECONDS)
-		end
-		--players share screenshots of this, the code must not be in it
-		const failure = string.gsub(err or "failed", code, "***")
-		table.insert(results, `{way.Name}: {if not ok then failure elseif err then `no reaction, {failure}` else "no reaction"}`)
+	--every wait here ends early when it worked, because the game closes
+	--leaving without an attempt would only end at the home screen
+	if err or not PrivateServer.IsPhone() then
+		task.wait(REACT_SECONDS)
+		return `Roblox didn't join: {err or "no reaction"}`
 	end
-	return table.concat(results, "\n")
+
+	-- stylua: ignore
+	if on_step then on_step("Leaving the game, Roblox joins from its home screen") end
+	task.wait(LEAVE_SECONDS)
+
+	const left, reason = PrivateServer.Leave()
+	-- stylua: ignore
+	if left then task.wait(REACT_SECONDS) end
+	return `Press Leave in the Roblox menu, it joins after that\n({reason or "leaving had no reaction"})`
 end
 
 --- Atlas starts again after joining. Only returns when it didn't work, which takes a while
@@ -168,9 +170,25 @@ const function JoinPrivate(on_step: ((string) -> ())?): string
 	end
 
 	joining = true
-	const _, results = pcall(try_ways, code, on_step)
+	const _, result = pcall(try_join, code, on_step)
 	joining = false
-	return `Roblox didn't join.\n{results}`
+
+	--players share screenshots of this, the code must not be in it
+	const pattern = string.gsub(code, "%-", "%%-")
+	return (string.gsub(tostring(result), pattern, "***"))
+end
+
+--- Leaving without a connection would end at the home screen, where no script can try again
+const function wait_until_online(): boolean
+	for _ = 1, ONLINE_TRIES do
+		const ok = pcall(function()
+			return game:HttpGet(`{ONLINE_URL}?t={os.time()}`)
+		end)
+		-- stylua: ignore
+		if ok then return true end
+		task.wait(10)
+	end
+	return false
 end
 
 const function rejoin()
@@ -179,7 +197,8 @@ const function rejoin()
 
 	if PrivateServer.HasLink() then
 		task.wait(delay)
-		JoinPrivate()
+		-- stylua: ignore
+		if wait_until_online() then JoinPrivate() end
 		delay = REACT_SECONDS
 	end
 

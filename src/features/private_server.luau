@@ -9,11 +9,6 @@ type ExperienceService = {
 	LaunchExperience: (self: ExperienceService, params: { [string]: string | number }) -> string?,
 }
 
-type LinkingService = {
-	DetectUrl: (self: LinkingService, url: string) -> (),
-	OpenUrl: (self: LinkingService, url: string) -> boolean,
-}
-
 --- Returns the link code, or why there is none
 const function ParseLink(text: string): (string?, string?)
 	const code = text:match("[?&]privateServerLinkCode=([%w_%-]+)")
@@ -59,65 +54,41 @@ const function HasLink(): boolean
 end
 
 --- Runs in a new thread, so the identity of the caller doesn't change
-const function elevated(fn: () -> unknown): (boolean, string?)
+const function elevated(fn: () -> ()): (boolean, string?)
 	local ok, err = false, nil :: string?
 	task.spawn(function()
 		ok, err = pcall(function()
 			setthreadidentity(8)
-			-- stylua: ignore
-			if fn() == false then error("refused by Roblox", 0) end
+			fn()
 		end)
 	end)
 	return ok, if ok then nil else tostring(err)
 end
 
-const function get_linking(): LinkingService
-	return (game :: any):GetService("LinkingService")
-end
-
-const function get_url(code: string): string
-	return `roblox://placeId={PLACE_ID}&linkCode={code}`
-end
-
 --- Joins inside of the running client, opening the link would start the newest version of Roblox instead.
---- Without an error it can still be ignored, joining closes the game and every script in it within a second
+--- Joining closes the game and every script in it within a second, but phones only start it after leaving the game
 const function Launch(code: string): (boolean, string?)
 	local attempt: string? = nil
-	const ok, err = elevated(function(): unknown
+	const ok, err = elevated(function()
 		const service = (game :: any):GetService("ExperienceService") :: ExperienceService
 		attempt = service:LaunchExperience({ placeId = PLACE_ID, linkCode = code })
-		return nil
 	end)
 
 	--Roblox always answers with the id of the attempt, without one the call never got there
 	return ok, if ok and type(attempt) ~= "string" then "the executor swallowed it" else err
 end
 
---- Gives the link to this app as if it had been opened on the phone
-const function DetectLink(code: string): (boolean, string?)
-	return elevated(function(): unknown
-		get_linking():DetectUrl(get_url(code))
-		return nil
+--- What the leave button of the Roblox menu does, phones join from their home screen after that
+const function Leave(): (boolean, string?)
+	return elevated(function()
+		(game :: any):Shutdown()
 	end)
-end
-
---- Lets the phone open the link, with more than one Roblox app it can ask which one
-const function OpenLink(code: string): (boolean, string?)
-	return elevated(function(): unknown
-		return get_linking():OpenUrl(get_url(code))
-	end)
-end
-
---- For a browser, unlike the other links it isn't opened by itself
-const function GetWebLink(code: string): string
-	return `https://www.roblox.com/games/{PLACE_ID}?privateServerLinkCode={code}`
 end
 
 const function IsPhone(): boolean
 	local platform: Enum.Platform? = nil
-	elevated(function(): unknown
+	elevated(function()
 		platform = (UserInputService :: any):GetPlatform()
-		return nil
 	end)
 
 	if platform then
@@ -133,8 +104,6 @@ return {
 	SetLink = SetLink,
 	HasLink = HasLink,
 	Launch = Launch,
-	DetectLink = DetectLink,
-	OpenLink = OpenLink,
-	GetWebLink = GetWebLink,
+	Leave = Leave,
 	IsPhone = IsPhone,
 }

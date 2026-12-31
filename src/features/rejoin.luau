@@ -9,8 +9,8 @@ const TeleportService = Services.TeleportService :: any
 
 const MAX_DELAY = 60
 
--- joining a private server can take a while, trying again too early would start over
-const PRIVATE_DELAY = 30
+-- the game closes within a second when joining works, phones can be slower
+const REACT_SECONDS = 12
 const PRIVATE_TRIES = 3
 const NO_PERMISSION = 524
 
@@ -117,22 +117,56 @@ const function queue_script()
 	end
 end
 
---- Atlas starts again after joining
-const function JoinPrivate(): (boolean, string?)
-	const code, reason = PrivateServer.ParseLink(PrivateServer.GetLink())
-	-- stylua: ignore
-	if not code then return false, reason end
+local watched: string? = nil
+local joining = false
 
-	const ok, err = PrivateServer.Join(code)
-	if ok then
-		pcall(queue_script)
-
-		const queue = queue_on_teleport or queueonteleport
-		if queue then
-			queue(WATCHER:format(WATCHER, PRIVATE_TRIES, NO_PERMISSION, get_loader(), PrivateServer.PlaceId, code))
-		end
+--- Only once for each link, every queued script runs after joining
+const function queue_watcher(code: string)
+	const queue = queue_on_teleport or queueonteleport
+	if queue and watched ~= code then
+		watched = code
+		queue(WATCHER:format(WATCHER, PRIVATE_TRIES, NO_PERMISSION, get_loader(), PrivateServer.PlaceId, code))
 	end
-	return ok, err
+end
+
+const function try_ways(code: string): string
+	const ways: { { Name: string, Run: (string) -> (boolean, string?) } } = {
+		{ Name = "join", Run = PrivateServer.Launch },
+	}
+	if PrivateServer.IsPhone() then
+		table.insert(ways, { Name = "app link", Run = PrivateServer.DetectLink })
+		table.insert(ways, { Name = "phone link", Run = PrivateServer.OpenLink })
+	end
+
+	const results = {}
+	for _, way in ways do
+		const ok, err = way.Run(code)
+		if ok then
+			pcall(queue_script)
+			pcall(queue_watcher, code)
+			--this ends here when it worked, because the game closes
+			task.wait(REACT_SECONDS)
+		end
+		--players share screenshots of this, the code must not be in it
+		const failure = string.gsub(err or "failed", code, "***")
+		table.insert(results, `{way.Name}: {if ok then "no reaction" else failure}`)
+	end
+	return table.concat(results, ", ")
+end
+
+--- Atlas starts again after joining. Only returns when it didn't work, which takes a while
+const function JoinPrivate(): string
+	const code, reason = PrivateServer.ParseLink(PrivateServer.GetLink())
+	if not code then
+		return reason or "There is no link"
+	elseif joining then
+		return "Already trying to join, wait a moment"
+	end
+
+	joining = true
+	const _, results = pcall(try_ways, code)
+	joining = false
+	return `Roblox didn't join. {results}`
 end
 
 const function rejoin()
@@ -141,8 +175,8 @@ const function rejoin()
 
 	if PrivateServer.HasLink() then
 		task.wait(delay)
-		-- stylua: ignore
-		if JoinPrivate() then delay = PRIVATE_DELAY end
+		JoinPrivate()
+		delay = REACT_SECONDS
 	end
 
 	while true do

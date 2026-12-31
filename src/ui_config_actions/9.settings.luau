@@ -51,11 +51,14 @@ OnChange("private_server_link", function(value)
 end)
 
 OnChange("private_server_join", function()
-	const ok, err = Rejoin.JoinPrivate()
 	const notify = assert(State.Notify)
-	notify("Private Server", if ok then "Joining..." else err or "Failed to join", {
-		Type = if ok then nil else "error",
-	})
+	if PrivateServer.HasLink() then
+		notify("Private Server", "Joining...")
+	end
+
+	task.spawn(function()
+		notify("Private Server", Rejoin.JoinPrivate(), { Type = "error", Duration = 20 })
+	end)
 end)
 
 OnChange("color", function(value)

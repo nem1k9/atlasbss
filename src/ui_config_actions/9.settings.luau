@@ -14,6 +14,7 @@ const Lighting = Services.Lighting
 const Remotes = require("@s/remotes")
 const ToggleAnonymous = require("@s/features/anonymous").Toggle
 const Rejoin = require("@s/features/rejoin")
+const Rendering = require("@s/features/rendering")
 const PrivateServer = require("@s/features/private_server")
 const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/functions/rbc_mobs")
@@ -171,6 +172,14 @@ do -- Anti Lag
 
 	OnChange("hide_bss_ui", function(value)
 		Player.PlayerGui.ScreenGui.Enabled = not value
+	end)
+
+	OnChange("disable_rendering", function(value)
+		const err = Rendering.SetDisabled(value == true)
+		if err then
+			const notify = assert(State.Notify)
+			notify("Disable 3D Rendering", `Your executor can't do this: {err}`, { Type = "error" })
+		end
 	end)
 
 	local graphics: { [Instance]: { [string]: any } }?

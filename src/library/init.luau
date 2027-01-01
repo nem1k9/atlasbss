@@ -10,6 +10,7 @@ const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
 const Hooks = require("@s/listeners/state").List
 const ToggleAnonymous = require("@s/features/anonymous").Toggle
+const Rendering = require("@s/features/rendering")
 const CloseWebsocket = require("@s/integrations/websocket").Close
 const CloseDashboard = require("@s/integrations/dashboard").Close
 
@@ -166,6 +167,7 @@ return function(title_text: string): Types.UI
 		CloseDashboard()
 
 		ToggleAnonymous(false)
+		Rendering.SetDisabled(false)
 		Listeners.DisconnectAll()
 		Tasks.CancelAll()
 

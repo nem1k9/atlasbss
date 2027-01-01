@@ -86,5 +86,8 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Hide Other Players", "hide_other_players", false),
 		UI.Switch("Hide BSS UI", "hide_bss_ui", false),
 		UI.Switch("Anti Lag", "hide_main", false),
+		UI.Switch("Disable 3D Rendering", "disable_rendering", false, {
+			Tooltip = "Only the menus are drawn, farming goes on. Saves the most GPU, turn it off to see the game again",
+		}),
 	}, { Right = true, Enabled_D = true }),
 })

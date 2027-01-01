@@ -528,6 +528,7 @@ export type StateConfig = {
 	hide_other_players: boolean,
 	hide_bss_ui: boolean,
 	hide_main: boolean,
+	disable_rendering: boolean,
 	buy_beequips: { [string]: boolean? },
 	delete_beequips: { [string]: boolean? },
 	blooms_red: boolean,
